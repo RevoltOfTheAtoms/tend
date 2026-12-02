@@ -16,11 +16,15 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/today.png" width="19%" alt="Today: the day's routine with a progress ring">
-  <img src="docs/screenshots/log.png" width="19%" alt="Log: one-tap notes on what happened">
-  <img src="docs/screenshots/guide.png" width="19%" alt="Guide: calm advice for hard moments">
-  <img src="docs/screenshots/people.png" width="19%" alt="People: family and friends to look through together">
-  <img src="docs/screenshots/today-dark.png" width="19%" alt="Today in dark mode">
+  <img src="docs/screenshots/today.png" width="24%" alt="Today: the day's routine, with times, and a progress ring">
+  <img src="docs/screenshots/reminder.png" width="24%" alt="A Lunch reminder at 12:30 with Done and Snooze 10 min">
+  <img src="docs/screenshots/log.png" width="24%" alt="Log: one-tap notes on what happened">
+  <img src="docs/screenshots/guide.png" width="24%" alt="Guide: calm advice for hard moments">
+</p>
+<p align="center">
+  <img src="docs/screenshots/people.png" width="24%" alt="People: family and friends to look through together">
+  <img src="docs/screenshots/settings.png" width="24%" alt="Settings: theme, reminders and evening check-in">
+  <img src="docs/screenshots/today-dark.png" width="24%" alt="Today in dark mode">
 </p>
 
 Tend is for the family, not the person with dementia. It keeps the day's routine, what you notice,
@@ -32,14 +36,17 @@ advice for hard moments and the people in their life in one calm place.
 
 ## What it does
 
-- **Today**: a gentle daily routine for medication, meals, drinks and fresh air. Tick items as they're done; it starts fresh each morning.
-- **Reminders**: give an item a time and get a notification then, with Done and Snooze, plus an evening check-in.
-- **Log**: tap what happened, like a repeated question, a confused moment or a good afternoon, and add a few words. Fix a note or its time later.
+- **Today**: a gentle daily routine for medication, meals, drinks and fresh air. Tick items as they're done; it starts fresh each morning. Press and hold an item to change it or give it a time.
+- **Reminders**: a notification at each item's time, even with Tend closed, with *Done* and *Snooze 10 min*. If it's still not ticked, one more nudge 15 minutes later.
+- **Evening check-in**: at 20:00, how many items are left and whether anything was logged today.
+- **Log**: tap what happened, like a repeated question, a confused moment or a good afternoon, and add a few words. Tap a note later to fix it or change when it happened.
 - **For the doctor**: turns the last 30 days of notes into counts and dated examples you can share before an appointment.
 - **Guide**: short, practical steps for agitation, not being recognised, late-afternoon confusion and more, tailored to the type of dementia, or to *Not sure yet*.
 - **People**: photos and things to talk about, to look through together.
+- **Settings**: theme, reminders and the evening check-in, plus *What's new* and the exact version in *About*.
 
-Everything stays on the phone. There is no account and nothing is uploaded.
+Everything stays on the phone. There is no account, nothing is uploaded and Google backup is off.
+Tend's only permissions are for reminders.
 
 Tend's guidance is general caregiving support, not medical advice. If you're worried about someone's health, speak to their doctor.
 

@@ -20,6 +20,8 @@ Single `:app` module. All user data stays on the device; cloud sync is deliberat
 6. Commit with a message that says why. Releases follow `RELEASING.md`; never commit a keystore.
    The version lives only in `gradle.properties` (`tendVersion`, MAJOR.MINOR.PATCH, `-alpha` until stable); a release tag is `v` plus it.
    Each version gets a `## [<version>]` section in `CHANGELOG.md`, written for families, not developers.
+   Any change people can see also updates `README.md` in the same push: the feature list and the
+   screenshots in `docs/screenshots/` (720x1600 emulator captures, clean demo status bar, tidy demo data).
    Commits Claude makes are authored and committed as Claude, overriding the repo identity, which belongs
    to the maintainer's own commits:
    `git -c user.name=Claude -c user.email=noreply@anthropic.com commit ...`
