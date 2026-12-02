@@ -19,7 +19,8 @@ Single `:app` module. All user data stays on the device; cloud sync is deliberat
    drive it, screenshot). Light and dark themes both matter.
 6. Commit with a message that says why. Releases follow `RELEASING.md`; never commit a keystore.
    The version lives only in `gradle.properties` (`tendVersion`, MAJOR.MINOR.PATCH, `-alpha` until stable); a release tag is `v` plus it.
-   Each version gets a `## [<version>]` section in `CHANGELOG.md`, written for families, not developers.
+   Each version gets a `## [<version>]` section in `CHANGELOG.md`: a few bullets for families on what they
+   can now see or do. Nothing under the hood (permissions, libraries, builds); that belongs in commits.
    Any change people can see also updates `README.md` in the same push: the feature list and the
    screenshots in `docs/screenshots/` (720x1600 emulator captures, clean demo status bar, tidy demo data).
    Commits Claude makes are authored and committed as Claude, overriding the repo identity, which belongs

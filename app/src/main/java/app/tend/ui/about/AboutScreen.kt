@@ -1,5 +1,18 @@
 package app.tend.ui.about
 
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.draw.rotate
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.buildAnnotatedString
@@ -39,6 +52,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.tend.BuildConfig
+import app.tend.model.ChangeGroup
 import app.tend.model.whatsNew
 import app.tend.ui.IconBadge
 import app.tend.ui.SectionLabel
@@ -72,6 +86,38 @@ private fun styled(markdown: String) = buildAnnotatedString {
     markdown.replace("`", "").split("**").forEachIndexed { i, part ->
         val text = part.replace("*", "")
         if (i % 2 == 1) withStyle(SpanStyle(fontWeight = FontWeight.Medium, color = Palette.Ink)) { append(text) } else append(text)
+    }
+}
+
+/** Closed by default: a heading people can open, then the version's changes as short bullets. */
+@Composable
+private fun WhatsNew(version: String, changes: List<ChangeGroup>) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val turn by animateFloatAsState(if (open) 180f else 0f, label = "chevron")
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 64.dp)
+            .clickable(onClickLabel = if (open) "Hide" else "Show") { open = !open }
+            .semantics { stateDescription = if (open) "Expanded" else "Collapsed" }
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconBadge("good")
+        Spacer(Modifier.width(16.dp))
+        Text("What's new in $version", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).semantics { heading() })
+        Icon(Icons.Outlined.ExpandMore, contentDescription = null, tint = Palette.Muted, modifier = Modifier.rotate(turn))
+    }
+    AnimatedVisibility(visible = open, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            changes.forEach { group ->
+                if (group.title.isNotEmpty()) Text(group.title, style = MaterialTheme.typography.titleSmall)
+                group.items.forEach { item ->
+                    Row {
+                        Text("\u2022", style = MaterialTheme.typography.bodyLarge, color = Palette.Sage, modifier = Modifier.width(16.dp))
+                        Text(styled(item), style = MaterialTheme.typography.bodyLarge, color = Palette.InkSoft)
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -143,24 +189,9 @@ fun AboutScreen(onBack: () -> Unit) {
                 }
 
                 if (changes.isNotEmpty()) {
-                    item { SectionLabel("What's new in $version", inset = 8.dp) }
                     item {
-                        TendCard(modifier = Modifier.fillMaxWidth()) {
-                            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                                changes.forEach { group ->
-                                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                        if (group.title.isNotEmpty()) {
-                                            Text(group.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
-                                        }
-                                        group.items.forEach { item ->
-                                            Row {
-                                                Text("•", style = MaterialTheme.typography.bodyLarge, color = Palette.Sage, modifier = Modifier.width(16.dp))
-                                                Text(styled(item), style = MaterialTheme.typography.bodyLarge, color = Palette.InkSoft)
-                                            }
-                                        }
-                                    }
-                                }
-                            }
+                        TendCard(padding = 0.dp, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+                            WhatsNew(version.orEmpty(), changes)
                         }
                     }
                 }
