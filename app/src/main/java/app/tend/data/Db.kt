@@ -11,6 +11,7 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.Update
 import androidx.room.Upsert
 import androidx.sqlite.db.SupportSQLiteDatabase
 import app.tend.model.DEFAULT_ROUTINE
@@ -59,6 +60,9 @@ interface TendDao {
 
     @Insert
     suspend fun insert(observation: Observation)
+
+    @Update
+    suspend fun update(observation: Observation)
 
     @Query("DELETE FROM Observation WHERE id = :id")
     suspend fun deleteObservation(id: Long)

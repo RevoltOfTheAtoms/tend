@@ -9,7 +9,11 @@ object Limits {
     const val NOTE = 500
     const val STORY = 600
     const val SLOTS = 3 // morning, afternoon, evening
+    const val LOG_DAYS_BACK = 365
 }
+
+/** A note can be dated up to [Limits.LOG_DAYS_BACK] days back, never in the future. */
+fun clampLogTime(at: Long, now: Long): Long = at.coerceIn(now - Limits.LOG_DAYS_BACK * 86_400_000L, now)
 
 private const val ZERO_WIDTH_JOINER = '\u200D' // keeps emoji sequences like family emoji intact
 

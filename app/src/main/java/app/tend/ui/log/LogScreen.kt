@@ -1,5 +1,17 @@
 package app.tend.ui.log
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.runtime.mutableLongStateOf
+import app.tend.model.clampLogTime
+import java.time.ZoneOffset
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -74,9 +86,16 @@ import java.time.format.DateTimeFormatter
 
 class LogViewModel(private val dao: TendDao) : ViewModel() {
     val observations = dao.observations().map { rows -> rows.mapNotNull(Observation::sanitized) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-    fun add(category: String, note: String) = viewModelScope.launch {
+    /** Adds a note, or replaces [existing] when editing one. */
+    fun save(existing: Observation?, category: String, note: String, at: Long) = viewModelScope.launch {
         if (!isKnownCategory(category)) return@launch
-        dao.insert(Observation(category = category, note = cleanText(note, Limits.NOTE), at = System.currentTimeMillis()))
+        val o = Observation(
+            id = existing?.id ?: 0,
+            category = category,
+            note = cleanText(note, Limits.NOTE),
+            at = clampLogTime(at, System.currentTimeMillis()),
+        )
+        if (existing == null) dao.insert(o) else dao.update(o)
     }
     fun delete(o: Observation) = viewModelScope.launch { dao.deleteObservation(o.id) }
 }
@@ -88,7 +107,12 @@ fun logViewModel(): LogViewModel {
 }
 
 fun Observation.date(): LocalDate = Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()).toLocalDate()
-fun Observation.time(): String = Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm"))
+fun Observation.time(): String = timeOf(at)
+private fun timeOf(at: Long): String = Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm"))
+private fun dateOf(at: Long): LocalDate = Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()).toLocalDate()
+
+/** The note sheet: a new note in [category], or [existing] being edited. */
+private data class Draft(val category: Category, val existing: Observation? = null)
 
 fun notes(count: Int) = if (count == 1) "1 note" else "$count notes"
 
@@ -106,7 +130,7 @@ fun dayLabel(d: LocalDate): String {
 fun LogScreen(profile: Profile, onOpenSummary: () -> Unit) {
     val vm = logViewModel()
     val observations by vm.observations.collectAsStateWithLifecycle()
-    var picked by remember { mutableStateOf<Category?>(null) }
+    var draft by remember { mutableStateOf<Draft?>(null) }
     var deleting by remember { mutableStateOf<Observation?>(null) }
     val recentCount = observations.count { it.date() >= LocalDate.now().minusDays(30) }
     val full = GridItemSpan(2)
@@ -138,7 +162,7 @@ fun LogScreen(profile: Profile, onOpenSummary: () -> Unit) {
         }
 
         items(categoriesFor(profile.type), key = { it.key }) { c ->
-            TendCard(onClick = { picked = c }, padding = 16.dp, modifier = Modifier.heightIn(min = 116.dp)) {
+            TendCard(onClick = { draft = Draft(c) }, padding = 16.dp, modifier = Modifier.heightIn(min = 116.dp)) {
                 IconBadge(c.key, size = 36.dp)
                 Spacer(Modifier.height(16.dp))
                 Text(c.label, style = MaterialTheme.typography.bodyLarge)
@@ -147,43 +171,17 @@ fun LogScreen(profile: Profile, onOpenSummary: () -> Unit) {
 
         observations.groupBy { it.date() }.entries.take(14).forEach { (day, list) ->
             item(span = { full }, key = "d$day") { SectionLabel(dayLabel(day), inset = 8.dp) }
-            items(list, key = { it.id }, span = { full }) { o -> ObservationRow(o, onLongPress = { deleting = o }) }
+            items(list, key = { it.id }, span = { full }) { o -> ObservationRow(o, onClick = { draft = Draft(category(o.category), o) }, onLongPress = { deleting = o }) }
         }
     }
 
-    picked?.let { c ->
-        ModalBottomSheet(
-            onDismissRequest = { picked = null },
-            sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
-            containerColor = Palette.Paper,
-        ) {
-            var note by remember { mutableStateOf("") }
-            Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 32.dp).imePadding()) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconBadge(c.key)
-                    Spacer(Modifier.width(16.dp))
-                    Text(c.label, style = MaterialTheme.typography.titleLarge)
-                }
-                VSpace(24.dp)
-                OutlinedTextField(
-                    value = note,
-                    onValueChange = { note = limitInput(it, Limits.NOTE, multiline = true) },
-                    placeholder = { Text("What happened? (optional)") },
-                    minLines = 3,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                    shape = MaterialTheme.shapes.medium,
-                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Palette.Sage, unfocusedBorderColor = Palette.Line),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                VSpace(24.dp)
-                Button(
-                    onClick = { vm.add(c.key, note); picked = null },
-                    shape = MaterialTheme.shapes.medium,
-                    colors = ButtonDefaults.buttonColors(containerColor = Palette.Sage),
-                    modifier = Modifier.fillMaxWidth().height(48.dp),
-                ) { Text("Save note") }
-            }
-        }
+    draft?.let { d ->
+        NoteSheet(
+            draft = d,
+            onDismiss = { draft = null },
+            onSave = { note, at -> vm.save(d.existing, d.category.key, note, at); draft = null },
+            onDelete = { deleting = d.existing; draft = null },
+        )
     }
 
     deleting?.let { o ->
@@ -199,9 +197,9 @@ fun LogScreen(profile: Profile, onOpenSummary: () -> Unit) {
 }
 
 @Composable
-fun ObservationRow(o: Observation, onLongPress: (() -> Unit)? = null) {
+fun ObservationRow(o: Observation, onClick: (() -> Unit)? = null, onLongPress: (() -> Unit)? = null) {
     val c = category(o.category)
-    TendCard(onLongClick = onLongPress, padding = 16.dp, modifier = Modifier.fillMaxWidth()) {
+    TendCard(onClick = onClick, onLongClick = onLongPress, padding = 16.dp, modifier = Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.Top) {
             IconBadge(c.key, size = 36.dp)
             Spacer(Modifier.width(16.dp))
@@ -211,5 +209,115 @@ fun ObservationRow(o: Observation, onLongPress: (() -> Unit)? = null) {
             }
             Text(o.time(), style = MaterialTheme.typography.bodyMedium, color = Palette.InkSoft)
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun NoteSheet(draft: Draft, onDismiss: () -> Unit, onSave: (note: String, at: Long) -> Unit, onDelete: () -> Unit) {
+    val c = draft.category
+    var note by remember { mutableStateOf(draft.existing?.note ?: "") }
+    var at by remember { mutableLongStateOf(draft.existing?.at ?: System.currentTimeMillis()) }
+    var pickingDate by remember { mutableStateOf(false) }
+    var pickingTime by remember { mutableStateOf(false) }
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
+        containerColor = Palette.Paper,
+    ) {
+        Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 32.dp).imePadding()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconBadge(c.key)
+                Spacer(Modifier.width(16.dp))
+                Text(c.label, style = MaterialTheme.typography.titleLarge)
+            }
+            VSpace(24.dp)
+            OutlinedTextField(
+                value = note,
+                onValueChange = { note = limitInput(it, Limits.NOTE, multiline = true) },
+                placeholder = { Text("What happened? (optional)") },
+                minLines = 3,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                shape = MaterialTheme.shapes.medium,
+                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Palette.Sage, unfocusedBorderColor = Palette.Line),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            VSpace(16.dp)
+            OutlinedButton(
+                onClick = { pickingDate = true },
+                shape = MaterialTheme.shapes.medium,
+                border = BorderStroke(1.dp, Palette.Line),
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+            ) {
+                Icon(Icons.Outlined.Schedule, contentDescription = null, tint = Palette.InkSoft)
+                Spacer(Modifier.width(8.dp))
+                Text("${dayLabel(dateOf(at))}, ${timeOf(at)}", color = Palette.Ink, modifier = Modifier.weight(1f))
+                Text("Change", color = Palette.Sage)
+            }
+            VSpace(24.dp)
+            Button(
+                onClick = { onSave(note, at) },
+                shape = MaterialTheme.shapes.medium,
+                colors = ButtonDefaults.buttonColors(containerColor = Palette.Sage),
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+            ) { Text(if (draft.existing == null) "Save note" else "Save changes") }
+            if (draft.existing != null) {
+                VSpace(8.dp)
+                TextButton(onClick = onDelete, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                    Text("Delete note", color = Palette.Clay)
+                }
+            }
+        }
+    }
+
+    if (pickingDate) {
+        val zone = ZoneId.systemDefault()
+        val today = LocalDate.now(zone)
+        val state = rememberDatePickerState(
+            initialSelectedDateMillis = dateOf(at).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                    val d = Instant.ofEpochMilli(utcTimeMillis).atZone(ZoneOffset.UTC).toLocalDate()
+                    return !d.isAfter(today) && !d.isBefore(today.minusDays(Limits.LOG_DAYS_BACK.toLong()))
+                }
+                override fun isSelectableYear(year: Int) = year in today.year - 1..today.year
+            },
+        )
+        DatePickerDialog(
+            onDismissRequest = { pickingDate = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    state.selectedDateMillis?.let { ms ->
+                        val day = Instant.ofEpochMilli(ms).atZone(ZoneOffset.UTC).toLocalDate()
+                        val time = Instant.ofEpochMilli(at).atZone(zone).toLocalTime()
+                        at = clampLogTime(day.atTime(time).atZone(zone).toInstant().toEpochMilli(), System.currentTimeMillis())
+                    }
+                    pickingDate = false
+                    pickingTime = true
+                }) { Text("Next") }
+            },
+            dismissButton = { TextButton(onClick = { pickingDate = false }) { Text("Cancel") } },
+        ) { DatePicker(state = state, showModeToggle = false) }
+    }
+
+    if (pickingTime) {
+        val zone = ZoneId.systemDefault()
+        val current = Instant.ofEpochMilli(at).atZone(zone)
+        val state = rememberTimePickerState(initialHour = current.hour, initialMinute = current.minute, is24Hour = true)
+        AlertDialog(
+            onDismissRequest = { pickingTime = false },
+            title = { Text("What time?") },
+            text = { TimePicker(state = state) },
+            confirmButton = {
+                TextButton(onClick = {
+                    val picked = current.toLocalDate().atTime(state.hour, state.minute).atZone(zone).toInstant().toEpochMilli()
+                    at = clampLogTime(picked, System.currentTimeMillis())
+                    pickingTime = false
+                }) { Text("Done") }
+            },
+            dismissButton = { TextButton(onClick = { pickingTime = false }) { Text("Cancel") } },
+            containerColor = Palette.Paper,
+        )
     }
 }
