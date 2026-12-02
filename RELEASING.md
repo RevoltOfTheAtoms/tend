@@ -80,15 +80,18 @@ Once a CodeQL release supports Kotlin 2.5 and Dependabot has bumped `github/code
    - Settings, Branches: protect `main` and require the CI check (and CodeQL once it runs again).
 2. Set the version in `gradle.properties` (`tendVersion`), using [semantic versioning](https://semver.org):
    MAJOR.MINOR.PATCH, plus a label such as `-alpha`, `-beta.2` or `-rc.1` before 1.0 is stable.
-   This is the only place the version lives; the app's About and Settings screens show it. Commit it.
+   This is the only place the version lives; the app's About and Settings screens show it with the commit.
+   Add a `## [<version>]` section to `CHANGELOG.md` saying what's new for the people using Tend; the
+   checks refuse a version without one, and the release uses it as its notes. Commit both.
 3. Run `scripts/check.sh full` locally.
-4. Tag and push: `git tag -s v0.1.0-alpha -m "Tend 0.1.0-alpha" && git push origin v0.1.0-alpha`
+4. Tag and push: `git tag -s v0.2.0-alpha -m "Tend 0.2.0-alpha" && git push origin v0.2.0-alpha`
    (`-s` signs the tag; drop it if you have no signing key set up). The tag must be `v` plus
    `tendVersion` exactly: the pre-push hook and the release workflow both refuse a mismatch.
 5. The release workflow runs the full checks with 200,000 fuzz iterations, waits for your approval,
    builds and signs the APK and app bundle, refuses a debug-signed build, writes `SHA256SUMS.txt`,
-   attests provenance and opens a **draft** release, marked pre-release when the version has a label.
+   attests provenance and opens a **draft** release with the changelog section as its notes, marked
+   pre-release when the version has a label.
 6. Install the APK from the draft on a real phone, then publish the release.
-   Verify a download with `gh attestation verify Tend-v0.1.0-alpha.apk --repo <owner>/tend`.
+   Verify a download with `gh attestation verify Tend-v0.2.0-alpha.apk --repo <owner>/tend`.
 
 Local builds without the secrets are signed with the debug key and are for testing only.

@@ -27,13 +27,14 @@ Tend is for the family, not the person with dementia. It keeps the day's routine
 advice for hard moments and the people in their life in one calm place.
 
 > [!NOTE]
-> Tend is in alpha (0.1.0-alpha). It works day to day, but screens and stored data may still change
-> between versions.
+> Tend is in alpha (0.2.0-alpha). It works day to day, but screens and stored data may still change
+> between versions. See [what's new](CHANGELOG.md).
 
 ## What it does
 
 - **Today**: a gentle daily routine for medication, meals, drinks and fresh air. Tick items as they're done; it starts fresh each morning.
-- **Log**: tap what happened, like a repeated question, a confused moment or a good afternoon, and add a few words.
+- **Reminders**: give an item a time and get a notification then, with Done and Snooze, plus an evening check-in.
+- **Log**: tap what happened, like a repeated question, a confused moment or a good afternoon, and add a few words. Fix a note or its time later.
 - **For the doctor**: turns the last 30 days of notes into counts and dated examples you can share before an appointment.
 - **Guide**: short, practical steps for agitation, not being recognised, late-afternoon confusion and more, tailored to the type of dementia, or to *Not sure yet*.
 - **People**: photos and things to talk about, to look through together.
@@ -48,7 +49,7 @@ Download the APK from [Releases](https://github.com/RevoltOfTheAtoms/tend/releas
 Each release lists SHA-256 checksums and a build provenance attestation:
 
 ```bash
-gh attestation verify Tend-v0.1.0-alpha.apk --repo RevoltOfTheAtoms/tend
+gh attestation verify Tend-v0.2.0-alpha.apk --repo RevoltOfTheAtoms/tend
 ```
 
 ## Build
