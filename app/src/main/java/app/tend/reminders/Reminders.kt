@@ -22,7 +22,10 @@ import app.tend.tend
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -38,6 +41,20 @@ fun nextReminder(minutes: Collection<Int>, now: ZonedDateTime): ZonedDateTime? =
         if (today.isAfter(now)) today else ZonedDateTime.of(now.toLocalDate().plusDays(1), time, now.zone)
     }
 
+/**
+ * Each date on which [minute] falls inside [from]..[to], both included. An alarm can arrive late
+ * (Doze, or the 10-minute window), so it covers everything due since it was meant to fire.
+ */
+fun datesDue(minute: Int, from: ZonedDateTime, to: ZonedDateTime): List<LocalDate> {
+    if (minute !in 0 until MINUTES_PER_DAY) return emptyList()
+    val time = LocalTime.of(minute / 60, minute % 60)
+    val start = maxOf(from, to.minusDays(1)) // never replay more than a day of reminders
+    return generateSequence(start.toLocalDate()) { it.plusDays(1) }
+        .takeWhile { !it.isAfter(to.toLocalDate()) }
+        .filter { val at = ZonedDateTime.of(it, time, to.zone); !at.isBefore(start) && !at.isAfter(to) }
+        .toList()
+}
+
 private fun alarmIntent(context: Context, at: Long?): PendingIntent =
     PendingIntent.getBroadcast(
         context, 0,
@@ -45,8 +62,17 @@ private fun alarmIntent(context: Context, at: Long?): PendingIntent =
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
-/** Keeps one alarm set, for the next routine item with a time. */
-fun scheduleNext(context: Context, tasks: List<RoutineTask>) {
+private val scheduling = Mutex()
+
+/**
+ * Keeps one alarm set, for the next routine item with a time. Callers can race (an edit and a firing
+ * alarm), so the routine is read inside the lock: whoever sets the alarm last has read the latest routine.
+ */
+suspend fun reschedule(context: Context) = scheduling.withLock {
+    scheduleNext(context, context.tend.db.dao().allTasks())
+}
+
+private fun scheduleNext(context: Context, tasks: List<RoutineTask>) {
     val alarms = context.getSystemService(AlarmManager::class.java)
     val next = nextReminder(tasks.mapNotNull { it.minute }, ZonedDateTime.now())
     if (next == null) {
@@ -78,19 +104,20 @@ private fun BroadcastReceiver.async(block: suspend () -> Unit) {
     }
 }
 
-/** Fires at a reminder time: notifies each item due then that is not ticked yet, then sets the next alarm. */
+/** Fires at a reminder time: notifies each item due since then that is not ticked yet, then sets the next alarm. */
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val at = intent.getLongExtra(EXTRA_AT, -1L)
         if (at < 0) return
         async {
             val dao = context.tend.db.dao()
-            val tasks = dao.allTasks()
-            val due = Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault())
-            val minute = due.hour * 60 + due.minute
-            val done = dao.doneIds(due.toLocalDate().toString()).toSet()
-            tasks.filter { it.minute == minute && it.id !in done }.forEach { notify(context, it) }
-            scheduleNext(context, tasks)
+            val from = Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault())
+            val now = ZonedDateTime.now()
+            for (task in dao.allTasks()) {
+                val minute = task.minute ?: continue
+                if (datesDue(minute, from, now).any { task.id !in dao.doneIds(it.toString()) }) notify(context, task)
+            }
+            reschedule(context)
         }
     }
 }
@@ -98,7 +125,7 @@ class ReminderReceiver : BroadcastReceiver() {
 /** Alarms are lost on restart and drift when the clock or time zone changes, so set the next one again. */
 class RescheduleReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        async { scheduleNext(context, context.tend.db.dao().allTasks()) }
+        async { reschedule(context) }
     }
 }
 

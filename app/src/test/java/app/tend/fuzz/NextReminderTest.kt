@@ -1,5 +1,6 @@
 package app.tend.fuzz
 
+import app.tend.reminders.datesDue
 import app.tend.reminders.nextReminder
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -35,4 +36,20 @@ class NextReminderTest {
             assertTrue(!next.isAfter(now.plusDays(1).plusHours(1)))
         }
     }
+
+    // An alarm for 20:41 that Android delivers at 20:50 must still cover an item at 20:45.
+    @Test fun aLateAlarmCoversItemsDueSince() {
+        assertEquals(listOf(at(2, 0, 0).toLocalDate()), datesDue(20 * 60 + 45, at(2, 20, 41), at(2, 20, 50)))
+        assertEquals(emptyList<Any>(), datesDue(20 * 60 + 51, at(2, 20, 41), at(2, 20, 50)))
+        assertEquals(emptyList<Any>(), datesDue(20 * 60 + 40, at(2, 20, 41), at(2, 20, 50)))
+    }
+
+    @Test fun aLateAlarmAcrossMidnightUsesEachItemsOwnDay() {
+        assertEquals(listOf(at(3, 0, 0).toLocalDate()), datesDue(2, at(2, 23, 58), at(3, 0, 5)))
+        assertEquals(listOf(at(2, 0, 0).toLocalDate()), datesDue(23 * 60 + 59, at(2, 23, 58), at(3, 0, 5)))
+    }
+
+    @Test fun neverReplaysMoreThanADay() = assertEquals(listOf(at(5, 0, 0).toLocalDate()), datesDue(9 * 60, at(1, 8, 0), at(5, 10, 0)))
+
+    @Test fun theDueMinuteItselfCounts() = assertEquals(1, datesDue(8 * 60, at(2, 8, 0), at(2, 8, 0)).size)
 }

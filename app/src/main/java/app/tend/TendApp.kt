@@ -6,7 +6,7 @@ import app.tend.data.CareProfile
 import app.tend.data.RoutineTask
 import app.tend.data.TendDb
 import app.tend.model.DEFAULT_ROUTINE
-import app.tend.reminders.scheduleNext
+import app.tend.reminders.reschedule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
@@ -20,7 +20,7 @@ class TendApp : Application() {
     override fun onCreate() {
         super.onCreate()
         // Any change to the routine, including Delete everything, moves the next reminder.
-        MainScope().launch(Dispatchers.IO) { db.dao().tasks().collect { scheduleNext(this@TendApp, it) } }
+        MainScope().launch(Dispatchers.IO) { db.dao().tasks().collect { reschedule(this@TendApp) } }
     }
 
     /** Erases every note, person, photo and setting, then restores the starter routine. */
