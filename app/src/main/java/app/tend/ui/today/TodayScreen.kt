@@ -53,6 +53,9 @@ import app.tend.data.TendDao
 import app.tend.data.sanitized
 import app.tend.tend
 import app.tend.model.Limits
+import app.tend.model.MINUTES_PER_DAY
+import app.tend.model.formatMinute
+import app.tend.model.slotFor
 import app.tend.model.cleanLine
 import app.tend.ui.IconBadge
 import app.tend.ui.ROUTINE_ICONS
@@ -104,10 +107,13 @@ class TodayViewModel(private val dao: TendDao) : ViewModel() {
         if (task.id in current.done) dao.unmark(row) else dao.markDone(row)
     }
 
-    fun add(title: String, icon: String, slot: Int) = viewModelScope.launch {
+    /** Adds a task, or replaces [existing]. A time, when given, decides the slot. */
+    fun save(existing: RoutineTask?, title: String, icon: String, slot: Int, minute: Int?) = viewModelScope.launch {
         val clean = cleanLine(title, Limits.TASK_TITLE)
         if (clean.isEmpty() || icon !in ROUTINE_ICONS || slot !in SLOTS.indices) return@launch
-        dao.insert(RoutineTask(title = clean, icon = icon, slot = slot))
+        val time = minute?.takeIf { it in 0 until MINUTES_PER_DAY }
+        val task = RoutineTask(id = existing?.id ?: 0, title = clean, icon = icon, slot = time?.let(::slotFor) ?: slot, minute = time)
+        if (existing == null) dao.insert(task) else dao.update(task)
     }
     fun delete(task: RoutineTask) = viewModelScope.launch { dao.deleteTask(task.id) }
 }
@@ -122,6 +128,7 @@ fun TodayScreen(profile: Profile, onEditProfile: () -> Unit) {
     val state by vm.state.collectAsStateWithLifecycle()
     val haptics = LocalHapticFeedback.current
     var adding by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<RoutineTask?>(null) }
     var removing by remember { mutableStateOf<RoutineTask?>(null) }
 
     LazyColumn(contentPadding = PaddingValues(bottom = 32.dp)) {
@@ -150,7 +157,7 @@ fun TodayScreen(profile: Profile, onEditProfile: () -> Unit) {
                             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                             vm.toggle(task)
                         },
-                        onLongPress = { removing = task },
+                        onLongPress = { editing = task },
                     )
                 }
             }
@@ -165,7 +172,15 @@ fun TodayScreen(profile: Profile, onEditProfile: () -> Unit) {
         }
     }
 
-    if (adding) AddTaskSheet(onDismiss = { adding = false }, onAdd = { t, i, s -> vm.add(t, i, s); adding = false })
+    if (adding || editing != null) {
+        val task = editing
+        TaskSheet(
+            initial = task,
+            onDismiss = { adding = false; editing = null },
+            onSave = { t, i, s, m -> vm.save(task, t, i, s, m); adding = false; editing = null },
+            onRemove = task?.let { { removing = it; editing = null } },
+        )
+    }
     removing?.let { task ->
         AlertDialog(
             onDismissRequest = { removing = null },
@@ -229,13 +244,15 @@ private fun TaskRow(task: RoutineTask, done: Boolean, onToggle: () -> Unit, onLo
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconBadge(task.icon, if (done) Palette.SageSoft else Palette.Cream, if (done) Palette.Sage else Palette.InkSoft)
             Spacer(Modifier.width(12.dp))
-            Text(
-                task.title,
-                style = MaterialTheme.typography.bodyLarge,
-                color = text,
-                textDecoration = if (done) TextDecoration.LineThrough else null,
-                modifier = Modifier.weight(1f),
-            )
+            Column(Modifier.weight(1f)) {
+                Text(
+                    task.title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = text,
+                    textDecoration = if (done) TextDecoration.LineThrough else null,
+                )
+                task.minute?.let { Text(formatMinute(it), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted) }
+            }
             TickRing(done, Modifier.padding(end = 4.dp))
         }
     }

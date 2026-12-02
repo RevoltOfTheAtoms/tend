@@ -1,6 +1,7 @@
 package app.tend.data
 
 import app.tend.model.Limits
+import app.tend.model.MINUTES_PER_DAY
 import app.tend.model.cleanLine
 import app.tend.model.cleanText
 import app.tend.model.isKnownCategory
@@ -11,6 +12,7 @@ import java.io.File
 fun RoutineTask.sanitized() = copy(
     title = cleanLine(title, Limits.TASK_TITLE).ifEmpty { "Untitled" },
     slot = slot.coerceIn(0, Limits.SLOTS - 1),
+    minute = minute?.takeIf { it in 0 until MINUTES_PER_DAY },
 )
 
 /** Null for a category this version doesn't know, so it can't be miscounted as another one. */

@@ -42,9 +42,11 @@ class StoredDataFuzzTest {
 
     @Test
     fun storedRoutineTasksAreAlwaysDisplayable() =
-        Fuzz.forAll("task", { r -> RoutineTask(r.nextLong(), Fuzz.string(r), Fuzz.string(r, 20), r.nextInt()) }) { raw ->
+        Fuzz.forAll("task", { r -> RoutineTask(r.nextLong(), Fuzz.string(r), Fuzz.string(r, 20), r.nextInt(), if (r.nextBoolean()) null else r.nextInt()) }) { raw ->
             val t = raw.sanitized()
             assertTrue(t.title.isNotEmpty())
+            t.minute?.let { assertTrue(it in 0 until 24 * 60) }
+            if (raw.minute in 0 until 24 * 60) assertEquals(raw.minute, t.minute)
             assertEquals(t.title, cleanLine(t.title, Limits.TASK_TITLE))
             assertTrue(t.slot in 0 until Limits.SLOTS)
             assertEquals(raw.id, t.id)

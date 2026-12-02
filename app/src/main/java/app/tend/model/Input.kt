@@ -12,6 +12,17 @@ object Limits {
     const val LOG_DAYS_BACK = 365
 }
 
+const val MINUTES_PER_DAY = 24 * 60
+
+/** The routine slot a time of day falls in: morning before 12:00, afternoon before 17:00, then evening. */
+fun slotFor(minute: Int): Int = when {
+    minute < 12 * 60 -> 0
+    minute < 17 * 60 -> 1
+    else -> 2
+}
+
+fun formatMinute(minute: Int): String = "%02d:%02d".format(minute / 60, minute % 60)
+
 /** A note can be dated up to [Limits.LOG_DAYS_BACK] days back, never in the future. */
 fun clampLogTime(at: Long, now: Long): Long = at.coerceIn(now - Limits.LOG_DAYS_BACK * 86_400_000L, now)
 

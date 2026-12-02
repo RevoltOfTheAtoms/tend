@@ -15,10 +15,25 @@ import androidx.room.Update
 import androidx.room.Upsert
 import androidx.sqlite.db.SupportSQLiteDatabase
 import app.tend.model.DEFAULT_ROUTINE
+import androidx.room.migration.Migration
 import kotlinx.coroutines.flow.Flow
 
+/** 1 to 2: routine tasks get an optional time. Existing tasks keep no time. */
+val ADD_TASK_TIME = object : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE RoutineTask ADD COLUMN minute INTEGER")
+    }
+}
+
 @Entity
-data class RoutineTask(@PrimaryKey(autoGenerate = true) val id: Long = 0, val title: String, val icon: String, val slot: Int)
+data class RoutineTask(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val title: String,
+    val icon: String,
+    val slot: Int,
+    /** Optional time of day in minutes after midnight, for reminders later. */
+    val minute: Int? = null,
+)
 
 @Entity(primaryKeys = ["taskId", "day"])
 data class RoutineDone(val taskId: Long, val day: String)
@@ -37,7 +52,7 @@ data class Person(
 
 @Dao
 interface TendDao {
-    @Query("SELECT * FROM RoutineTask ORDER BY slot, id")
+    @Query("SELECT * FROM RoutineTask ORDER BY slot, minute IS NULL, minute, id")
     fun tasks(): Flow<List<RoutineTask>>
 
     @Query("SELECT taskId FROM RoutineDone WHERE day = :day")
@@ -45,6 +60,9 @@ interface TendDao {
 
     @Insert
     suspend fun insert(task: RoutineTask)
+
+    @Update
+    suspend fun update(task: RoutineTask)
 
     @Query("DELETE FROM RoutineTask WHERE id = :id")
     suspend fun deleteTask(id: Long)
@@ -77,13 +95,14 @@ interface TendDao {
     suspend fun delete(person: Person)
 }
 
-@Database(entities = [RoutineTask::class, RoutineDone::class, Observation::class, Person::class], version = 1, exportSchema = false)
+@Database(entities = [RoutineTask::class, RoutineDone::class, Observation::class, Person::class], version = 2, exportSchema = false)
 abstract class TendDb : RoomDatabase() {
     abstract fun dao(): TendDao
 
     companion object {
         fun create(context: Context): TendDb =
             Room.databaseBuilder(context, TendDb::class.java, "tend.db")
+                .addMigrations(ADD_TASK_TIME)
                 .addCallback(object : Callback() {
                     override fun onCreate(db: SupportSQLiteDatabase) {
                         DEFAULT_ROUTINE.forEach { (slot, icon, title) ->
