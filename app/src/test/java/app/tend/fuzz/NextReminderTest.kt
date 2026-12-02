@@ -1,5 +1,6 @@
 package app.tend.fuzz
 
+import app.tend.reminders.checkInText
 import app.tend.reminders.datesDue
 import app.tend.reminders.nextReminder
 import org.junit.Assert.assertEquals
@@ -52,4 +53,11 @@ class NextReminderTest {
     @Test fun neverReplaysMoreThanADay() = assertEquals(listOf(at(5, 0, 0).toLocalDate()), datesDue(9 * 60, at(1, 8, 0), at(5, 10, 0)))
 
     @Test fun theDueMinuteItselfCounts() = assertEquals(1, datesDue(8 * 60, at(2, 8, 0), at(2, 8, 0)).size)
+
+    @Test fun checkInSaysWhatIsLeft() {
+        assertNull(checkInText(0, loggedToday = true))
+        assertEquals("1 routine item left", checkInText(1, loggedToday = true))
+        assertEquals("Nothing logged today", checkInText(0, loggedToday = false))
+        assertEquals("3 routine items left · Nothing logged today", checkInText(3, loggedToday = false))
+    }
 }

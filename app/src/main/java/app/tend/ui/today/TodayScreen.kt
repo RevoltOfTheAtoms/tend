@@ -54,6 +54,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.core.content.ContextCompat
 import app.tend.data.Profile
 import app.tend.reminders.canRemindOnTime
+import app.tend.reminders.clearReminder
 import app.tend.reminders.onTimeSettings
 import app.tend.data.RoutineDone
 import app.tend.data.RoutineTask
@@ -176,6 +177,7 @@ fun TodayScreen(profile: Profile, onEditProfile: () -> Unit) {
                         onToggle = {
                             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                             vm.toggle(task)
+                            clearReminder(context, task.id)
                         },
                         onLongPress = { editing = task },
                     )

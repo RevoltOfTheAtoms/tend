@@ -82,6 +82,9 @@ interface TendDao {
     @Query("SELECT * FROM Observation ORDER BY at DESC")
     fun observations(): Flow<List<Observation>>
 
+    @Query("SELECT COUNT(*) FROM Observation WHERE at >= :from AND at < :until")
+    suspend fun countObservations(from: Long, until: Long): Int
+
     @Insert
     suspend fun insert(observation: Observation)
 

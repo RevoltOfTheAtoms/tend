@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Alarm
+import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Info
@@ -35,6 +36,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -52,6 +54,8 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.tend.BuildConfig
 import app.tend.data.Profile
+import app.tend.model.formatMinute
+import app.tend.reminders.CHECK_IN_MINUTE
 import app.tend.reminders.canRemindOnTime
 import app.tend.reminders.notificationSettings
 import app.tend.reminders.onTimeSettings
@@ -67,6 +71,7 @@ fun SettingsScreen(
     profile: Profile,
     onEditProfile: () -> Unit,
     onThemeChange: (ThemeMode) -> Unit,
+    onEveningCheckInChange: (Boolean) -> Unit,
     onReplayTutorial: () -> Unit,
     onAbout: () -> Unit,
     onDeleteEverything: () -> Unit,
@@ -132,6 +137,14 @@ fun SettingsScreen(
                     title = "Notifications",
                     subtitle = if (notificationsOn) "On" else "Off",
                     onClick = { context.startActivity(notificationSettings(context)) },
+                )
+                HorizontalDivider(color = Palette.Line, modifier = Modifier.padding(start = 56.dp))
+                SettingsRow(
+                    icon = Icons.Outlined.Bedtime,
+                    title = "Evening check-in",
+                    subtitle = "${formatMinute(CHECK_IN_MINUTE)} · items left, nothing logged",
+                    onClick = { onEveningCheckInChange(!profile.eveningCheckIn) },
+                    trailing = { Switch(checked = profile.eveningCheckIn, onCheckedChange = null) },
                 )
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     HorizontalDivider(color = Palette.Line, modifier = Modifier.padding(start = 56.dp))
@@ -206,6 +219,7 @@ private fun SettingsRow(
     onClick: () -> Unit,
     tint: Color = Palette.InkSoft,
     chevron: Boolean = true,
+    trailing: (@Composable () -> Unit)? = null,
 ) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
@@ -217,6 +231,6 @@ private fun SettingsRow(
             Text(title, style = MaterialTheme.typography.titleMedium, color = if (tint == Palette.Clay) Palette.Clay else Palette.Ink)
             Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Palette.InkSoft)
         }
-        if (chevron) Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = Palette.Muted)
+        if (trailing != null) trailing() else if (chevron) Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = Palette.Muted)
     }
 }

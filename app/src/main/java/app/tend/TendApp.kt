@@ -9,6 +9,9 @@ import app.tend.model.DEFAULT_ROUTINE
 import app.tend.reminders.reschedule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -19,8 +22,11 @@ class TendApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        // Any change to the routine, including Delete everything, moves the next reminder.
-        MainScope().launch(Dispatchers.IO) { db.dao().tasks().collect { reschedule(this@TendApp) } }
+        // Any change to the routine or the check-in setting, including Delete everything, moves the next reminders.
+        MainScope().launch(Dispatchers.IO) {
+            combine(db.dao().tasks(), profile.profile.map { it.eveningCheckIn }.distinctUntilChanged()) { _, _ -> }
+                .collect { reschedule(this@TendApp) }
+        }
     }
 
     /** Erases every note, person, photo and setting, then restores the starter routine. */

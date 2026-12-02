@@ -17,6 +17,7 @@ data class Profile(
     val onboarded: Boolean = false,
     val tutorialSeen: Boolean = false,
     val theme: ThemeMode = ThemeMode.SYSTEM,
+    val eveningCheckIn: Boolean = true,
 ) {
     val displayName: String get() = name.ifBlank { "them" }
 }
@@ -32,6 +33,7 @@ class CareProfile(context: Context) {
         onboarded = prefs.getBoolean("onboarded", false),
         tutorialSeen = prefs.getBoolean("tutorialSeen", false),
         theme = enumOr(prefs.getString("theme", null), ThemeMode.SYSTEM),
+        eveningCheckIn = prefs.getBoolean("eveningCheckIn", true),
     )
 
     private inline fun <reified E : Enum<E>> enumOr(name: String?, default: E): E =
@@ -49,5 +51,6 @@ class CareProfile(context: Context) {
     fun setType(type: DementiaType) = update { putString("type", type.name) }
     fun setTutorialSeen(seen: Boolean) = update { putBoolean("tutorialSeen", seen) }
     fun setTheme(mode: ThemeMode) = update { putString("theme", mode.name) }
+    fun setEveningCheckIn(on: Boolean) = update { putBoolean("eveningCheckIn", on) }
     fun clear() = update { clear() }
 }

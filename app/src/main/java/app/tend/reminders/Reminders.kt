@@ -1,6 +1,7 @@
 package app.tend.reminders
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -15,6 +16,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import app.tend.MainActivity
 import app.tend.R
+import app.tend.data.RoutineDone
 import app.tend.data.RoutineTask
 import app.tend.model.MINUTES_PER_DAY
 import app.tend.model.formatMinute
@@ -32,6 +34,23 @@ import java.time.ZonedDateTime
 
 private const val CHANNEL = "reminders"
 private const val EXTRA_AT = "at"
+private const val EXTRA_TASK = "task"
+private const val EXTRA_DAY = "day"
+private const val ACTION_ROUTINE = "app.tend.ROUTINE"
+private const val ACTION_AGAIN = "app.tend.AGAIN"
+private const val ACTION_DONE = "app.tend.DONE"
+private const val ACTION_SNOOZE = "app.tend.SNOOZE"
+private const val ACTION_CHECK_IN = "app.tend.CHECK_IN"
+private const val CHECK_IN_ID = -1 // routine notifications use task ids, which start at 1
+const val CHECK_IN_MINUTE = 20 * 60
+private const val REPEAT_MINUTES = 15L
+private const val SNOOZE_MINUTES = 10L
+
+/** The evening check-in text, or null when every item is ticked and something was logged today. */
+fun checkInText(itemsLeft: Int, loggedToday: Boolean): String? = listOfNotNull(
+    itemsLeft.takeIf { it > 0 }?.let { if (it == 1) "1 routine item left" else "$it routine items left" },
+    "Nothing logged today".takeIf { !loggedToday },
+).joinToString(" \u00B7 ").ifEmpty { null }
 
 /** The first moment strictly after [now] whose time of day is one of [minutes], or null if there are none. */
 fun nextReminder(minutes: Collection<Int>, now: ZonedDateTime): ZonedDateTime? =
@@ -55,12 +74,26 @@ fun datesDue(minute: Int, from: ZonedDateTime, to: ZonedDateTime): List<LocalDat
         .toList()
 }
 
-private fun alarmIntent(context: Context, at: Long?): PendingIntent =
+/** Android tells PendingIntents apart by action and request code, so each kind and task gets its own. */
+private fun broadcast(context: Context, action: String, code: Int = 0, extras: Intent.() -> Unit = {}): PendingIntent =
     PendingIntent.getBroadcast(
-        context, 0,
-        Intent(context, ReminderReceiver::class.java).apply { at?.let { putExtra(EXTRA_AT, it) } },
+        context, code,
+        Intent(context, ReminderReceiver::class.java).setAction(action).apply(extras),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
+
+private fun setAlarm(context: Context, at: Long, intent: PendingIntent) {
+    val alarms = context.getSystemService(AlarmManager::class.java)
+    if (canRemindOnTime(context)) alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, intent)
+    else alarms.setWindow(AlarmManager.RTC_WAKEUP, at, 10 * 60_000L, intent) // 10 minutes is the shortest window Android allows
+}
+
+/** Shows [task] again after [minutes], for [day], unless it gets ticked first. Replaces any earlier one. */
+private fun remindAgain(context: Context, taskId: Long, day: LocalDate, minutes: Long) = setAlarm(
+    context,
+    System.currentTimeMillis() + minutes * 60_000L,
+    broadcast(context, ACTION_AGAIN, taskId.toInt()) { putExtra(EXTRA_TASK, taskId); putExtra(EXTRA_DAY, day.toString()) },
+)
 
 private val scheduling = Mutex()
 
@@ -69,20 +102,18 @@ private val scheduling = Mutex()
  * alarm), so the routine is read inside the lock: whoever sets the alarm last has read the latest routine.
  */
 suspend fun reschedule(context: Context) = scheduling.withLock {
-    scheduleNext(context, context.tend.db.dao().allTasks())
+    val now = ZonedDateTime.now()
+    schedule(context, ACTION_ROUTINE, nextReminder(context.tend.db.dao().allTasks().mapNotNull { it.minute }, now))
+    schedule(context, ACTION_CHECK_IN, nextReminder(listOf(CHECK_IN_MINUTE), now).takeIf { context.tend.profile.profile.value.eveningCheckIn })
 }
 
-private fun scheduleNext(context: Context, tasks: List<RoutineTask>) {
-    val alarms = context.getSystemService(AlarmManager::class.java)
-    val next = nextReminder(tasks.mapNotNull { it.minute }, ZonedDateTime.now())
+private fun schedule(context: Context, action: String, next: ZonedDateTime?) {
     if (next == null) {
-        alarms.cancel(alarmIntent(context, null))
+        context.getSystemService(AlarmManager::class.java).cancel(broadcast(context, action))
         return
     }
     val at = next.toInstant().toEpochMilli()
-    val intent = alarmIntent(context, at)
-    if (canRemindOnTime(context)) alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, intent)
-    else alarms.setWindow(AlarmManager.RTC_WAKEUP, at, 10 * 60_000L, intent) // 10 minutes is the shortest window Android allows
+    setAlarm(context, at, broadcast(context, action) { putExtra(EXTRA_AT, at) })
 }
 
 fun canRemindOnTime(context: Context): Boolean =
@@ -104,20 +135,53 @@ private fun BroadcastReceiver.async(block: suspend () -> Unit) {
     }
 }
 
-/** Fires at a reminder time: notifies each item due since then that is not ticked yet, then sets the next alarm. */
+/** Every alarm and notification button lands here. Not exported, so only Tend's own PendingIntents reach it. */
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val at = intent.getLongExtra(EXTRA_AT, -1L)
-        if (at < 0) return
+        val dao = context.tend.db.dao()
+        val taskId = intent.getLongExtra(EXTRA_TASK, -1L)
+        val day = intent.getStringExtra(EXTRA_DAY)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
         async {
-            val dao = context.tend.db.dao()
-            val from = Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault())
-            val now = ZonedDateTime.now()
-            for (task in dao.allTasks()) {
-                val minute = task.minute ?: continue
-                if (datesDue(minute, from, now).any { task.id !in dao.doneIds(it.toString()) }) notify(context, task)
+            when (intent.action) {
+                ACTION_CHECK_IN -> {
+                    val today = LocalDate.now()
+                    val zone = ZoneId.systemDefault()
+                    val done = dao.doneIds(today.toString()).toSet()
+                    val left = dao.allTasks().count { it.id !in done }
+                    val logged = dao.countObservations(
+                        today.atStartOfDay(zone).toInstant().toEpochMilli(),
+                        today.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli(),
+                    ) > 0
+                    checkInText(left, logged)?.let { notifyCheckIn(context, it) }
+                    reschedule(context)
+                }
+                ACTION_DONE -> if (taskId > 0 && day != null) {
+                    dao.markDone(RoutineDone(taskId, day.toString()))
+                    NotificationManagerCompat.from(context).cancel(taskId.toInt())
+                }
+                ACTION_SNOOZE -> if (taskId > 0 && day != null) {
+                    NotificationManagerCompat.from(context).cancel(taskId.toInt())
+                    remindAgain(context, taskId, day, SNOOZE_MINUTES)
+                }
+                ACTION_AGAIN -> if (day != null) {
+                    val task = dao.allTasks().firstOrNull { it.id == taskId }
+                    if (task != null && task.id !in dao.doneIds(day.toString())) notify(context, task, day)
+                }
+                else -> { // ACTION_ROUTINE, or an alarm set by an older build
+                    val at = intent.getLongExtra(EXTRA_AT, -1L)
+                    if (at < 0) return@async
+                    val from = Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault())
+                    for (task in dao.allTasks()) {
+                        val minute = task.minute ?: continue
+                        val missed = datesDue(minute, from, ZonedDateTime.now()).lastOrNull { task.id !in dao.doneIds(it.toString()) }
+                        if (missed != null) {
+                            notify(context, task, missed)
+                            remindAgain(context, task.id, missed, REPEAT_MINUTES) // once; the repeat itself does not repeat
+                        }
+                    }
+                    reschedule(context)
+                }
             }
-            reschedule(context)
         }
     }
 }
@@ -129,10 +193,11 @@ class RescheduleReceiver : BroadcastReceiver() {
     }
 }
 
-private fun notify(context: Context, task: RoutineTask) {
-    if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-    ) return
+/** A notification builder that opens Tend, or null when Tend may not post notifications. */
+private fun builder(context: Context): NotificationCompat.Builder? {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+    ) return null
     context.getSystemService(NotificationManager::class.java)
         .createNotificationChannel(NotificationChannel(CHANNEL, "Routine reminders", NotificationManager.IMPORTANCE_HIGH))
     val open = PendingIntent.getActivity(
@@ -140,13 +205,31 @@ private fun notify(context: Context, task: RoutineTask) {
         Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
         PendingIntent.FLAG_IMMUTABLE,
     )
-    val notification = NotificationCompat.Builder(context, CHANNEL)
+    return NotificationCompat.Builder(context, CHANNEL)
         .setSmallIcon(R.drawable.ic_launcher_foreground)
-        .setContentTitle(task.title)
-        .setContentText(task.minute?.let(::formatMinute))
         .setCategory(NotificationCompat.CATEGORY_REMINDER)
         .setContentIntent(open)
         .setAutoCancel(true)
-        .build()
-    NotificationManagerCompat.from(context).notify(task.id.toInt(), notification)
 }
+
+@SuppressLint("MissingPermission") // builder() returns null without the permission
+private fun notify(context: Context, task: RoutineTask, day: LocalDate) {
+    val code = task.id.toInt()
+    val extras: Intent.() -> Unit = { putExtra(EXTRA_TASK, task.id); putExtra(EXTRA_DAY, day.toString()) }
+    val notification = builder(context)?.apply {
+        setContentTitle(task.title)
+        setContentText(task.minute?.let(::formatMinute))
+        addAction(0, "Done", broadcast(context, ACTION_DONE, code, extras))
+        addAction(0, "Snooze $SNOOZE_MINUTES min", broadcast(context, ACTION_SNOOZE, code, extras))
+    }?.build() ?: return
+    NotificationManagerCompat.from(context).notify(code, notification)
+}
+
+@SuppressLint("MissingPermission") // builder() returns null without the permission
+private fun notifyCheckIn(context: Context, text: String) {
+    val notification = builder(context)?.setContentTitle("Evening check-in")?.setContentText(text)?.build() ?: return
+    NotificationManagerCompat.from(context).notify(CHECK_IN_ID, notification)
+}
+
+/** Clears an item's reminder once it is ticked in the app. */
+fun clearReminder(context: Context, taskId: Long) = NotificationManagerCompat.from(context).cancel(taskId.toInt())

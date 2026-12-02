@@ -135,6 +135,7 @@ fun TendRoot() {
                     profile = profile,
                     onEditProfile = { editingProfile = true },
                     onThemeChange = app.profile::setTheme,
+                    onEveningCheckInChange = app.profile::setEveningCheckIn,
                     onReplayTutorial = { replayTutorial = true },
                     onAbout = { showAbout = true },
                     onDeleteEverything = { scope.launch { app.deleteEverything(); tab = Tab.Today } },
