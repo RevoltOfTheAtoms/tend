@@ -1,0 +1,35 @@
+# Tend
+
+Android app (Kotlin, Jetpack Compose, Room) for families supporting a relative with dementia.
+Single `:app` module. All user data stays on the device; cloud sync is deliberately parked.
+
+## Routine for every change
+
+1. Before editing, read the files you touch. Match the existing patterns: screens in `ui/<feature>`,
+   colours only through `Palette`, text through `MaterialTheme.typography`, icons through `iconFor`.
+2. Every new text input uses `limitInput(...)` in `onValueChange` and `cleanLine`/`cleanText` at save
+   (`model/Input.kt`). Every new stored field is cleaned on read in `data/Sanitize.kt`.
+   New sanitizing logic gets a fuzz test in `app/src/test/java/app/tend/fuzz`.
+3. Write non-ASCII characters in source as `\uXXXX` escapes; the hidden-character scan fails on
+   invisible ones and file tools can silently turn escapes into real characters.
+4. Run `scripts/check.sh` (Git Bash on Windows) and fix everything it reports. Use `full` before a release.
+   After changing anything in `.github/`, also run the CI job locally with act from WSL: `act push -j checks`.
+   Never put absolute local paths or names from `.git/info/forbidden-words` in the repo; the check blocks both.
+5. Check the change on the emulator (adb-mcp: install `app/build/outputs/apk/debug/app-debug.apk`,
+   drive it, screenshot). Light and dark themes both matter.
+6. Commit with a message that says why. Releases follow `RELEASING.md`; never commit a keystore.
+   The version lives only in `gradle.properties` (`tendVersion`, MAJOR.MINOR.PATCH, `-alpha` until stable); a release tag is `v` plus it.
+   Commits Claude makes are authored and committed as Claude, overriding the repo identity, which belongs
+   to the maintainer's own commits:
+   `git -c user.name=Claude -c user.email=noreply@anthropic.com commit ...`
+
+## Dependencies
+
+`gradle/verification-metadata.xml` pins every library by SHA-256. After changing versions, regenerate it
+with the command in `RELEASING.md` and review the diff before committing.
+
+## Build notes
+
+- JDK 25, Gradle 9.9 (wrapper), AGP 9.5, compileSdk 37.2. SDK at `%LOCALAPPDATA%\Android\Sdk`.
+- `assembleDebug` runs unit and fuzz tests; `assembleRelease` also runs release lint.
+- Release signing comes only from `TEND_KEYSTORE_*` environment variables (CI secrets).

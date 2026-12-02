@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108" role="img" aria-label="Tend">
+  <rect width="108" height="108" rx="26" fill="#356857"/>
+  <path d="M54 76 L54 52" stroke="#F8F4EC" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <path d="M54 54 C54 40 62 32 76 32 C76 46 68 54 54 54 Z" fill="#F8F4EC"/>
+  <path d="M54 62 C54 52 47 46 36 46 C36 56 43 62 54 62 Z" fill="#F8F4EC" fill-opacity="0.7"/>
+</svg>

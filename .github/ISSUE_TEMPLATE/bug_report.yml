@@ -1,0 +1,33 @@
+name: Bug report
+description: Something in Tend doesn't work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please don't include real names, health details or photos of the person you care for.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Log
+        2. Tap ...
+  - type: input
+    id: version
+    attributes:
+      label: Tend version
+      description: Shown at the bottom of Settings.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Phone and Android version
+      placeholder: Pixel 8, Android 16
