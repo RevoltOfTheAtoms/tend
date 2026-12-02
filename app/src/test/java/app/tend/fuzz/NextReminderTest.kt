@@ -1,0 +1,38 @@
+package app.tend.fuzz
+
+import app.tend.reminders.nextReminder
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import kotlin.random.Random
+
+class NextReminderTest {
+    private val london = ZoneId.of("Europe/London")
+    private fun at(day: Int, h: Int, m: Int, month: Int = 6) = ZonedDateTime.of(2026, month, day, h, m, 0, 0, london)
+
+    @Test fun picksTheNextTimeToday() = assertEquals(at(2, 13, 0), nextReminder(listOf(8 * 60, 13 * 60), at(2, 9, 0)))
+
+    @Test fun rollsToTomorrowOnceTodaysHavePassed() = assertEquals(at(3, 8, 0), nextReminder(listOf(8 * 60, 13 * 60), at(2, 20, 0)))
+
+    @Test fun aReminderDueNowIsNotRepeated() = assertEquals(at(3, 8, 0), nextReminder(listOf(8 * 60), at(2, 8, 0)))
+
+    @Test fun noTimesMeansNoAlarm() = assertNull(nextReminder(emptyList(), at(2, 8, 0)))
+
+    @Test fun ignoresOutOfRangeMinutes() = assertNull(nextReminder(listOf(-1, 24 * 60, Int.MAX_VALUE), at(2, 8, 0)))
+
+    // 29 March 2026: London clocks jump from 01:00 to 02:00.
+    @Test fun survivesTheClocksGoingForward() = assertEquals(at(29, 8, 0, month = 3), nextReminder(listOf(8 * 60), at(28, 22, 0, month = 3)))
+
+    @Test fun fuzzAlwaysWithinADayAndAfterNow() {
+        val r = Random(7)
+        repeat(20_000) {
+            val now = at(1 + r.nextInt(28), r.nextInt(24), r.nextInt(60), month = 1 + r.nextInt(12))
+            val next = nextReminder(List(r.nextInt(1, 6)) { r.nextInt(-100, 24 * 60 + 100) }, now) ?: return@repeat
+            assertTrue(next.isAfter(now))
+            assertTrue(!next.isAfter(now.plusDays(1).plusHours(1)))
+        }
+    }
+}

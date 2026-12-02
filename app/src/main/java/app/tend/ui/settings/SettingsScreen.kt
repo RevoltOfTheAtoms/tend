@@ -1,5 +1,6 @@
 package app.tend.ui.settings
 
+import android.os.Build
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,7 +21,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.outlined.DeleteForever
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.PersonOutline
 import androidx.compose.material.icons.outlined.Replay
@@ -45,7 +48,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.app.NotificationManagerCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.tend.data.Profile
+import app.tend.reminders.canRemindOnTime
+import app.tend.reminders.notificationSettings
+import app.tend.reminders.onTimeSettings
 import app.tend.data.ThemeMode
 import app.tend.ui.ScreenHeader
 import app.tend.ui.SectionLabel
@@ -65,6 +73,14 @@ fun SettingsScreen(
     val context = LocalContext.current
     val version = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() }
     var confirmingDelete by remember { mutableStateOf(false) }
+    // Both are changed in Android's own pages, so read them again whenever Tend comes back.
+    var notificationsOn by remember { mutableStateOf(true) }
+    var onTime by remember { mutableStateOf(true) }
+    LifecycleResumeEffect(Unit) {
+        notificationsOn = NotificationManagerCompat.from(context).areNotificationsEnabled()
+        onTime = canRemindOnTime(context)
+        onPauseOrDispose {}
+    }
 
     LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp)) {
         item { ScreenHeader(title = "Settings", inset = 8.dp) }
@@ -103,6 +119,27 @@ fun SettingsScreen(
                             modifier = Modifier.height(40.dp),
                         )
                     }
+                }
+            }
+        }
+
+        item { SectionLabel("Reminders", inset = 8.dp) }
+        item {
+            TendCard(padding = 0.dp, modifier = Modifier.fillMaxWidth()) {
+                SettingsRow(
+                    icon = Icons.Outlined.Notifications,
+                    title = "Notifications",
+                    subtitle = if (notificationsOn) "On" else "Off",
+                    onClick = { context.startActivity(notificationSettings(context)) },
+                )
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    HorizontalDivider(color = Palette.Line, modifier = Modifier.padding(start = 56.dp))
+                    SettingsRow(
+                        icon = Icons.Outlined.Alarm,
+                        title = "Remind on the minute",
+                        subtitle = if (onTime) "On" else "Off, up to 10 minutes late",
+                        onClick = { context.startActivity(onTimeSettings(context)) },
+                    )
                 }
             }
         }

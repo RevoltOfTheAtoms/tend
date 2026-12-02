@@ -58,6 +58,12 @@ interface TendDao {
     @Query("SELECT taskId FROM RoutineDone WHERE day = :day")
     fun doneOn(day: String): Flow<List<Long>>
 
+    @Query("SELECT * FROM RoutineTask")
+    suspend fun allTasks(): List<RoutineTask>
+
+    @Query("SELECT taskId FROM RoutineDone WHERE day = :day")
+    suspend fun doneIds(day: String): List<Long>
+
     @Insert
     suspend fun insert(task: RoutineTask)
 

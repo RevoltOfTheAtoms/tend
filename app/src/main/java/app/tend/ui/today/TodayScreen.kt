@@ -1,5 +1,10 @@
 package app.tend.ui.today
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
@@ -46,7 +51,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.core.content.ContextCompat
 import app.tend.data.Profile
+import app.tend.reminders.canRemindOnTime
+import app.tend.reminders.onTimeSettings
 import app.tend.data.RoutineDone
 import app.tend.data.RoutineTask
 import app.tend.data.TendDao
@@ -130,6 +138,18 @@ fun TodayScreen(profile: Profile, onEditProfile: () -> Unit) {
     var adding by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<RoutineTask?>(null) }
     var removing by remember { mutableStateOf<RoutineTask?>(null) }
+    val context = LocalContext.current
+    var askOnTime by remember { mutableStateOf(false) }
+    val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        askOnTime = granted && !canRemindOnTime(context)
+    }
+    /** A time was set: ask once for what reminders need. */
+    fun wantReminders() {
+        val needsNotifications = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        if (needsNotifications) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+        else askOnTime = !canRemindOnTime(context)
+    }
 
     LazyColumn(contentPadding = PaddingValues(bottom = 32.dp)) {
         item {
@@ -177,8 +197,27 @@ fun TodayScreen(profile: Profile, onEditProfile: () -> Unit) {
         TaskSheet(
             initial = task,
             onDismiss = { adding = false; editing = null },
-            onSave = { t, i, s, m -> vm.save(task, t, i, s, m); adding = false; editing = null },
+            onSave = { t, i, s, m ->
+                vm.save(task, t, i, s, m); adding = false; editing = null
+                if (m != null) wantReminders()
+            },
             onRemove = task?.let { { removing = it; editing = null } },
+        )
+    }
+    if (askOnTime) {
+        AlertDialog(
+            onDismissRequest = { askOnTime = false },
+            title = { Text("Remind on the minute?", style = MaterialTheme.typography.titleLarge) },
+            text = { Text("Without this, Android may send reminders up to 10 minutes late.", style = MaterialTheme.typography.bodyLarge) },
+            confirmButton = {
+                TextButton(onClick = {
+                    askOnTime = false
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        context.startActivity(onTimeSettings(context))
+                    }
+                }) { Text("Allow") }
+            },
+            dismissButton = { TextButton(onClick = { askOnTime = false }) { Text("Not now") } },
         )
     }
     removing?.let { task ->
