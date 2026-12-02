@@ -1,0 +1,128 @@
+package app.tend.ui
+
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import app.tend.ui.theme.Palette
+
+/** The single easing curve used everywhere. */
+val Ease = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
+fun <T> quick() = tween<T>(160, easing = Ease)
+fun <T> settle() = tween<T>(360, easing = Ease)
+
+private val CardShadow = Color(0xFF1F1B16)
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun TendCard(
+    modifier: Modifier = Modifier,
+    color: Color = Palette.Paper,
+    onClick: (() -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null,
+    padding: Dp = 20.dp,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val shape = MaterialTheme.shapes.large
+    var m = modifier
+        .then(
+            if (color == Palette.Paper) {
+                Modifier.shadow(2.dp, shape, ambientColor = CardShadow.copy(alpha = 0.04f), spotColor = CardShadow.copy(alpha = 0.06f))
+            } else Modifier,
+        )
+        .clip(shape)
+        .background(color)
+        .border(1.dp, Palette.Line, shape)
+    if (onClick != null || onLongClick != null) {
+        m = m.combinedClickable(onClick = { onClick?.invoke() }, onLongClick = onLongClick)
+    }
+    Column(m.padding(padding), content = content)
+}
+
+@Composable
+fun IconBadge(icon: String, background: Color = Palette.Cream, tint: Color = Palette.InkSoft, size: Dp = 40.dp) {
+    Box(Modifier.size(size).clip(CircleShape).background(background), contentAlignment = Alignment.Center) {
+        Icon(iconFor(icon), contentDescription = null, tint = tint, modifier = Modifier.size(size / 2))
+    }
+}
+
+@Composable
+fun ScreenHeader(
+    title: String,
+    eyebrow: String? = null,
+    inset: Dp = 24.dp,
+    titleAction: @Composable (() -> Unit)? = null,
+    trailing: @Composable (() -> Unit)? = null,
+) {
+    Row(
+        Modifier.fillMaxWidth().padding(start = inset, end = 12.dp, top = 24.dp, bottom = 16.dp),
+        verticalAlignment = Alignment.Bottom,
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (eyebrow != null) Text(eyebrow, style = MaterialTheme.typography.bodyMedium, color = Palette.Muted)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(title, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f, fill = false).semantics { heading() })
+                titleAction?.invoke()
+            }
+        }
+        trailing?.invoke()
+    }
+}
+
+@Composable
+fun SectionLabel(text: String, modifier: Modifier = Modifier, inset: Dp = 24.dp, icon: String? = null) {
+    Row(
+        modifier.padding(start = inset, end = inset, top = 24.dp, bottom = 8.dp).semantics(mergeDescendants = true) { heading() },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (icon != null) {
+            Icon(iconFor(icon), contentDescription = null, tint = Palette.Muted, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.size(8.dp))
+        }
+        Text(text, style = MaterialTheme.typography.labelMedium, color = Palette.InkSoft)
+    }
+}
+
+/** Signature: the sage tick ring marks anything that is done. */
+@Composable
+fun TickRing(done: Boolean, modifier: Modifier = Modifier) {
+    val fill = if (done) Palette.Sage else Color.Transparent
+    Box(
+        modifier.size(28.dp).clip(CircleShape).background(fill)
+            .border(1.5.dp, if (done) Palette.Sage else Palette.InkSoft.copy(alpha = 0.3f), CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (done) Icon(Icons.Filled.Check, contentDescription = null, tint = Palette.Paper, modifier = Modifier.size(18.dp))
+    }
+}
+
+@Composable
+fun VSpace(h: Dp) = Spacer(Modifier.height(h))

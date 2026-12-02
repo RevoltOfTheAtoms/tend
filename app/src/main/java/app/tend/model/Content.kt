@@ -1,0 +1,221 @@
+package app.tend.model
+
+import app.tend.model.DementiaType.ALZHEIMERS
+import app.tend.model.DementiaType.FRONTOTEMPORAL
+import app.tend.model.DementiaType.LEWY_BODY
+import app.tend.model.DementiaType.MIXED
+import app.tend.model.DementiaType.NOT_SURE
+import app.tend.model.DementiaType.VASCULAR
+
+enum class DementiaType(val label: String) {
+    NOT_SURE("Not sure yet"),
+    ALZHEIMERS("Alzheimer's"),
+    VASCULAR("Vascular"),
+    LEWY_BODY("Lewy body"),
+    FRONTOTEMPORAL("Frontotemporal"),
+    MIXED("Mixed"),
+}
+
+/** `key` doubles as the icon key. `types` empty = shared foundation, shown for every type. */
+data class Category(val key: String, val label: String, val types: Set<DementiaType> = emptySet())
+
+val CATEGORIES = listOf(
+    Category("memory", "Forgot something"),
+    Category("repeat", "Repeated a question"),
+    Category("confused", "Confused or lost track"),
+    Category("lost", "Got lost or wandered"),
+    Category("mood", "Low or anxious"),
+    Category("agitated", "Agitated or upset"),
+    Category("sleep", "Poor sleep"),
+    Category("meds", "Medication issue"),
+    Category("eating", "Eating or drinking"),
+    Category("sudden", "Sudden change"),
+    Category("words", "Struggled for words", setOf(NOT_SURE, ALZHEIMERS, FRONTOTEMPORAL, MIXED)),
+    Category("seeing", "Saw or heard things", setOf(NOT_SURE, LEWY_BODY, MIXED)),
+    Category("fluctuate", "Very different hour to hour", setOf(NOT_SURE, LEWY_BODY, VASCULAR, MIXED)),
+    Category("fall", "Fall or stumble", setOf(NOT_SURE, LEWY_BODY, VASCULAR, MIXED)),
+    Category("behaviour", "Out-of-character behaviour", setOf(NOT_SURE, FRONTOTEMPORAL, MIXED)),
+    Category("good", "A good moment"),
+)
+
+fun categoriesFor(type: DementiaType) = CATEGORIES.filter { it.types.isEmpty() || type in it.types }
+fun category(key: String) = CATEGORIES.firstOrNull { it.key == key } ?: CATEGORIES.first()
+
+data class GuideCard(val icon: String, val title: String, val summary: String, val steps: List<String>)
+
+val URGENT = GuideCard(
+    "sudden", "Sudden change", "Worse over hours or days is not normal progression",
+    listOf(
+        "A sudden drop in confusion, sleepiness or behaviour can be an infection (often a urine infection), dehydration, a medication side effect or delirium. Contact their doctor the same day.",
+        "Face drooping, an arm that won't lift, or slurred speech can be a stroke. Call emergency services straight away.",
+        "Note the time it started. The doctor will ask.",
+    ),
+)
+
+val FOUNDATIONS = listOf(
+    GuideCard(
+        "repeat", "The same question again", "Answer as if it's the first time",
+        listOf(
+            "Keep the answer short and warm. Saying \"you already asked\" adds worry, not memory.",
+            "Write the answer somewhere they'll see it: a whiteboard or a note by their chair.",
+            "Often the question hides a feeling. \"When is Sam coming?\" can mean \"I feel alone\".",
+        ),
+    ),
+    GuideCard(
+        "agitated", "Upset or agitated", "Check needs first, then calm the room",
+        listOf(
+            "Lower your voice and slow down. They mirror your mood.",
+            "Check the basics: pain, hunger, thirst, toilet, too hot or cold, tired.",
+            "Reduce noise: TV off, fewer people in the room.",
+            "Don't argue or correct. Offer a simple change: a drink, a short walk, a familiar song.",
+        ),
+    ),
+    GuideCard(
+        "recognise", "They don't recognise you", "Say who you are. It isn't personal",
+        listOf(
+            "Avoid \"Don't you know who I am?\". It's a test they can't pass.",
+            "Greet them with your name: \"Hi Mum, it's Sam.\"",
+            "Look through the People cards together. Faces with stories often land better than names.",
+        ),
+    ),
+    GuideCard(
+        "evening", "Late-afternoon confusion", "Light, calm and routine before dusk",
+        listOf(
+            "Open curtains in the day and switch lights on before it gets dark.",
+            "Keep evenings quiet and predictable. Plan busy jobs for the morning.",
+            "Cut caffeine after lunch and keep naps short and early.",
+        ),
+    ),
+    GuideCard(
+        "words", "Talking so it lands", "One idea at a time, at eye level",
+        listOf(
+            "Face them, use their name, and keep sentences short.",
+            "Offer two choices, not open questions: \"Tea or juice?\"",
+            "Give them time to answer. Silence is fine.",
+            "Join their reality rather than correcting it, if no harm is done.",
+        ),
+    ),
+    GuideCard(
+        "self", "Looking after you", "You matter in this too",
+        listOf(
+            "Take real breaks and accept offers of help, even small ones.",
+            "Grief, guilt and frustration are normal. Talk to someone.",
+            "Dementia charities run free helplines and carer groups. Your doctor can refer you.",
+        ),
+    ),
+)
+
+val DIAGNOSIS = GuideCard(
+    "doctor", "Getting a diagnosis", "Worth it, even if it feels daunting",
+    listOf(
+        "Some causes of memory problems are treatable: infections, thyroid problems, low B12, depression, medication side effects.",
+        "A diagnosis opens up treatment, support services and planning while they can still take part.",
+        "Book a GP appointment and go with them if you can.",
+        "Share the doctor summary from the Log tab. Real examples with dates help most.",
+    ),
+)
+
+val TYPE_CARDS: Map<DementiaType, List<GuideCard>> = mapOf(
+    ALZHEIMERS to listOf(
+        GuideCard(
+            "lost", "Getting lost", "Plan for it before it happens",
+            listOf(
+                "Keep a recent photo and a description of what they usually wear.",
+                "An ID bracelet or a card in their wallet with your number.",
+                "Walk familiar routes together so the habit stays safe.",
+            ),
+        ),
+        GuideCard(
+            "keys", "Lost things and accusations", "Help look. Don't argue",
+            listOf(
+                "Keep spares of keys, glasses and purses.",
+                "If they say something was stolen, help search calmly instead of defending anyone.",
+                "Learn their hiding spots. Bins are worth checking before emptying.",
+            ),
+        ),
+    ),
+    VASCULAR to listOf(
+        GuideCard(
+            "steps", "Step changes", "It can get worse suddenly, then level off",
+            listOf(
+                "Log the date of any sudden change. The pattern matters to the doctor.",
+                "Blood pressure, diabetes, cholesterol and smoking all affect it. Keep check-ups going.",
+                "Face drooping, arm weakness or slurred speech: call emergency services.",
+            ),
+        ),
+        GuideCard(
+            "slow", "Slower thinking", "Give extra time and break tasks down",
+            listOf(
+                "Give one step at a time and wait before the next.",
+                "Plan rest breaks. Tiredness makes everything harder.",
+                "Low mood is common with vascular dementia. Mention it to the doctor.",
+            ),
+        ),
+    ),
+    LEWY_BODY to listOf(
+        GuideCard(
+            "seeing", "Seeing things", "If it's not frightening, you don't need to correct it",
+            listOf(
+                "Check lighting: shadows, patterns and reflections can trigger what they see.",
+                "Reassure rather than argue: \"I can't see it, but you're safe.\"",
+                "Some medicines, especially certain antipsychotics, can cause severe reactions in Lewy body dementia. Always check with their doctor before anything new.",
+            ),
+        ),
+        GuideCard(
+            "fluctuate", "Good hours, bad hours", "Big swings are part of the condition",
+            listOf(
+                "Plan important things for their clearer times of day.",
+                "Log the swings with times. Patterns help the doctor.",
+            ),
+        ),
+        GuideCard(
+            "fall", "Falls and stiffness", "Make the home forgiving",
+            listOf(
+                "Clear clutter and loose rugs, add night lights and grab rails.",
+                "Tell the doctor about every fall, even small ones.",
+                "Acting out dreams at night is common. Make the bed area safe.",
+            ),
+        ),
+    ),
+    FRONTOTEMPORAL to listOf(
+        GuideCard(
+            "behaviour", "Out-of-character behaviour", "It's the illness, not the person",
+            listOf(
+                "Tactless or impulsive behaviour comes from changes in the brain, not choice.",
+                "Redirect gently rather than confront.",
+                "A small card that explains the condition can help in public places.",
+            ),
+        ),
+        GuideCard(
+            "snack", "Eating changes", "Cravings and overeating are common",
+            listOf(
+                "Keep snacks in small portions and out of sight.",
+                "Watch for eating too fast or non-food items.",
+            ),
+        ),
+        GuideCard(
+            "voice", "Language changes", "Simple words, gestures and pictures",
+            listOf(
+                "Use short sentences and point to things as you talk.",
+                "Give them time to find the word before helping.",
+            ),
+        ),
+    ),
+)
+
+fun typeCards(type: DementiaType): List<GuideCard> = when (type) {
+    NOT_SURE -> listOf(DIAGNOSIS)
+    MIXED -> TYPE_CARDS.getValue(ALZHEIMERS) + TYPE_CARDS.getValue(VASCULAR)
+    else -> TYPE_CARDS.getValue(type)
+}
+
+/** Default routine seeded on first launch: slot 0 morning, 1 afternoon, 2 evening. Second value is an icon key. */
+val DEFAULT_ROUTINE = listOf(
+    Triple(0, "meds", "Morning medication"),
+    Triple(0, "breakfast", "Breakfast"),
+    Triple(1, "water", "Glass of water"),
+    Triple(1, "walk", "Short walk or fresh air"),
+    Triple(1, "lunch", "Lunch"),
+    Triple(2, "dinner", "Dinner"),
+    Triple(2, "meds", "Evening medication"),
+)

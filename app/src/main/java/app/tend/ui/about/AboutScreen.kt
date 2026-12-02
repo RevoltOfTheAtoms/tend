@@ -1,0 +1,156 @@
+package app.tend.ui.about
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import app.tend.ui.IconBadge
+import app.tend.ui.SectionLabel
+import app.tend.ui.TendCard
+import app.tend.ui.VSpace
+import app.tend.ui.theme.Palette
+
+private data class HowTo(val icon: String, val title: String, val body: String)
+
+private val HOW_TO = listOf(
+    HowTo(
+        "morning", "Today",
+        "A gentle daily routine for medication, meals, drinks and fresh air. Tap an item when it's done and the ring fills. " +
+            "Add your own with Add to routine, or press and hold an item to remove it. It starts fresh each morning.",
+    ),
+    HowTo(
+        "memory", "Log",
+        "When something happens, like a repeated question, a confused moment or a good afternoon, tap what fits and add a few words if you like. " +
+            "Small notes with dates become a clear picture over time. Press and hold a note to delete it.",
+    ),
+    HowTo(
+        "doctor", "For the doctor",
+        "At the top of Log, this gathers the last 30 days into how often things happened and real examples. " +
+            "Share it by message or email before an appointment. Doctors find dated examples far more useful than general worries.",
+    ),
+    HowTo(
+        "words", "Guide",
+        "Short, calm advice for hard moments: repeated questions, agitation, not being recognised, late-afternoon confusion. " +
+            "Pick the type of dementia at the top to see guidance for it. If you're not sure yet, start with Getting a diagnosis.",
+    ),
+    HowTo(
+        "recognise", "People",
+        "Add family and friends with a photo and a few things to talk about. Look through them together. " +
+            "Faces with stories often bring back more than names do.",
+    ),
+)
+
+@Composable
+fun AboutScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val version = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() }
+
+    Surface(color = Palette.Cream, modifier = Modifier.fillMaxSize()) {
+        Column(Modifier.statusBarsPadding().navigationBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back") }
+                Text("About Tend", style = MaterialTheme.typography.titleLarge)
+            }
+
+            LazyColumn(Modifier.widthIn(max = 640.dp), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp)) {
+                item {
+                    Column(Modifier.padding(horizontal = 8.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(
+                            "A shared notebook for looking after someone with dementia",
+                            style = MaterialTheme.typography.headlineMedium,
+                            modifier = Modifier.semantics { heading() },
+                        )
+                        Text(
+                            "Tend is for the family, not the person with dementia. It keeps the day's routine, what you notice, " +
+                                "advice for hard moments and the people in their life in one calm place.",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = Palette.InkSoft,
+                        )
+                    }
+                }
+
+                item { SectionLabel("How to use it", inset = 8.dp) }
+                items(HOW_TO, key = { it.title }) { step ->
+                    TendCard(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                        Row {
+                            IconBadge(step.icon)
+                            Spacer(Modifier.width(16.dp))
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(step.title, style = MaterialTheme.typography.titleMedium)
+                                Text(step.body, style = MaterialTheme.typography.bodyLarge, color = Palette.InkSoft)
+                            }
+                        }
+                    }
+                }
+
+                item { SectionLabel("Good to know", inset = 8.dp) }
+                item {
+                    TendCard(modifier = Modifier.fillMaxWidth()) {
+                        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                            Fact("Stays on this phone", "Everything you add is stored only on this device. There is no account and nothing is uploaded.")
+                            Fact("Type of dementia", "Change it any time from the Guide tab or in Settings. It changes which guidance and log options you see.")
+                            Fact("Not medical advice", "The guidance is general caregiving support. For anything about their health or medication, speak to their doctor.")
+                        }
+                    }
+                }
+                item {
+                    TendCard(color = Palette.ClaySoft, modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
+                        Row {
+                            IconBadge("sudden", Palette.Paper, Palette.Clay)
+                            Spacer(Modifier.width(16.dp))
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text("In an emergency", style = MaterialTheme.typography.titleMedium)
+                                Text(
+                                    "Call emergency services if they have face drooping, arm weakness, slurred speech, a serious fall, or you think they're in danger.",
+                                    style = MaterialTheme.typography.bodyLarge,
+                                )
+                            }
+                        }
+                    }
+                }
+                item {
+                    VSpace(24.dp)
+                    Text(
+                        listOfNotNull("Tend", version?.let { "version $it" }).joinToString(" "),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Palette.Muted,
+                        modifier = Modifier.padding(horizontal = 8.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Fact(title: String, body: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(title, style = MaterialTheme.typography.titleMedium)
+        Text(body, style = MaterialTheme.typography.bodyLarge, color = Palette.InkSoft)
+    }
+}

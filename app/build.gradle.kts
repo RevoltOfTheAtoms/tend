@@ -1,0 +1,83 @@
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
+}
+
+android {
+    namespace = "app.tend"
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
+
+    defaultConfig {
+        applicationId = "app.tend"
+        minSdk = 26
+        targetSdk = 37
+        // versionName comes only from tendVersion in gradle.properties; CI sets the code from its run number.
+        versionCode = providers.environmentVariable("TEND_VERSION_CODE").orNull?.toInt() ?: 1
+        versionName = providers.gradleProperty("tendVersion").get().also {
+            require(Regex("""\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?""").matches(it)) {
+                "tendVersion '$it' is not MAJOR.MINOR.PATCH with an optional -label"
+            }
+        }
+    }
+
+    // The real upload key only ever arrives through environment variables (CI secrets), never the repo.
+    val keystorePath = providers.environmentVariable("TEND_KEYSTORE_PATH").orNull
+    signingConfigs {
+        if (keystorePath != null) {
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword = providers.environmentVariable("TEND_KEYSTORE_PASSWORD").get()
+                keyAlias = providers.environmentVariable("TEND_KEY_ALIAS").get()
+                keyPassword = providers.environmentVariable("TEND_KEY_PASSWORD").get()
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            // Without the release key (local builds) fall back to the debug key; the release workflow rejects that.
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+        }
+    }
+
+    buildFeatures { compose = true }
+
+    testOptions.unitTests.all {
+        // Fuzz depth and seed: ./gradlew test -PfuzzIterations=200000 -PfuzzSeed=42
+        it.systemProperty("fuzz.iterations", providers.gradleProperty("fuzzIterations").getOrElse("3000"))
+        it.systemProperty("fuzz.seed", providers.gradleProperty("fuzzSeed").getOrElse("20261202"))
+    }
+}
+
+// Every APK build runs the unit tests, including the input fuzzers, and fails if any break.
+tasks.configureEach {
+    when (name) {
+        "assembleDebug" -> dependsOn("testDebugUnitTest")
+        // AGP 9 only generates unit tests for the debug variant; they cover the same code.
+        "assembleRelease" -> dependsOn("testDebugUnitTest", "lintRelease")
+    }
+}
+
+dependencies {
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.ui)
+    implementation(libs.compose.material3)
+    implementation(libs.compose.icons.extended)
+    implementation(libs.compose.ui.tooling.preview)
+    debugImplementation(libs.compose.ui.tooling)
+    implementation(libs.room.runtime)
+    implementation(libs.room.ktx)
+    ksp(libs.room.compiler)
+    implementation(libs.coil.compose)
+    testImplementation(libs.junit)
+}
