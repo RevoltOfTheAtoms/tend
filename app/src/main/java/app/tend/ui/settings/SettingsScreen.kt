@@ -47,6 +47,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import app.tend.data.Profile
 import app.tend.data.ThemeMode
+import app.tend.ui.ScreenHeader
 import app.tend.ui.SectionLabel
 import app.tend.ui.TendCard
 import app.tend.ui.VSpace
@@ -55,7 +56,6 @@ import app.tend.ui.theme.Palette
 @Composable
 fun SettingsScreen(
     profile: Profile,
-    onBack: () -> Unit,
     onEditProfile: () -> Unit,
     onThemeChange: (ThemeMode) -> Unit,
     onReplayTutorial: () -> Unit,
@@ -66,86 +66,78 @@ fun SettingsScreen(
     val version = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() }
     var confirmingDelete by remember { mutableStateOf(false) }
 
-    Surface(color = Palette.Cream, modifier = Modifier.fillMaxSize()) {
-        Column(Modifier.statusBarsPadding().navigationBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back") }
-                Text("Settings", style = MaterialTheme.typography.titleLarge)
+    LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp)) {
+        item { ScreenHeader(title = "Settings", inset = 8.dp) }
+        item { SectionLabel("Who you're caring for", inset = 8.dp) }
+        item {
+            TendCard(padding = 0.dp, modifier = Modifier.fillMaxWidth()) {
+                SettingsRow(
+                    icon = Icons.Outlined.PersonOutline,
+                    title = profile.name.ifBlank { "Add their name" },
+                    subtitle = profile.type.label,
+                    onClick = onEditProfile,
+                )
             }
+        }
 
-            LazyColumn(Modifier.widthIn(max = 640.dp), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp)) {
-                item { SectionLabel("Who you're caring for", inset = 8.dp) }
-                item {
-                    TendCard(padding = 0.dp, modifier = Modifier.fillMaxWidth()) {
-                        SettingsRow(
-                            icon = Icons.Outlined.PersonOutline,
-                            title = profile.name.ifBlank { "Add their name" },
-                            subtitle = profile.type.label,
-                            onClick = onEditProfile,
+        item { SectionLabel("Appearance", inset = 8.dp) }
+        item {
+            TendCard(modifier = Modifier.fillMaxWidth()) {
+                Text("Theme", style = MaterialTheme.typography.titleMedium)
+                VSpace(12.dp)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ThemeMode.entries.forEach { mode ->
+                        FilterChip(
+                            selected = mode == profile.theme,
+                            onClick = { onThemeChange(mode) },
+                            label = { Text(mode.label) },
+                            shape = MaterialTheme.shapes.small,
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = Palette.Sage,
+                                selectedLabelColor = Palette.Paper,
+                            ),
+                            border = FilterChipDefaults.filterChipBorder(
+                                enabled = true, selected = mode == profile.theme,
+                                borderColor = Palette.Line, selectedBorderColor = Palette.Sage,
+                            ),
+                            modifier = Modifier.height(40.dp),
                         )
                     }
                 }
-
-                item { SectionLabel("Appearance", inset = 8.dp) }
-                item {
-                    TendCard(modifier = Modifier.fillMaxWidth()) {
-                        Text("Theme", style = MaterialTheme.typography.titleMedium)
-                        VSpace(12.dp)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            ThemeMode.entries.forEach { mode ->
-                                FilterChip(
-                                    selected = mode == profile.theme,
-                                    onClick = { onThemeChange(mode) },
-                                    label = { Text(mode.label) },
-                                    shape = MaterialTheme.shapes.small,
-                                    colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = Palette.Sage,
-                                        selectedLabelColor = Palette.Paper,
-                                    ),
-                                    border = FilterChipDefaults.filterChipBorder(
-                                        enabled = true, selected = mode == profile.theme,
-                                        borderColor = Palette.Line, selectedBorderColor = Palette.Sage,
-                                    ),
-                                    modifier = Modifier.height(40.dp),
-                                )
-                            }
-                        }
-                    }
-                }
-
-                item { SectionLabel("Help", inset = 8.dp) }
-                item {
-                    TendCard(padding = 0.dp, modifier = Modifier.fillMaxWidth()) {
-                        SettingsRow(Icons.Outlined.Replay, "Replay the tour", "A quick walk through each tab", onReplayTutorial)
-                        HorizontalDivider(color = Palette.Line, modifier = Modifier.padding(start = 56.dp))
-                        SettingsRow(Icons.Outlined.Info, "About Tend", "What it's for and how to use it", onAbout)
-                    }
-                }
-
-                item { SectionLabel("Your data", inset = 8.dp) }
-                item {
-                    TendCard(padding = 0.dp, modifier = Modifier.fillMaxWidth()) {
-                        SettingsRow(
-                            icon = Icons.Outlined.DeleteForever,
-                            title = "Delete everything",
-                            subtitle = "Notes, people, photos and settings on this phone",
-                            onClick = { confirmingDelete = true },
-                            tint = Palette.Clay,
-                            chevron = false,
-                        )
-                    }
-                }
-
-                item {
-                    VSpace(24.dp)
-                    Text(
-                        listOfNotNull("Tend", version?.let { "version $it" }).joinToString(" "),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Palette.Muted,
-                        modifier = Modifier.padding(horizontal = 8.dp),
-                    )
-                }
             }
+        }
+
+        item { SectionLabel("Help", inset = 8.dp) }
+        item {
+            TendCard(padding = 0.dp, modifier = Modifier.fillMaxWidth()) {
+                SettingsRow(Icons.Outlined.Replay, "Replay the tour", "A quick walk through each tab", onReplayTutorial)
+                HorizontalDivider(color = Palette.Line, modifier = Modifier.padding(start = 56.dp))
+                SettingsRow(Icons.Outlined.Info, "About Tend", "What it's for and how to use it", onAbout)
+            }
+        }
+
+        item { SectionLabel("Your data", inset = 8.dp) }
+        item {
+            TendCard(padding = 0.dp, modifier = Modifier.fillMaxWidth()) {
+                SettingsRow(
+                    icon = Icons.Outlined.DeleteForever,
+                    title = "Delete everything",
+                    subtitle = "Notes, people, photos and settings on this phone",
+                    onClick = { confirmingDelete = true },
+                    tint = Palette.Clay,
+                    chevron = false,
+                )
+            }
+        }
+
+        item {
+            VSpace(24.dp)
+            Text(
+                listOfNotNull("Tend", version?.let { "version $it" }).joinToString(" "),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Palette.Muted,
+                modifier = Modifier.padding(horizontal = 8.dp),
+            )
         }
     }
 

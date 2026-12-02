@@ -15,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.PeopleOutline
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -51,6 +52,7 @@ private enum class Tab(val label: String, val icon: ImageVector) {
     Log("Log", Icons.Outlined.EditNote),
     Guide("Guide", Icons.AutoMirrored.Outlined.MenuBook),
     People("People", Icons.Outlined.PeopleOutline),
+    Settings("Settings", Icons.Outlined.Settings),
 }
 
 @Composable
@@ -61,7 +63,6 @@ fun TendRoot() {
     var showSummary by rememberSaveable { mutableStateOf(false) }
     var editingProfile by rememberSaveable { mutableStateOf(false) }
     var showAbout by rememberSaveable { mutableStateOf(false) }
-    var showSettings by rememberSaveable { mutableStateOf(false) }
     var replayTutorial by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
@@ -84,26 +85,6 @@ fun TendRoot() {
             isEditing = profile.onboarded,
             onDone = { name, type -> app.profile.save(name, type); editingProfile = false },
             onAbout = { showAbout = true },
-        )
-        return
-    }
-
-    if (showSettings) {
-        BackHandler { showSettings = false }
-        SettingsScreen(
-            profile = profile,
-            onBack = { showSettings = false },
-            onEditProfile = { editingProfile = true },
-            onThemeChange = app.profile::setTheme,
-            onReplayTutorial = { replayTutorial = true },
-            onAbout = { showAbout = true },
-            onDeleteEverything = {
-                scope.launch {
-                    app.deleteEverything()
-                    showSettings = false
-                    tab = Tab.Today
-                }
-            },
         )
         return
     }
@@ -146,10 +127,18 @@ fun TendRoot() {
             label = "tab",
         ) { current ->
             when (current) {
-                Tab.Today -> TodayScreen(profile = profile, onEditProfile = { editingProfile = true }, onOpenSettings = { showSettings = true })
+                Tab.Today -> TodayScreen(profile = profile, onEditProfile = { editingProfile = true })
                 Tab.Log -> LogScreen(profile = profile, onOpenSummary = { showSummary = true })
                 Tab.Guide -> GuideScreen(profile = profile, onTypeChange = app.profile::setType)
                 Tab.People -> PeopleScreen(profile = profile)
+                Tab.Settings -> SettingsScreen(
+                    profile = profile,
+                    onEditProfile = { editingProfile = true },
+                    onThemeChange = app.profile::setTheme,
+                    onReplayTutorial = { replayTutorial = true },
+                    onAbout = { showAbout = true },
+                    onDeleteEverything = { scope.launch { app.deleteEverything(); tab = Tab.Today } },
+                )
             }
         }
         }

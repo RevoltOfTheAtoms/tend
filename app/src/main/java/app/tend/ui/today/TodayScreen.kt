@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -117,7 +116,7 @@ class TodayViewModel(private val dao: TendDao) : ViewModel() {
 val SLOTS = listOf("Morning" to "morning", "Afternoon" to "afternoon", "Evening" to "sleep")
 
 @Composable
-fun TodayScreen(profile: Profile, onEditProfile: () -> Unit, onOpenSettings: () -> Unit) {
+fun TodayScreen(profile: Profile, onEditProfile: () -> Unit) {
     val dao = LocalContext.current.tend.db.dao()
     val vm = viewModel { TodayViewModel(dao) }
     val state by vm.state.collectAsStateWithLifecycle()
@@ -133,11 +132,6 @@ fun TodayScreen(profile: Profile, onEditProfile: () -> Unit, onOpenSettings: () 
                 titleAction = {
                     IconButton(onClick = onEditProfile) {
                         Icon(Icons.Outlined.Edit, contentDescription = "Edit ${profile.displayName}'s details", tint = Palette.Muted, modifier = Modifier.size(20.dp))
-                    }
-                },
-                trailing = {
-                    IconButton(onClick = onOpenSettings) {
-                        Icon(Icons.Outlined.Settings, contentDescription = "Settings", tint = Palette.Muted)
                     }
                 },
             )
