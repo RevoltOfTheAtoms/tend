@@ -50,6 +50,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import app.tend.BuildConfig
 import app.tend.data.Profile
 import app.tend.reminders.canRemindOnTime
 import app.tend.reminders.notificationSettings
@@ -170,7 +171,7 @@ fun SettingsScreen(
         item {
             VSpace(24.dp)
             Text(
-                listOfNotNull("Tend", version?.let { "version $it" }).joinToString(" "),
+                listOfNotNull("Tend", version?.let { "version $it (#${BuildConfig.COMMIT})" }).joinToString(" "),
                 style = MaterialTheme.typography.bodyMedium,
                 color = Palette.Muted,
                 modifier = Modifier.padding(horizontal = 8.dp),

@@ -21,6 +21,12 @@ android {
                 "tendVersion '$it' is not MAJOR.MINOR.PATCH with an optional -label"
             }
         }
+        // Shown next to the version in Settings, so a build can be traced to its commit.
+        val commit = providers.exec {
+            commandLine("git", "rev-parse", "--short=7", "HEAD")
+            isIgnoreExitValue = true
+        }.standardOutput.asText.get().trim().ifEmpty { "unknown" }
+        buildConfigField("String", "COMMIT", "\"$commit\"")
     }
 
     // The real upload key only ever arrives through environment variables (CI secrets), never the repo.
@@ -46,7 +52,7 @@ android {
         }
     }
 
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
 
     testOptions.unitTests.all {
         // Fuzz depth and seed: ./gradlew test -PfuzzIterations=200000 -PfuzzSeed=42
