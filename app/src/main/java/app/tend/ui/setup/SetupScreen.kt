@@ -76,7 +76,7 @@ fun SetupScreen(initial: Profile, isEditing: Boolean, onDone: (String, DementiaT
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = limitInput(it, Limits.LOVED_ONE_NAME) },
-                placeholder = { Text("Mum, Dad, Nan…") },
+                placeholder = { Text("Mum, Dad, Nan\u2026") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),

@@ -69,12 +69,12 @@ fun shareText(profile: Profile, recent: List<Observation>, counts: List<Category
     if (profile.type != DementiaType.NOT_SURE) appendLine("Diagnosis noted by family: ${profile.type.label}")
     appendLine()
     appendLine("How often:")
-    counts.forEach { appendLine("• ${category(it.key).label}: ${it.count}") }
+    counts.forEach { appendLine("\u2022 ${category(it.key).label}: ${it.count}") }
     val examples = recent.filter { it.note.isNotBlank() }.take(15)
     if (examples.isNotEmpty()) {
         appendLine()
         appendLine("Examples:")
-        examples.forEach { appendLine("• ${it.date().format(fmt)} ${it.time()}, ${category(it.category).label}: ${it.note}") }
+        examples.forEach { appendLine("\u2022 ${it.date().format(fmt)} ${it.time()}, ${category(it.category).label}: ${it.note}") }
     }
     appendLine()
     append("Recorded by family in the Tend app.")
@@ -143,7 +143,7 @@ fun SummaryScreen(profile: Profile, onBack: () -> Unit) {
                         items(withNotes, key = { it.id }) { o ->
                             Column(Modifier.padding(vertical = 4.dp)) {
                                 Text(
-                                    "${dayLabel(o.date())} · ${o.time()}",
+                                    "${dayLabel(o.date())} \u00B7 ${o.time()}",
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = Palette.InkSoft,
                                     modifier = Modifier.padding(start = 8.dp, bottom = 4.dp),
@@ -165,7 +165,7 @@ fun SummaryScreen(profile: Profile, onBack: () -> Unit) {
                             }
                             VSpace(12.dp)
                             DIAGNOSIS.steps.forEach {
-                                Text("•  $it", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(vertical = 4.dp))
+                                Text("\u2022  $it", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(vertical = 4.dp))
                             }
                         }
                     }
