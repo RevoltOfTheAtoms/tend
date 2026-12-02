@@ -54,11 +54,13 @@ private fun pages(name: String) = listOf(
     ),
     Page(
         "morning", "Today",
-        "Tap each part of the routine as it's done, like medication, meals and a walk. The ring fills as the day goes, and it starts fresh each morning.",
+        "Tap each part of the routine as it's done, like medication, meals and a walk. Press and hold one to change it or give it a time, " +
+            "and Tend will remind you then. The ring starts fresh each morning.",
     ),
     Page(
         "memory", "Log what you notice",
-        "When something happens, tap what fits and add a few words. Over time this becomes a dated summary you can share with their doctor.",
+        "When something happens, tap what fits and add a few words. Tap a note later to fix it or change when it happened. " +
+            "Over time this becomes a dated summary you can share with their doctor.",
     ),
     Page(
         "words", "Help in the moment",

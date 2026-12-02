@@ -1,5 +1,14 @@
 package app.tend.ui.about
 
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -29,11 +38,42 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import app.tend.BuildConfig
+import app.tend.model.whatsNew
 import app.tend.ui.IconBadge
 import app.tend.ui.SectionLabel
 import app.tend.ui.TendCard
 import app.tend.ui.VSpace
 import app.tend.ui.theme.Palette
+
+private const val REPO = "https://github.com/RevoltOfTheAtoms/tend"
+
+/** Opens [url] in the browser; Tend itself has no internet access. */
+@Composable
+private fun LinkRow(title: String, subtitle: String, url: String) {
+    val uriHandler = LocalUriHandler.current
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 64.dp)
+            .clickable(onClickLabel = "Open in browser") { uriHandler.openUri(url) }
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Palette.InkSoft)
+        }
+        Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, tint = Palette.Muted)
+    }
+}
+
+/** Markdown-lite: **bold** shows in the ink colour at medium weight; *italics* and `code` marks are dropped. */
+@Composable
+private fun styled(markdown: String) = buildAnnotatedString {
+    markdown.replace("`", "").split("**").forEachIndexed { i, part ->
+        val text = part.replace("*", "")
+        if (i % 2 == 1) withStyle(SpanStyle(fontWeight = FontWeight.Medium, color = Palette.Ink)) { append(text) } else append(text)
+    }
+}
 
 private data class HowTo(val icon: String, val title: String, val body: String)
 
@@ -41,12 +81,17 @@ private val HOW_TO = listOf(
     HowTo(
         "morning", "Today",
         "A gentle daily routine for medication, meals, drinks and fresh air. Tap an item when it's done and the ring fills. " +
-            "Add your own with Add to routine, or press and hold an item to remove it. It starts fresh each morning.",
+            "Add your own with Add to routine, or press and hold an item to change or remove it. It starts fresh each morning.",
+    ),
+    HowTo(
+        "alarm", "Reminders",
+        "Give a routine item a time and Tend reminds you then, even with the app closed. Tick it, snooze it for 10 minutes, " +
+            "or let it remind you once more 15 minutes later. An evening check-in at 20:00 says what's left; turn it off in Settings.",
     ),
     HowTo(
         "memory", "Log",
         "When something happens, like a repeated question, a confused moment or a good afternoon, tap what fits and add a few words if you like. " +
-            "Small notes with dates become a clear picture over time. Press and hold a note to delete it.",
+            "Small notes with dates become a clear picture over time. Tap a note to change it or when it happened, or press and hold to delete it.",
     ),
     HowTo(
         "doctor", "For the doctor",
@@ -69,6 +114,9 @@ private val HOW_TO = listOf(
 fun AboutScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val version = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() }
+    val changes = remember(version) {
+        version?.let { v -> runCatching { whatsNew(context.assets.open("CHANGELOG.md").bufferedReader().use { it.readText() }, v) }.getOrNull() }.orEmpty()
+    }
 
     Surface(color = Palette.Cream, modifier = Modifier.fillMaxSize()) {
         Column(Modifier.statusBarsPadding().navigationBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -91,6 +139,29 @@ fun AboutScreen(onBack: () -> Unit) {
                             style = MaterialTheme.typography.bodyLarge,
                             color = Palette.InkSoft,
                         )
+                    }
+                }
+
+                if (changes.isNotEmpty()) {
+                    item { SectionLabel("What's new in $version", inset = 8.dp) }
+                    item {
+                        TendCard(modifier = Modifier.fillMaxWidth()) {
+                            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                                changes.forEach { group ->
+                                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        if (group.title.isNotEmpty()) {
+                                            Text(group.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+                                        }
+                                        group.items.forEach { item ->
+                                            Row {
+                                                Text("•", style = MaterialTheme.typography.bodyLarge, color = Palette.Sage, modifier = Modifier.width(16.dp))
+                                                Text(styled(item), style = MaterialTheme.typography.bodyLarge, color = Palette.InkSoft)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
 
@@ -133,10 +204,18 @@ fun AboutScreen(onBack: () -> Unit) {
                         }
                     }
                 }
+                item { SectionLabel("Open source", inset = 8.dp) }
+                item {
+                    TendCard(padding = 0.dp, modifier = Modifier.fillMaxWidth()) {
+                        LinkRow("Source code on GitHub", "github.com/RevoltOfTheAtoms/tend", REPO)
+                        HorizontalDivider(color = Palette.Line, modifier = Modifier.padding(horizontal = 16.dp))
+                        LinkRow("All versions", "What changed in each release", "$REPO/blob/main/CHANGELOG.md")
+                    }
+                }
                 item {
                     VSpace(24.dp)
                     Text(
-                        listOfNotNull("Tend", version?.let { "version $it" }).joinToString(" "),
+                        listOfNotNull("Tend", version?.let { "version $it (#${BuildConfig.COMMIT})" }).joinToString(" "),
                         style = MaterialTheme.typography.bodyMedium,
                         color = Palette.Muted,
                         modifier = Modifier.padding(horizontal = 8.dp),

@@ -87,3 +87,21 @@ dependencies {
     implementation(libs.coil.compose)
     testImplementation(libs.junit)
 }
+
+// About shows "What's new" from CHANGELOG.md, so the app and the repo never disagree.
+abstract class BundleChangelog : DefaultTask() {
+    @get:InputFile abstract val changelog: RegularFileProperty
+    @get:OutputDirectory abstract val assets: DirectoryProperty
+
+    @TaskAction fun copy() {
+        changelog.get().asFile.copyTo(assets.get().file("CHANGELOG.md").asFile, overwrite = true)
+    }
+}
+
+val bundleChangelog = tasks.register<BundleChangelog>("bundleChangelog") {
+    changelog.set(rootProject.layout.projectDirectory.file("CHANGELOG.md"))
+}
+
+androidComponents {
+    onVariants { variant -> variant.sources.assets?.addGeneratedSourceDirectory(bundleChangelog, BundleChangelog::assets) }
+}

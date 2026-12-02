@@ -27,6 +27,9 @@ fi
 if [ -n "${RELEASE_TAG:-}" ] && [ "$RELEASE_TAG" != "v$version" ]; then
   echo "Tag $RELEASE_TAG does not match the app version $version. Update tendVersion or retag."; exit 1
 fi
+if ! grep -qF "## [$version]" CHANGELOG.md; then
+  echo "CHANGELOG.md has no '## [$version]' section. Add what's new in $version."; exit 1
+fi
 echo "$version${RELEASE_TAG:+ (tag $RELEASE_TAG)}"
 
 step "Hidden or control characters in source"

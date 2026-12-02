@@ -3,6 +3,7 @@ package app.tend.ui
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.DirectionsWalk
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.outlined.Bathtub
 import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material.icons.outlined.Bolt
@@ -81,6 +82,7 @@ private val ICONS: Map<String, ImageVector> = mapOf(
     "voice" to Icons.Outlined.RecordVoiceOver,
     "morning" to Icons.Outlined.WbSunny,
     "afternoon" to Icons.Outlined.WbCloudy,
+    "alarm" to Icons.Outlined.Alarm,
 )
 
 fun iconFor(key: String): ImageVector = ICONS[key] ?: Icons.Outlined.LocalFlorist

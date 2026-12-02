@@ -85,12 +85,24 @@ jobs:
         with:
           subject-path: dist/Tend-*
 
+      - name: Take this version's notes from CHANGELOG.md
+        run: |
+          set -euo pipefail
+          # Everything under "## [<version>]" up to the next version heading or link list.
+          awk -v v="## [${GITHUB_REF_NAME#v}]" 'index($0, v) == 1 {on=1; next} on && /^(## \[|\[)/ {exit} on' CHANGELOG.md \
+            > "$RUNNER_TEMP/notes.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+            echo "::error::CHANGELOG.md has no notes for ${GITHUB_REF_NAME#v}"; exit 1
+          fi
+          cat "$RUNNER_TEMP/notes.md"
+
       - name: Draft GitHub release
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           draft: true
           prerelease: ${{ contains(github.ref_name, '-') }} # alpha, beta, rc
-          generate_release_notes: true
+          body_path: ${{ runner.temp }}/notes.md
+          generate_release_notes: true # appended below the notes: the commits since the last release
           files: dist/*
 
       - name: Remove key from runner
