@@ -15,7 +15,7 @@ Every change goes through the same gates, on your machine and in CI. Nothing is 
 | Dependency verification | Tampered or swapped libraries (`gradle/verification-metadata.xml`) | every Gradle run |
 | Gradle wrapper validation | A tampered `gradle-wrapper.jar` | CI |
 | Dependency review | New dependencies with known vulnerabilities | pull requests |
-| CodeQL (security-extended) | Security flaws in Kotlin code | pushes, pull requests, weekly |
+| CodeQL (security-extended) | Security flaws in Kotlin code | pushes, pull requests, weekly (paused, see below) |
 | Dependabot | Outdated libraries and actions | weekly pull requests |
 | Debug-key refusal | A release accidentally signed with the debug key | release |
 | Provenance attestation | Proves an APK was built by this repo's workflow | release |
@@ -60,6 +60,15 @@ Gradle only records the artifacts the current machine downloads. Some ship per o
 (for example `aapt2-<version>-linux.jar` / `-osx.jar` / `-windows.jar`), so after regenerating on
 Windows run `act push -j checks` before pushing: it builds on Linux and names anything still missing.
 
+## CodeQL is paused
+
+CodeQL cannot read Kotlin 2.5 yet, so its workflow is disabled in the repository settings
+(the file stays). Support is tracked in [github/codeql#23328](https://github.com/github/codeql/pull/23328).
+Once a CodeQL release supports Kotlin 2.5 and Dependabot has bumped `github/codeql-action`:
+
+1. Run `gh workflow enable codeql.yml`, then push a commit to start it
+2. Put the CodeQL badge back in `README.md` and make `Analyze Kotlin` a required check on `main`
+
 ## Releasing
 
 1. One-time GitHub setup:
@@ -68,7 +77,7 @@ Windows run `act push -j checks` before pushing: it builds on Linux and names an
    - Add repository secrets: `TEND_KEYSTORE_BASE64` (`base64 -w0 upload.jks`), `TEND_KEYSTORE_PASSWORD`,
      `TEND_KEY_ALIAS`, `TEND_KEY_PASSWORD`.
    - Settings, Environments: create `release` and add yourself as a required reviewer.
-   - Settings, Branches: protect `main` and require the CI and CodeQL checks.
+   - Settings, Branches: protect `main` and require the CI check (and CodeQL once it runs again).
 2. Set the version in `gradle.properties` (`tendVersion`), using [semantic versioning](https://semver.org):
    MAJOR.MINOR.PATCH, plus a label such as `-alpha`, `-beta.2` or `-rc.1` before 1.0 is stable.
    This is the only place the version lives; the app's About and Settings screens show it. Commit it.

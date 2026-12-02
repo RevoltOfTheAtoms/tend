@@ -10,7 +10,6 @@
 
 <p align="center">
   <a href="https://github.com/RevoltOfTheAtoms/tend/actions/workflows/ci.yml"><img src="https://github.com/RevoltOfTheAtoms/tend/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/RevoltOfTheAtoms/tend/actions/workflows/codeql.yml"><img src="https://github.com/RevoltOfTheAtoms/tend/actions/workflows/codeql.yml/badge.svg" alt="CodeQL"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-356857" alt="License: GPL-3.0"></a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-356857" alt="Android 8.0+">
   <img src="https://img.shields.io/badge/status-alpha-6E6558" alt="Status: alpha">
