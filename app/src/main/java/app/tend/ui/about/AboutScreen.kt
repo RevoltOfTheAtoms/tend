@@ -52,7 +52,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.tend.BuildConfig
-import app.tend.model.ChangeGroup
 import app.tend.model.whatsNew
 import app.tend.ui.IconBadge
 import app.tend.ui.SectionLabel
@@ -91,7 +90,7 @@ private fun styled(markdown: String) = buildAnnotatedString {
 
 /** Closed by default: a heading people can open, then the version's changes as short bullets. */
 @Composable
-private fun WhatsNew(version: String, changes: List<ChangeGroup>) {
+private fun WhatsNew(version: String, changes: List<String>) {
     var open by rememberSaveable { mutableStateOf(false) }
     val turn by animateFloatAsState(if (open) 180f else 0f, label = "chevron")
     Row(
@@ -108,13 +107,10 @@ private fun WhatsNew(version: String, changes: List<ChangeGroup>) {
     }
     AnimatedVisibility(visible = open, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
         Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            changes.forEach { group ->
-                if (group.title.isNotEmpty()) Text(group.title, style = MaterialTheme.typography.titleSmall)
-                group.items.forEach { item ->
-                    Row {
-                        Text("\u2022", style = MaterialTheme.typography.bodyLarge, color = Palette.Sage, modifier = Modifier.width(16.dp))
-                        Text(styled(item), style = MaterialTheme.typography.bodyLarge, color = Palette.InkSoft)
-                    }
+            changes.forEach { item ->
+                Row {
+                    Text("\u2022", style = MaterialTheme.typography.bodyLarge, color = Palette.Sage, modifier = Modifier.width(16.dp))
+                    Text(styled(item), style = MaterialTheme.typography.bodyLarge, color = Palette.InkSoft)
                 }
             }
         }

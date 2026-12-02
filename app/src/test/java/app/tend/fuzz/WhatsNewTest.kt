@@ -1,6 +1,5 @@
 package app.tend.fuzz
 
-import app.tend.model.ChangeGroup
 import app.tend.model.whatsNew
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -14,36 +13,33 @@ class WhatsNewTest {
 
         ## [0.2.0-alpha] - 2026-12-02
 
-        ### Reminders
-
-        - **A time** for any item. It moves into the
-          right part of the day.
+        - **Reminders** for any item. They arrive even with the
+          app closed.
         - Done and Snooze.
 
-        ### Log
+        ### Reminders
 
-        - Edit notes.
+        - Detail for developers.
 
         ## [0.1.0-alpha] - 2026-12-01
+
+        The first alpha.
 
         - First alpha.
 
         [0.2.0-alpha]: https://example.com
     """.trimIndent()
 
-    @Test fun readsGroupsAndJoinsWrappedItems() = assertEquals(
-        listOf(
-            ChangeGroup("Reminders", listOf("**A time** for any item. It moves into the right part of the day.", "Done and Snooze.")),
-            ChangeGroup("Log", listOf("Edit notes.")),
-        ),
+    @Test fun showsOnlyTheLinesAboveTheDetail() = assertEquals(
+        listOf("**Reminders** for any item. They arrive even with the app closed.", "Done and Snooze."),
         whatsNew(sample, "0.2.0-alpha"),
     )
 
-    @Test fun itemsWithoutAHeadingStillShow() = assertEquals(listOf(ChangeGroup("", listOf("First alpha."))), whatsNew(sample, "0.1.0-alpha"))
+    @Test fun aVersionWithoutDetailShowsAllItsLines() = assertEquals(listOf("First alpha."), whatsNew(sample, "0.1.0-alpha"))
 
-    @Test fun unknownVersionIsEmpty() = assertEquals(emptyList<ChangeGroup>(), whatsNew(sample, "9.9.9"))
+    @Test fun unknownVersionIsEmpty() = assertEquals(emptyList<String>(), whatsNew(sample, "9.9.9"))
 
-    /** The real changelog has notes for the version being built. */
+    /** The real changelog has family-facing lines for the version being built. */
     @Test fun theRealChangelogCoversThisVersion() {
         val root = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "CHANGELOG.md").exists() }
         val version = File(root, "gradle.properties").readLines().first { it.startsWith("tendVersion=") }.substringAfter("=")

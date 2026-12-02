@@ -1,7 +1,10 @@
 # What's new in Tend
 
-What changed for you in each release of Tend, newest first. While Tend is in alpha, screens and
-stored data may still change between versions.
+Each release of Tend, newest first. While Tend is in alpha, screens and stored data may still
+change between versions.
+
+Each version starts with a few lines for the people using Tend; the app's *What's new* shows only
+those. The sections under them have the full detail, for the release notes.
 
 ## [0.2.0-alpha] - 2026-12-02
 
@@ -11,6 +14,48 @@ stored data may still change between versions.
 - **Evening check-in** at 20:00 with what's left for the day.
 - **Change things after the fact**: edit routine items, and fix a note or when it happened.
 - **Settings** has its own tab.
+
+### Reminders
+
+- **A time for any routine item.** Press and hold an item, then *Add a time*. It moves into the
+  right part of the day, and timed items sort by time.
+- **A notification at that time**, even with Tend closed and after the phone restarts. Items
+  already ticked stay quiet.
+- **Done and Snooze 10 min**, right on the notification.
+- **One more nudge** 15 minutes later if the item still isn't ticked.
+- **Evening check-in at 20:00**: how many items are left, and whether anything was logged today.
+  Turn it off in *Settings*.
+
+### Today
+
+- **Edit routine items**: press and hold one to change its name, icon, part of the day or time,
+  or to remove it.
+
+### Log
+
+- **Edit notes**: tap a note to change what it says or when it happened, up to a year back.
+  Handy when there was no time to write it down there and then.
+
+### Settings
+
+- **Its own tab**, instead of a cog on Today.
+- **Reminders**: whether notifications are on, whether reminders arrive on the minute (without
+  this, Android can send them up to 10 minutes late), and the evening check-in switch.
+- **Version and build**, shown as `0.2.0-alpha (#1a2b3c4)`, so a screenshot says exactly which
+  build is installed.
+
+### Privacy
+
+- **Google backup is off.** Nothing leaves the phone, not even to your Google account.
+- **Photos on Android 8 to 10** use the system photo picker too, so Tend only sees the photos
+  you choose.
+- **New permissions**, all for reminders: *notifications*, *alarms and reminders* (optional, for
+  on-the-minute timing) and *run at startup* (to set reminders again after a restart). Tend still
+  has no internet access.
+
+### Tour and About
+
+- Updated to cover reminders and editing.
 
 ## [0.1.0-alpha] - 2026-12-02
 
