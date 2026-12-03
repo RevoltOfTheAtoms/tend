@@ -156,8 +156,8 @@ private val HOW_TO = listOf(
 fun AboutScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val version = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() }
-    val changes = remember(version) {
-        version?.let { v -> runCatching { whatsNew(context.assets.open("CHANGELOG.md").bufferedReader().use { it.readText() }, v) }.getOrNull() }.orEmpty()
+    val changes = remember {
+        runCatching { whatsNew(context.assets.open("CHANGELOG.md").bufferedReader().use { it.readText() }, BuildConfig.TEND_VERSION) }.getOrNull().orEmpty()
     }
 
     Surface(color = Palette.Cream, modifier = Modifier.fillMaxSize()) {
@@ -187,7 +187,7 @@ fun AboutScreen(onBack: () -> Unit) {
                 if (changes.isNotEmpty()) {
                     item {
                         TendCard(padding = 0.dp, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
-                            WhatsNew(version.orEmpty(), changes)
+                            WhatsNew(BuildConfig.TEND_VERSION, changes)
                         }
                     }
                 }

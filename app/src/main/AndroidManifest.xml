@@ -10,7 +10,7 @@
     <application
         android:name=".TendApp"
         android:allowBackup="false"
-        android:label="Tend"
+        android:label="${appName}"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"

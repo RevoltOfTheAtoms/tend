@@ -11,16 +11,22 @@ android {
     }
 
     defaultConfig {
-        applicationId = "app.tend"
+        // -PdevBuild=N makes a test build from the dev branch: "Tend dev", installed next to Tend with its own data.
+        val devBuild = providers.gradleProperty("devBuild").orNull
+        applicationId = if (devBuild == null) "app.tend" else "app.tend.dev"
+        manifestPlaceholders["appName"] = if (devBuild == null) "Tend" else "Tend dev"
         minSdk = 26
         targetSdk = 37
         // versionName comes only from tendVersion in gradle.properties; CI sets the code from its run number.
         versionCode = providers.environmentVariable("TEND_VERSION_CODE").orNull?.toInt() ?: 1
-        versionName = providers.gradleProperty("tendVersion").get().also {
+        val tendVersion = providers.gradleProperty("tendVersion").get().also {
             require(Regex("""\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?""").matches(it)) {
                 "tendVersion '$it' is not MAJOR.MINOR.PATCH with an optional -label"
             }
         }
+        versionName = if (devBuild == null) tendVersion else "${tendVersion.substringBefore('-')}-dev.$devBuild"
+        // What's new reads the CHANGELOG section of the version being worked on, also in dev builds.
+        buildConfigField("String", "TEND_VERSION", "\"$tendVersion\"")
         // Shown next to the version in Settings, so a build can be traced to its commit.
         val commit = providers.exec {
             commandLine("git", "rev-parse", "--short=7", "HEAD")
