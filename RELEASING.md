@@ -22,6 +22,17 @@ Every change goes through the same gates, on your machine and in CI. Nothing is 
 
 All third-party actions are pinned to full commit SHAs, and downloaded tools are checked against published SHA-256 sums.
 
+## Branches
+
+| Branch | Holds | Changes by |
+|---|---|---|
+| `dev` | The latest work, tested but not released | pushes that pass the checks |
+| `main` | Released versions only | a pull request from `dev`, when a release is ready |
+
+On `dev`, `tendVersion` is the next release (for example `0.2.1-alpha`) and its `CHANGELOG.md` section
+collects what's new as it lands, with `unreleased` in place of the date. The pre-push hook refuses
+a direct push to `main`.
+
 ## Day to day
 
 ```bash
@@ -77,12 +88,17 @@ Once a CodeQL release supports Kotlin 2.5 and Dependabot has bumped `github/code
    - Add repository secrets: `TEND_KEYSTORE_BASE64` (`base64 -w0 upload.jks`), `TEND_KEYSTORE_PASSWORD`,
      `TEND_KEY_ALIAS`, `TEND_KEY_PASSWORD`.
    - Settings, Environments: create `release` and add yourself as a required reviewer.
-   - Settings, Branches: protect `main` and require the CI check (and CodeQL once it runs again).
-2. Set the version in `gradle.properties` (`tendVersion`), using [semantic versioning](https://semver.org):
+   - Settings, Branches: protect `main` and `dev` and require the CI check (and CodeQL once it runs
+     again). On `main` also require a pull request.
+2. Open a pull request from `dev` into `main`, merge it once CI passes, and tag `main` from then on.
+   Set the version in `gradle.properties` (`tendVersion`), using [semantic versioning](https://semver.org):
    MAJOR.MINOR.PATCH, plus a label such as `-alpha`, `-beta.2` or `-rc.1` before 1.0 is stable.
+   Most releases bump PATCH (fixes and small changes); MINOR waits for a release with enough new
+   to be worth it, and only the maintainer decides that.
    This is the only place the version lives; the app's About and Settings screens show it with the commit.
-   Add a `## [<version>]` section to `CHANGELOG.md` saying what's new for the people using Tend; the
-   checks refuse a version without one, and the release uses it as its notes. Commit both.
+   Add a `## [<version>] - YYYY-MM-DD` section to `CHANGELOG.md` saying what's new for the people
+   using Tend; the checks refuse a version without one (and a release tag while it still says
+   `unreleased`), and the release uses it as its notes. Commit both on `dev` before the pull request.
 3. Run `scripts/check.sh full` locally.
 4. Tag and push: `git tag -s v0.2.0-alpha -m "Tend 0.2.0-alpha" && git push origin v0.2.0-alpha`
    (`-s` signs the tag; drop it if you have no signing key set up). The tag must be `v` plus
@@ -95,3 +111,16 @@ Once a CodeQL release supports Kotlin 2.5 and Dependabot has bumped `github/code
    Verify a download with `gh attestation verify Tend-v0.2.0-alpha.apk --repo <owner>/tend`.
 
 Local builds without the secrets are signed with the debug key and are for testing only.
+
+## Dev test builds
+
+To put the current `dev` on a phone without a release, tag it `v<MAJOR.MINOR.PATCH>-dev.<N>`,
+counting up from 1 for each version: `git tag v0.2.1-dev.1 dev && git push origin v0.2.1-dev.1`.
+
+The same workflow runs the same checks and waits for the same approval, then publishes a
+pre-release at once (no draft). Its APK installs as *Tend dev* (`app.tend.dev`), next to Tend and
+with its own data, so testing never touches the real app. The version shows as `0.2.1-dev.1`;
+the notes are what `CHANGELOG.md` has for `0.2.1-alpha` so far. The workflow refuses a dev tag
+that is not on `dev` and a release tag that is not on `main`.
+
+Locally: `./gradlew assembleRelease -PdevBuild=1` (or `assembleDebug`).

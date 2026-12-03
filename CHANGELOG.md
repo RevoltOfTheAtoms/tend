@@ -6,6 +6,16 @@ change between versions.
 Each version starts with a few lines for the people using Tend; the app's *What's new* shows only
 those. The sections under them have the full detail, for the release notes.
 
+## [0.2.1-alpha] - unreleased
+
+- **What's new** in *About* is shorter, and opens with a tap.
+
+### Development
+
+- **A `dev` branch** for the latest changes; `main` only takes releases.
+- **Test builds** from `dev` install as *Tend dev*, next to Tend and with their own data, from
+  pre-releases tagged like `v0.2.1-dev.1`.
+
 ## [0.2.0-alpha] - 2026-12-02
 
 - **Reminders**: give a routine item a time and Tend reminds you, with *Done* and *Snooze* right on

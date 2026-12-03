@@ -1,16 +1,21 @@
 version: 2
+# Updates land on dev with everything else, and reach main with the next release.
 updates:
   - package-ecosystem: gradle
     directory: /
+    target-branch: dev
     schedule:
       interval: weekly
     groups:
       androidx-and-kotlin:
         patterns: ["androidx.*", "org.jetbrains.kotlin*", "com.google.devtools.ksp*", "com.android.*"]
+      build-tool-patches:
+        patterns: ["org.bouncycastle*", "com.google.guava*", "org.apache.commons*"]
     open-pull-requests-limit: 5
 
   - package-ecosystem: github-actions
     directories: ["/", "/.github/actions/*"]
+    target-branch: dev
     schedule:
       interval: weekly
     groups:

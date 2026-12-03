@@ -2,6 +2,7 @@ name: Release
 
 # Push a tag v<tendVersion from gradle.properties>, like v0.1.0-alpha, to start. Every gate must pass, then the signed build waits for approval
 # on the "release" environment and lands as a DRAFT GitHub release that a person publishes.
+# A tag like v0.2.1-dev.1 on the dev branch makes a test build instead: "Tend dev", published straight away as a pre-release.
 on:
   push:
     tags: ["v*.*.*"]
@@ -23,6 +24,15 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Releases come from main, test builds from dev
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          branch=main; case "$TAG" in *-dev.*) branch=dev ;; esac
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" "origin/$branch"; then
+            echo "::error::$TAG is not on $branch"; exit 1
+          fi
       - uses: ./.github/actions/setup
       - name: Full check (200k fuzz iterations per test)
         run: scripts/check.sh full
@@ -47,6 +57,16 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
 
+      - name: Dev test build or release
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          case "$TAG" in
+            *-dev.*) echo "DEV_BUILD=${TAG##*-dev.}" >> "$GITHUB_ENV" ;;
+            *) echo "DEV_BUILD=" >> "$GITHUB_ENV" ;;
+          esac
+
       - name: Restore upload key from secrets
         env:
           KEYSTORE_BASE64: ${{ secrets.TEND_KEYSTORE_BASE64 }}
@@ -62,7 +82,7 @@ jobs:
           TEND_KEY_ALIAS: ${{ secrets.TEND_KEY_ALIAS }}
           TEND_KEY_PASSWORD: ${{ secrets.TEND_KEY_PASSWORD }}
           TEND_VERSION_CODE: ${{ github.run_number }}
-        run: ./gradlew --no-daemon assembleRelease bundleRelease
+        run: ./gradlew --no-daemon ${DEV_BUILD:+-PdevBuild=$DEV_BUILD} assembleRelease bundleRelease
 
       - name: Refuse debug-signed output
         run: |
@@ -88,9 +108,16 @@ jobs:
       - name: Take this version's notes from CHANGELOG.md
         run: |
           set -euo pipefail
+          version="$(sed -n 's/^tendVersion=//p' gradle.properties)"
+          : > "$RUNNER_TEMP/notes.md"
+          if [ -n "$DEV_BUILD" ]; then
+            printf '%s\n\n%s\n\n' \
+              "**Test build from the dev branch.** It installs as *Tend dev*, next to Tend, with its own data. Not for daily use." \
+              "So far in $version:" > "$RUNNER_TEMP/notes.md"
+          fi
           # Everything under "## [<version>]" up to the next version heading or link list.
-          awk -v v="## [${GITHUB_REF_NAME#v}]" 'index($0, v) == 1 {on=1; next} on && /^(## \[|\[)/ {exit} on' CHANGELOG.md \
-            > "$RUNNER_TEMP/notes.md"
+          awk -v v="## [$version]" 'index($0, v) == 1 {on=1; next} on && /^(## \[|\[)/ {exit} on' CHANGELOG.md \
+            >> "$RUNNER_TEMP/notes.md"
           if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
             echo "::error::CHANGELOG.md has no notes for ${GITHUB_REF_NAME#v}"; exit 1
           fi
@@ -99,8 +126,9 @@ jobs:
       - name: Draft GitHub release
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
-          draft: true
-          prerelease: ${{ contains(github.ref_name, '-') }} # alpha, beta, rc
+          draft: ${{ env.DEV_BUILD == '' }} # releases wait for a person to publish; dev test builds go out at once
+          prerelease: ${{ contains(github.ref_name, '-') }} # alpha, beta, rc, dev
+          make_latest: ${{ env.DEV_BUILD == '' }}
           body_path: ${{ runner.temp }}/notes.md
           generate_release_notes: true # appended below the notes: the commits since the last release
           files: dist/*

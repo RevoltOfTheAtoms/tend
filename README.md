@@ -53,6 +53,11 @@ Tend's guidance is general caregiving support, not medical advice. If you're wor
 ## Install
 
 Download the APK from [Releases](https://github.com/RevoltOfTheAtoms/tend/releases) on an Android 8.0+ phone and open it.
+For everyday use, pick a version without `dev` in its name.
+
+Want the newest changes first? Install the latest version with `dev` in its name. These test builds
+come from the `dev` branch and install as a separate *Tend dev* app with its own data, so your
+everyday Tend stays as it is.
 Each release lists SHA-256 checksums and a build provenance attestation:
 
 ```bash
