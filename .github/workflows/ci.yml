@@ -42,6 +42,20 @@ jobs:
             app/build/test-results/
           retention-days: 14
 
+  target-branch:
+    name: Pull request targets dev
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Only dev goes into main
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          if [ "$HEAD_REF" != dev ] || [ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ]; then
+            echo "::error::Please point this pull request at dev (Edit, next to the title). main only takes releases from dev."; exit 1
+          fi
+
   dependency-review:
     name: Dependency review
     if: github.event_name == 'pull_request'
