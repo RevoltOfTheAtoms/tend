@@ -1,0 +1,8 @@
+# Shapes the pull request list that GitHub adds under each release's notes.
+# Dependency bumps are left out; CHANGELOG.md and the commit history keep them.
+changelog:
+  exclude:
+    authors: [dependabot, "dependabot[bot]"]
+  categories:
+    - title: Changes
+      labels: ["*"]
