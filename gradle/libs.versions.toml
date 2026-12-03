@@ -31,7 +31,7 @@ coil-compose ={ module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 patch-guava = "com.google.guava:guava:33.7.2-jre"
 patch-bcprov = "org.bouncycastle:bcprov-jdk18on:1.85"
 patch-bcpkix = "org.bouncycastle:bcpkix-jdk18on:1.85"
-patch-bcutil = "org.bouncycastle:bcutil-jdk18on:1.85"
+patch-bcutil = "org.bouncycastle:bcutil-jdk18on:1.87"
 patch-jose4j = "org.bitbucket.b_c:jose4j:0.9.6"
 patch-jdom2 = "org.jdom:jdom2:2.0.6.1"
 patch-commons-lang3 = "org.apache.commons:commons-lang3:3.18.0"
