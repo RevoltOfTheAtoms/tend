@@ -89,7 +89,12 @@ Once a CodeQL release supports Kotlin 2.5 and Dependabot has bumped `github/code
      `TEND_KEY_ALIAS`, `TEND_KEY_PASSWORD`.
    - Settings, Environments: create `release` and add yourself as a required reviewer.
    - Settings, Branches: protect `main` and `dev` and require the CI check (and CodeQL once it runs
-     again). On `main` also require a pull request.
+     again). On `main` also require a pull request, and apply the rules to admins too. `dev` lets
+     admins push directly, since a new commit has no CI result until after the push.
+   - Settings, General: allow merge commits only. Squash or rebase would give `main` copies of the
+     `dev` commits under new IDs, and the next pull request from `dev` would show them again.
+   - Settings, Rules: a tag ruleset on `refs/tags/v*` blocking deletion and updates, so a published
+     version always points at the code it was built from. A failed dev build takes the next number.
 2. Open a pull request from `dev` into `main`, merge it once CI passes, and tag `main` from then on.
    Set the version in `gradle.properties` (`tendVersion`), using [semantic versioning](https://semver.org):
    MAJOR.MINOR.PATCH, plus a label such as `-alpha`, `-beta.2` or `-rc.1` before 1.0 is stable.
