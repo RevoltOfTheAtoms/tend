@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   verify:
-    name: Full checks with deep fuzz
+    name: Checks (deep fuzz for releases)
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -34,8 +34,13 @@ jobs:
             echo "::error::$TAG is not on $branch"; exit 1
           fi
       - uses: ./.github/actions/setup
-      - name: Full check (200k fuzz iterations per test)
-        run: scripts/check.sh full
+      # Dev test builds get the quick checks: their commit already passed CI's 30k fuzz on dev.
+      - name: Checks (200k fuzz iterations per test for releases, quick for dev builds)
+        run: |
+          case "$RELEASE_TAG" in
+            *-dev.*) scripts/check.sh quick ;;
+            *) scripts/check.sh full ;;
+          esac
         env:
           FUZZ_ITERATIONS: "200000"
           FUZZ_SEED: ${{ github.run_id }}
@@ -112,7 +117,7 @@ jobs:
           : > "$RUNNER_TEMP/notes.md"
           if [ -n "$DEV_BUILD" ]; then
             printf '%s\n\n%s\n\n' \
-              "**Test build from the dev branch.** It installs as *Tend dev*, next to Tend, with its own data. Not for daily use." \
+              "**Test build of unfinished work, for testing only. It can break.** For everyday use, install the latest release without dev in its name. This installs as *Tend dev*, next to Tend, with its own data." \
               "So far in $version:" > "$RUNNER_TEMP/notes.md"
           fi
           # Everything under "## [<version>]" up to the next version heading or link list.
