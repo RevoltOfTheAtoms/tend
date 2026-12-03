@@ -19,6 +19,9 @@ jobs:
     name: Checks (deep fuzz for releases)
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    permissions:
+      contents: read
+      checks: read # to confirm CI already passed on a dev build's commit
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -33,8 +36,20 @@ jobs:
           if ! git merge-base --is-ancestor "$GITHUB_SHA" "origin/$branch"; then
             echo "::error::$TAG is not on $branch"; exit 1
           fi
+      - name: Dev builds need CI (30k fuzz) to have passed on this exact commit
+        if: contains(github.ref_name, '-dev.')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          passed="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?check_name=Scan,%20lint,%20test,%20fuzz,%20build" \
+            --jq '[.check_runs[] | select(.conclusion == "success")] | length')"
+          if [ "$passed" -lt 1 ]; then
+            echo "::error::CI has not passed on $GITHUB_SHA yet. Wait for it on dev, then tag again."; exit 1
+          fi
       - uses: ./.github/actions/setup
-      # Dev test builds get the quick checks: their commit already passed CI's 30k fuzz on dev.
+      # Dev test builds get the quick checks: the step above proved their commit passed CI's 30k fuzz.
+      # Every security gate (scans, secrets, lint, dependency verification, signing) runs either way.
       - name: Checks (200k fuzz iterations per test for releases, quick for dev builds)
         run: |
           case "$RELEASE_TAG" in

@@ -117,9 +117,10 @@ Local builds without the secrets are signed with the debug key and are for testi
 To put the current `dev` on a phone without a release, tag it `v<MAJOR.MINOR.PATCH>-dev.<N>`,
 counting up from 1 for each version: `git tag v0.2.1-dev.1 dev && git push origin v0.2.1-dev.1`.
 
-The same workflow runs the quick checks (the commit already passed CI's deep fuzz on `dev`; the
-200,000-input fuzz is for releases), waits for the same approval, then publishes a pre-release at
-once (no draft). Its APK installs as *Tend dev* (`app.tend.dev`), next to Tend and
+Tag only a commit whose CI has passed on `dev`: the workflow refuses one that hasn't. It then
+runs the quick checks (every security gate, with less fuzzing than the 200,000-input run that
+releases get), waits for the same approval, and publishes a pre-release at once (no draft).
+Nothing is published for ordinary pushes; a build exists only when someone tags one. Its APK installs as *Tend dev* (`app.tend.dev`), next to Tend and
 with its own data, so testing never touches the real app. The version shows as `0.2.1-dev.1`;
 the notes are what `CHANGELOG.md` has for `0.2.1-alpha` so far. The workflow refuses a dev tag
 that is not on `dev` and a release tag that is not on `main`.
