@@ -16,6 +16,7 @@ those. The sections under them have the full detail, for the release notes.
 - **Test builds** of `dev` from a button in Actions, published as one *Tend dev* pre-release that
   each new build replaces. They install next to Tend, with their own data.
 - **Release notes** with install and verify steps, and a link to the full changelog.
+- **Signed provenance** attached to every release, and an **OpenSSF Scorecard** rating in the README.
 - **Contributor guide**, code of conduct and Discussions, and pull requests go to `dev`.
 
 ## [0.2.0-alpha] - 2026-12-02

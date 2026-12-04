@@ -18,7 +18,8 @@ Every change goes through the same gates, on your machine and in CI. Nothing is 
 | CodeQL (security-extended) | Security flaws in Kotlin code | pushes, pull requests, weekly (paused, see below) |
 | Dependabot | Outdated libraries and actions | weekly pull requests |
 | Debug-key refusal | A release accidentally signed with the debug key | release |
-| Provenance attestation | Proves an APK was built by this repo's workflow | release |
+| Provenance attestation | Proves an APK was built by this repo's workflow; the signed bundle is attached to the release | release |
+| OpenSSF Scorecard | Weak spots in the repository's security practices; rating shown in the README | pushes to `main`, weekly |
 
 All third-party actions are pinned to full commit SHAs, and downloaded tools are checked against published SHA-256 sums.
 
