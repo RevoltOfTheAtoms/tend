@@ -73,7 +73,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0 # tags, to count the changes since the last release
           persist-credentials: false
       - uses: ./.github/actions/setup
 
@@ -83,14 +82,12 @@ jobs:
           version="$(sed -n 's/^tendVersion=//p' gradle.properties)"
           echo "VERSION=$version" >> "$GITHUB_ENV"
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
-            # dev.N = commits since the last release tag; versionCode still uses the run number, so updates install in order
-            last="$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || true)"
-            changes="$(git rev-list --count ${last:+"$last"..}HEAD)"
-            build="${version%%-*}-dev.$changes"
-            { echo "DEV_BUILD=$changes"; echo "BUILD=$build"; echo "FILES=Tend-dev-$build"
+            # No build number in the name; the hidden versionCode (run number) keeps updates in order
+            build="${version%%-*}"
+            { echo "DEV_BUILD=true"; echo "FILES=Tend-dev-$build"
               echo "TAG=tend-dev"; echo "TITLE=Tend dev $build"; } >> "$GITHUB_ENV"
           else
-            { echo "DEV_BUILD="; echo "BUILD=$version"; echo "FILES=Tend-$GITHUB_REF_NAME"
+            { echo "DEV_BUILD="; echo "FILES=Tend-$GITHUB_REF_NAME"
               echo "TAG=$GITHUB_REF_NAME"; echo "TITLE=Tend $version"; } >> "$GITHUB_ENV"
           fi
 

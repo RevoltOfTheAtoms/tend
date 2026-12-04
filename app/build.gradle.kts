@@ -11,7 +11,7 @@ android {
     }
 
     defaultConfig {
-        // -PdevBuild=N makes a test build from the dev branch: "Tend dev", installed next to Tend with its own data.
+        // -PdevBuild=true makes a test build from the dev branch: "Tend dev", installed next to Tend with its own data.
         val devBuild = providers.gradleProperty("devBuild").orNull
         applicationId = if (devBuild == null) "app.tend" else "app.tend.dev"
         manifestPlaceholders["appName"] = if (devBuild == null) "Tend" else "Tend dev"
@@ -24,7 +24,7 @@ android {
                 "tendVersion '$it' is not MAJOR.MINOR.PATCH with an optional -label"
             }
         }
-        versionName = if (devBuild == null) tendVersion else "${tendVersion.substringBefore('-')}-dev.$devBuild"
+        versionName = if (devBuild == null) tendVersion else "${tendVersion.substringBefore('-')}-dev"
         // What's new reads the CHANGELOG section of the version being worked on, also in dev builds.
         buildConfigField("String", "TEND_VERSION", "\"$tendVersion\"")
         // Shown next to the version in Settings, so a build can be traced to its commit.
