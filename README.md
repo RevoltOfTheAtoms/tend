@@ -10,6 +10,8 @@
 
 <p align="center">
   <a href="https://github.com/RevoltOfTheAtoms/tend/actions/workflows/ci.yml"><img src="https://github.com/RevoltOfTheAtoms/tend/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/RevoltOfTheAtoms/tend/releases"><img src="https://img.shields.io/github/v/release/RevoltOfTheAtoms/tend?include_prereleases&sort=semver&filter=v*&label=release&color=356857" alt="Latest release"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/RevoltOfTheAtoms/tend"><img src="https://api.scorecard.dev/projects/github.com/RevoltOfTheAtoms/tend/badge" alt="OpenSSF Scorecard"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-356857" alt="License: GPL-3.0"></a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-356857" alt="Android 8.0+">
   <img src="https://img.shields.io/badge/status-alpha-6E6558" alt="Status: alpha">
@@ -31,7 +33,7 @@ Tend is for the family, not the person with dementia. It keeps the day's routine
 advice for hard moments and the people in their life in one calm place.
 
 > [!NOTE]
-> Tend is in alpha (0.2.0-alpha). It works day to day, but screens and stored data may still change
+> Tend is in alpha (0.2.1-alpha). It works day to day, but screens and stored data may still change
 > between versions. See [what's new](CHANGELOG.md).
 
 ## What it does
@@ -53,10 +55,12 @@ Tend's guidance is general caregiving support, not medical advice. If you're wor
 ## Install
 
 Download the APK from [Releases](https://github.com/RevoltOfTheAtoms/tend/releases) on an Android 8.0+ phone and open it.
+Pick the newest *Tend* version. *Tend dev* is a test build of unfinished work, for checking
+changes before a release; it can break, and installs as a separate app.
 Each release lists SHA-256 checksums and a build provenance attestation:
 
 ```bash
-gh attestation verify Tend-v0.2.0-alpha.apk --repo RevoltOfTheAtoms/tend
+gh attestation verify Tend-v0.2.1-alpha.apk --repo RevoltOfTheAtoms/tend
 ```
 
 ## Build

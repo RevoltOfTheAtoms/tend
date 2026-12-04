@@ -1,9 +1,32 @@
 # What's new in Tend
 
-Each release of Tend, newest first. Versions follow MAJOR.MINOR.PATCH; while Tend is in alpha,
-screens and stored data may still change between versions.
+Each release of Tend, newest first. While Tend is in alpha, screens and stored data may still
+change between versions.
+
+Each version starts with a few lines for the people using Tend; the app's *What's new* shows only
+those. The sections under them have the full detail, for the release notes.
+
+## [0.2.1-alpha] - 2026-12-04
+
+- **What's new** in *About* is shorter, and opens with a tap.
+
+### Development
+
+- **A `dev` branch** for the latest changes; `main` only takes releases.
+- **Test builds** of `dev` from a button in Actions, published as one *Tend dev* pre-release that
+  each new build replaces. They install next to Tend, with their own data.
+- **Release notes** with install and verify steps, and a link to the full changelog.
+- **Signed provenance** attached to every release, and an **OpenSSF Scorecard** rating in the README.
+- **Contributor guide**, code of conduct and Discussions, and pull requests go to `dev`.
 
 ## [0.2.0-alpha] - 2026-12-02
+
+- **Reminders**: give a routine item a time and Tend reminds you, with *Done* and *Snooze* right on
+  the notification.
+- **A second nudge** 15 minutes later if it still isn't ticked.
+- **Evening check-in** at 20:00 with what's left for the day.
+- **Change things after the fact**: edit routine items, and fix a note or when it happened.
+- **Settings** has its own tab.
 
 ### Reminders
 
@@ -57,5 +80,6 @@ The first alpha.
 - **People**: family and friends with photos and things to talk about.
 - Light and dark themes. Everything stays on the phone.
 
+[0.2.1-alpha]: https://github.com/RevoltOfTheAtoms/tend/compare/v0.2.0-alpha...v0.2.1-alpha
 [0.2.0-alpha]: https://github.com/RevoltOfTheAtoms/tend/compare/v0.1.0-alpha...v0.2.0-alpha
 [0.1.0-alpha]: https://github.com/RevoltOfTheAtoms/tend/releases/tag/v0.1.0-alpha

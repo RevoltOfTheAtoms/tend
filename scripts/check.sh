@@ -24,8 +24,12 @@ if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
   echo "tendVersion '$version' in gradle.properties is not MAJOR.MINOR.PATCH"; exit 1
 fi
 # RELEASE_TAG is set by the release workflow and by the pre-push hook when a tag is pushed.
+# Test builds have no tag: they run from Actions > Release > Run workflow on dev.
 if [ -n "${RELEASE_TAG:-}" ] && [ "$RELEASE_TAG" != "v$version" ]; then
   echo "Tag $RELEASE_TAG does not match the app version $version. Update tendVersion or retag."; exit 1
+fi
+if [ -n "${RELEASE_TAG:-}" ] && ! grep -qE "^## \[$version\] - [0-9]{4}-[0-9]{2}-[0-9]{2}$" CHANGELOG.md; then
+  echo "CHANGELOG.md: give '## [$version]' its release date (YYYY-MM-DD) before tagging."; exit 1
 fi
 if ! grep -qF "## [$version]" CHANGELOG.md; then
   echo "CHANGELOG.md has no '## [$version]' section. Add what's new in $version."; exit 1

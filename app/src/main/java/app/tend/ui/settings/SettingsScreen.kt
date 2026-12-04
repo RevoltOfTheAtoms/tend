@@ -142,7 +142,7 @@ fun SettingsScreen(
                 SettingsRow(
                     icon = Icons.Outlined.Bedtime,
                     title = "Evening check-in",
-                    subtitle = "${formatMinute(CHECK_IN_MINUTE)} · items left, nothing logged",
+                    subtitle = "${formatMinute(CHECK_IN_MINUTE)} \u00B7 items left, nothing logged",
                     onClick = { onEveningCheckInChange(!profile.eveningCheckIn) },
                     trailing = { Switch(checked = profile.eveningCheckIn, onCheckedChange = null) },
                 )

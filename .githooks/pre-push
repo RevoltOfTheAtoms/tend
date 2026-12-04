@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
 # Runs the quick checks before anything leaves this machine. Enable once per clone:
 #   git config core.hooksPath .githooks
-# A pushed release tag must match tendVersion in gradle.properties.
-while read -r local_ref _ _ _; do
+# Work goes to dev; main only changes through a pull request from dev.
+# A pushed tag must be v<tendVersion>; test builds need no tag (see RELEASING.md).
+while read -r local_ref _ remote_ref _; do
+  if [ "$remote_ref" = refs/heads/main ]; then
+    echo "main only changes through a pull request from dev. Push to dev instead."; exit 1
+  fi
   case "$local_ref" in refs/tags/v*) export RELEASE_TAG="${local_ref#refs/tags/}" ;; esac
 done
 exec "$(git rev-parse --show-toplevel)/scripts/check.sh" quick

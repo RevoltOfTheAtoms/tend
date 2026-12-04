@@ -58,6 +58,6 @@ class NextReminderTest {
         assertNull(checkInText(0, loggedToday = true))
         assertEquals("1 routine item left", checkInText(1, loggedToday = true))
         assertEquals("Nothing logged today", checkInText(0, loggedToday = false))
-        assertEquals("3 routine items left · Nothing logged today", checkInText(3, loggedToday = false))
+        assertEquals("3 routine items left \u00B7 Nothing logged today", checkInText(3, loggedToday = false))
     }
 }

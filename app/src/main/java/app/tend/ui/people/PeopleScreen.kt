@@ -304,13 +304,13 @@ private fun PersonEditor(initial: Person, onDismiss: () -> Unit, onSave: (Person
             )
             OutlinedTextField(
                 value = relation, onValueChange = { relation = limitInput(it, Limits.RELATION) }, label = { Text("Who they are") },
-                placeholder = { Text("Granddaughter, neighbour…") }, singleLine = true,
+                placeholder = { Text("Granddaughter, neighbour\u2026") }, singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 shape = MaterialTheme.shapes.medium, colors = fieldColors, modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
                 value = story, onValueChange = { story = limitInput(it, Limits.STORY, multiline = true) }, label = { Text("Things to talk about") },
-                placeholder = { Text("Loves gardening. Visited Cornwall together in 1998…") }, minLines = 3,
+                placeholder = { Text("Loves gardening. Visited Cornwall together in 1998\u2026") }, minLines = 3,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 shape = MaterialTheme.shapes.medium, colors = fieldColors, modifier = Modifier.fillMaxWidth(),
             )

@@ -18,9 +18,21 @@ Every change goes through the same gates, on your machine and in CI. Nothing is 
 | CodeQL (security-extended) | Security flaws in Kotlin code | pushes, pull requests, weekly (paused, see below) |
 | Dependabot | Outdated libraries and actions | weekly pull requests |
 | Debug-key refusal | A release accidentally signed with the debug key | release |
-| Provenance attestation | Proves an APK was built by this repo's workflow | release |
+| Provenance attestation | Proves an APK was built by this repo's workflow; the signed bundle is attached to the release | release |
+| OpenSSF Scorecard | Weak spots in the repository's security practices; rating shown in the README | pushes to `main`, weekly |
 
 All third-party actions are pinned to full commit SHAs, and downloaded tools are checked against published SHA-256 sums.
+
+## Branches
+
+| Branch | Holds | Changes by |
+|---|---|---|
+| `dev` | The latest work, tested but not released | pushes that pass the checks |
+| `main` | Released versions only | a pull request from `dev`, when a release is ready |
+
+On `dev`, `tendVersion` is the next release (for example `0.2.1-alpha`) and its `CHANGELOG.md` section
+collects what's new as it lands, with `unreleased` in place of the date. The pre-push hook refuses
+a direct push to `main`.
 
 ## Day to day
 
@@ -77,21 +89,52 @@ Once a CodeQL release supports Kotlin 2.5 and Dependabot has bumped `github/code
    - Add repository secrets: `TEND_KEYSTORE_BASE64` (`base64 -w0 upload.jks`), `TEND_KEYSTORE_PASSWORD`,
      `TEND_KEY_ALIAS`, `TEND_KEY_PASSWORD`.
    - Settings, Environments: create `release` and add yourself as a required reviewer.
-   - Settings, Branches: protect `main` and require the CI check (and CodeQL once it runs again).
-2. Set the version in `gradle.properties` (`tendVersion`), using [semantic versioning](https://semver.org):
+   - Settings, Branches: protect `main` and `dev` and require the CI check (and CodeQL once it runs
+     again). On `main` also require a pull request, and apply the rules to admins too. `dev` lets
+     admins push directly, since a new commit has no CI result until after the push.
+   - Settings, General: allow merge commits only. Squash or rebase would give `main` copies of the
+     `dev` commits under new IDs, and the next pull request from `dev` would show them again.
+   - Settings, Rules: a tag ruleset on `refs/tags/v*` blocking deletion and updates, so a published
+     version always points at the code it was built from.
+2. Bug sweep on `dev`, before anything else. Install a Tend dev build (see *Test builds* below)
+   and go through every screen in light and dark theme: setup, Today, Log, Guide, People,
+   Settings, About and the tour. Then retest whatever changed since the last release, plus the
+   reminders: with the app closed, after a restart, after changing the clock, after editing an
+   item's time. Fix what turns up on `dev`, with a line for families in `CHANGELOG.md`.
+3. Open a pull request from `dev` into `main`, merge it once CI passes, and tag `main` from then on.
+   Set the version in `gradle.properties` (`tendVersion`), using [semantic versioning](https://semver.org):
    MAJOR.MINOR.PATCH, plus a label such as `-alpha`, `-beta.2` or `-rc.1` before 1.0 is stable.
+   Most releases bump PATCH (fixes and small changes); MINOR waits for a release with enough new
+   to be worth it, and only the maintainer decides that.
    This is the only place the version lives; the app's About and Settings screens show it with the commit.
-   Add a `## [<version>]` section to `CHANGELOG.md` saying what's new for the people using Tend; the
-   checks refuse a version without one, and the release uses it as its notes. Commit both.
-3. Run `scripts/check.sh full` locally.
-4. Tag and push: `git tag -s v0.2.0-alpha -m "Tend 0.2.0-alpha" && git push origin v0.2.0-alpha`
+   Add a `## [<version>] - YYYY-MM-DD` section to `CHANGELOG.md` saying what's new for the people
+   using Tend; the checks refuse a version without one (and a release tag while it still says
+   `unreleased`), and the release uses it as its notes. Commit both on `dev` before the pull request.
+4. Run `scripts/check.sh full` locally.
+5. Tag `main` and push: `git switch main && git pull && git tag -s v0.2.1-alpha -m "Tend 0.2.1-alpha" && git push origin v0.2.1-alpha`
    (`-s` signs the tag; drop it if you have no signing key set up). The tag must be `v` plus
    `tendVersion` exactly: the pre-push hook and the release workflow both refuse a mismatch.
-5. The release workflow runs the full checks with 200,000 fuzz iterations, waits for your approval,
+6. The release workflow runs the full checks with 200,000 fuzz iterations, waits for your approval,
    builds and signs the APK and app bundle, refuses a debug-signed build, writes `SHA256SUMS.txt`,
    attests provenance and opens a **draft** release with the changelog section as its notes, marked
    pre-release when the version has a label.
-6. Install the APK from the draft on a real phone, then publish the release.
-   Verify a download with `gh attestation verify Tend-v0.2.0-alpha.apk --repo <owner>/tend`.
+7. Install the APK from the draft on a real phone, then publish the release.
+   Verify a download with `gh attestation verify Tend-v0.2.1-alpha.apk --repo <owner>/tend`.
 
 Local builds without the secrets are signed with the debug key and are for testing only.
+
+## Test builds
+
+To put the current `dev` on a phone before a release: on GitHub, open **Actions > Release > Run
+workflow**, choose `dev`, and run it (or `gh workflow run release.yml --ref dev`). No tag is needed.
+
+The workflow refuses to start unless CI has already passed on that commit. It then runs the quick
+checks (every security gate, with less fuzzing than the 200,000-input run releases get), waits for
+the same approval, and replaces the single **Tend dev** pre-release (tag `tend-dev`). The Releases
+page therefore lists each version once, plus one current test build.
+
+Its APK installs as *Tend dev* (`app.tend.dev`), next to Tend and with its own data, so testing
+never touches the real app. The version shows as `0.2.1-dev.<run number>`, and the notes are what
+`CHANGELOG.md` has for `0.2.1-alpha` so far. Nothing is built for ordinary pushes.
+
+Locally: `./gradlew assembleRelease -PdevBuild=1` (or `assembleDebug`).

@@ -3,3 +3,6 @@ contact_links:
   - name: Report a security problem
     url: https://github.com/RevoltOfTheAtoms/tend/security/advisories/new
     about: Report vulnerabilities privately, not as a public issue.
+  - name: Ask a question or share an idea
+    url: https://github.com/RevoltOfTheAtoms/tend/discussions
+    about: For questions and early ideas, before they become an issue.
