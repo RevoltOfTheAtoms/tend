@@ -120,6 +120,10 @@ Once a CodeQL release supports Kotlin 2.5 and Dependabot has bumped `github/code
    pre-release when the version has a label.
 7. Install the APK from the draft on a real phone, then publish the release.
    Verify a download with `gh attestation verify Tend-v0.2.1-alpha.apk --repo <owner>/tend`.
+   The draft stays hidden until you publish it, so it can wait while dev builds go out.
+8. Bring `dev` level with `main` so the merge commit isn't left behind:
+   `git switch dev && git pull && git merge --ff-only origin/main && git push`
+   (if `dev` has moved on, use `git merge origin/main` instead).
 
 Local builds without the secrets are signed with the debug key and are for testing only.
 
