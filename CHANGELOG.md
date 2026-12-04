@@ -13,8 +13,10 @@ those. The sections under them have the full detail, for the release notes.
 ### Development
 
 - **A `dev` branch** for the latest changes; `main` only takes releases.
-- **Test builds** from `dev` install as *Tend dev*, next to Tend and with their own data, from
-  pre-releases tagged like `v0.2.1-dev.1`.
+- **Test builds** of `dev` from a button in Actions, published as one *Tend dev* pre-release that
+  each new build replaces. They install next to Tend, with their own data.
+- **Release notes** with install and verify steps, and a link to the full changelog.
+- **Contributor guide**, code of conduct and Discussions, and pull requests go to `dev`.
 
 ## [0.2.0-alpha] - 2026-12-02
 

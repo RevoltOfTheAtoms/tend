@@ -1,11 +1,14 @@
 name: Release
 
-# Push a tag v<tendVersion from gradle.properties>, like v0.1.0-alpha, to start. Every gate must pass, then the signed build waits for approval
-# on the "release" environment and lands as a DRAFT GitHub release that a person publishes.
-# A tag like v0.2.1-dev.1 on the dev branch makes a test build instead: "Tend dev", published straight away as a pre-release.
+# Two ways in, the same gates and the same approval on the "release" environment:
+# - Release: push a tag v<tendVersion from gradle.properties> on main, like v0.2.1-alpha. Runs the full checks with deep fuzz
+#   and lands as a DRAFT release, "Tend <version>", that a person publishes.
+# - Test build: Actions > Release > Run workflow, on dev. Replaces the single "Tend dev" pre-release (tag tend-dev), so the
+#   Releases page lists each version once plus one test build. Its commit must already have passed CI.
 on:
   push:
     tags: ["v*.*.*"]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -16,28 +19,27 @@ concurrency:
 
 jobs:
   verify:
-    name: Checks (deep fuzz for releases)
+    name: Checks
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
       contents: read
-      checks: read # to confirm CI already passed on a dev build's commit
+      checks: read # to confirm CI already passed on a test build's commit
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
       - name: Releases come from main, test builds from dev
-        env:
-          TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          branch=main; case "$TAG" in *-dev.*) branch=dev ;; esac
-          if ! git merge-base --is-ancestor "$GITHUB_SHA" "origin/$branch"; then
-            echo "::error::$TAG is not on $branch"; exit 1
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            if [ "$GITHUB_REF" != refs/heads/dev ]; then echo "::error::Run test builds on dev, not $GITHUB_REF_NAME"; exit 1; fi
+          elif ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::$GITHUB_REF_NAME is not on main"; exit 1
           fi
-      - name: Dev builds need CI (30k fuzz) to have passed on this exact commit
-        if: contains(github.ref_name, '-dev.')
+      - name: Test builds need CI (30k fuzz) to have passed on this exact commit
+        if: github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -45,30 +47,27 @@ jobs:
           passed="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?check_name=Scan,%20lint,%20test,%20fuzz,%20build" \
             --jq '[.check_runs[] | select(.conclusion == "success")] | length')"
           if [ "$passed" -lt 1 ]; then
-            echo "::error::CI has not passed on $GITHUB_SHA yet. Wait for it on dev, then tag again."; exit 1
+            echo "::error::CI has not passed on $GITHUB_SHA yet. Wait for it on dev, then run this again."; exit 1
           fi
       - uses: ./.github/actions/setup
-      # Dev test builds get the quick checks: the step above proved their commit passed CI's 30k fuzz.
-      # Every security gate (scans, secrets, lint, dependency verification, signing) runs either way.
-      - name: Checks (200k fuzz iterations per test for releases, quick for dev builds)
+      # Every security gate (scans, secrets, lint, dependency verification) runs either way; test builds skip
+      # only the deep fuzz, which CI already ran on their commit.
+      - name: Full checks with 200k fuzz iterations per test (quick checks for test builds)
         run: |
-          case "$RELEASE_TAG" in
-            *-dev.*) scripts/check.sh quick ;;
-            *) scripts/check.sh full ;;
-          esac
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then scripts/check.sh quick; else scripts/check.sh full; fi
         env:
           FUZZ_ITERATIONS: "200000"
           FUZZ_SEED: ${{ github.run_id }}
-          RELEASE_TAG: ${{ github.ref_name }} # check.sh refuses a tag that differs from the app version
+          RELEASE_TAG: ${{ github.event_name == 'push' && github.ref_name || '' }} # check.sh refuses a tag that differs from the app version
 
   build:
-    name: Signed build, attest, draft release
+    name: Signed build, attest, publish
     needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment: release # add required reviewers to this environment in GitHub settings
+    environment: release # required reviewers approve every run
     permissions:
-      contents: write # create the draft release
+      contents: write # create the release
       id-token: write # sign the provenance attestation
       attestations: write
     steps:
@@ -77,15 +76,19 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
 
-      - name: Dev test build or release
-        env:
-          TAG: ${{ github.ref_name }}
+      - name: Name this build
         run: |
           set -euo pipefail
-          case "$TAG" in
-            *-dev.*) echo "DEV_BUILD=${TAG##*-dev.}" >> "$GITHUB_ENV" ;;
-            *) echo "DEV_BUILD=" >> "$GITHUB_ENV" ;;
-          esac
+          version="$(sed -n 's/^tendVersion=//p' gradle.properties)"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            build="${version%%-*}-dev.$GITHUB_RUN_NUMBER"
+            { echo "DEV_BUILD=$GITHUB_RUN_NUMBER"; echo "BUILD=$build"; echo "FILES=Tend-dev-$build"
+              echo "TAG=tend-dev"; echo "TITLE=Tend dev $build"; } >> "$GITHUB_ENV"
+          else
+            { echo "DEV_BUILD="; echo "BUILD=$version"; echo "FILES=Tend-$GITHUB_REF_NAME"
+              echo "TAG=$GITHUB_REF_NAME"; echo "TITLE=Tend $version"; } >> "$GITHUB_ENV"
+          fi
 
       - name: Restore upload key from secrets
         env:
@@ -116,41 +119,84 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          cp app/build/outputs/apk/release/app-release.apk "dist/Tend-${GITHUB_REF_NAME}.apk"
-          cp app/build/outputs/bundle/release/app-release.aab "dist/Tend-${GITHUB_REF_NAME}.aab"
-          (cd dist && sha256sum Tend-* > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          cp app/build/outputs/apk/release/app-release.apk "dist/$FILES.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "dist/$FILES.aab"
+          (cd dist && sha256sum "$FILES".* > SHA256SUMS.txt && cat SHA256SUMS.txt)
 
       - name: Attest build provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: dist/Tend-*
 
-      - name: Take this version's notes from CHANGELOG.md
+      - name: Write the notes
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          version="$(sed -n 's/^tendVersion=//p' gradle.properties)"
-          : > "$RUNNER_TEMP/notes.md"
+          notes="$RUNNER_TEMP/notes.md"
+          repo="https://github.com/$GITHUB_REPOSITORY"
+          # This version's section of CHANGELOG.md, up to the next version heading or link list, without leading blank lines.
+          section="$(awk -v v="## [$VERSION]" 'index($0, v) == 1 {on=1; next} on && /^(## \[|\[)/ {exit} on' CHANGELOG.md \
+            | sed '/[^[:space:]]/,$!d')"
+          if [ -z "$section" ]; then echo "::error::CHANGELOG.md has no notes for $VERSION"; exit 1; fi
           if [ -n "$DEV_BUILD" ]; then
-            printf '%s\n\n%s\n\n' \
-              "**Test build of unfinished work, for testing only. It can break.** For everyday use, install the latest release without dev in its name. This installs as *Tend dev*, next to Tend, with its own data." \
-              "So far in $version:" > "$RUNNER_TEMP/notes.md"
+            {
+              echo "> [!WARNING]"
+              echo "> A test build of unfinished work, for checking changes before $VERSION is released. It can break."
+              echo "> For everyday use, install the latest release below instead."
+              echo
+              echo "Built from [\`${GITHUB_SHA::7}\`]($repo/commit/$GITHUB_SHA) on \`dev\`. Each new test build replaces this one."
+              echo
+              echo "## So far in $VERSION"
+              echo
+              echo "$section"
+            } > "$notes"
+          else
+            previous="$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --json tagName --jq '.[].tagName' \
+              | grep -E '^v[0-9]' | grep -v -- '-dev\.' | grep -vx "$GITHUB_REF_NAME" | head -1 || true)"
+            {
+              echo "$section"
+              if [ -n "$previous" ]; then echo; echo "**Full changelog:** [$previous...$GITHUB_REF_NAME]($repo/compare/$previous...$GITHUB_REF_NAME)"; fi
+            } > "$notes"
           fi
-          # Everything under "## [<version>]" up to the next version heading or link list.
-          awk -v v="## [$version]" 'index($0, v) == 1 {on=1; next} on && /^(## \[|\[)/ {exit} on' CHANGELOG.md \
-            >> "$RUNNER_TEMP/notes.md"
-          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
-            echo "::error::CHANGELOG.md has no notes for ${GITHUB_REF_NAME#v}"; exit 1
-          fi
-          cat "$RUNNER_TEMP/notes.md"
+          {
+            echo
+            echo "## Install"
+            echo
+            if [ -n "$DEV_BUILD" ]; then
+              echo "Download **$FILES.apk** below on an Android 8.0 or newer phone and open it. It installs as a separate"
+              echo "*Tend dev* app with its own data, so Tend itself is not touched."
+            else
+              echo "Download **$FILES.apk** below on an Android 8.0 or newer phone and open it. Installing over an earlier"
+              echo "version keeps everything already in Tend."
+            fi
+            echo
+            echo "## Verify"
+            echo
+            echo "\`SHA256SUMS.txt\` lists the checksums. To confirm this repository's release workflow built the file:"
+            echo
+            echo '```'
+            echo "gh attestation verify $FILES.apk --repo $GITHUB_REPOSITORY"
+            echo '```'
+          } >> "$notes"
+          cat "$notes"
 
-      - name: Draft GitHub release
+      - name: Replace the previous test build
+        if: env.DEV_BUILD != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release delete tend-dev --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
+
+      - name: Publish
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
-          draft: ${{ env.DEV_BUILD == '' }} # releases wait for a person to publish; dev test builds go out at once
-          prerelease: ${{ contains(github.ref_name, '-') }} # alpha, beta, rc, dev
+          tag_name: ${{ env.TAG }}
+          target_commitish: ${{ github.sha }}
+          name: ${{ env.TITLE }}
+          draft: ${{ env.DEV_BUILD == '' }} # releases wait for a person to publish; test builds go out at once
+          prerelease: ${{ env.DEV_BUILD != '' || contains(env.VERSION, '-') }} # alpha, beta, rc and test builds
           make_latest: ${{ env.DEV_BUILD == '' }}
           body_path: ${{ runner.temp }}/notes.md
-          generate_release_notes: true # appended below the notes: the commits since the last release
           files: dist/*
 
       - name: Remove key from runner

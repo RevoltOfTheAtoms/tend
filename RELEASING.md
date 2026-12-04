@@ -105,7 +105,7 @@ Once a CodeQL release supports Kotlin 2.5 and Dependabot has bumped `github/code
    using Tend; the checks refuse a version without one (and a release tag while it still says
    `unreleased`), and the release uses it as its notes. Commit both on `dev` before the pull request.
 3. Run `scripts/check.sh full` locally.
-4. Tag and push: `git tag -s v0.2.0-alpha -m "Tend 0.2.0-alpha" && git push origin v0.2.0-alpha`
+4. Tag `main` and push: `git switch main && git pull && git tag -s v0.2.1-alpha -m "Tend 0.2.1-alpha" && git push origin v0.2.1-alpha`
    (`-s` signs the tag; drop it if you have no signing key set up). The tag must be `v` plus
    `tendVersion` exactly: the pre-push hook and the release workflow both refuse a mismatch.
 5. The release workflow runs the full checks with 200,000 fuzz iterations, waits for your approval,
@@ -113,21 +113,22 @@ Once a CodeQL release supports Kotlin 2.5 and Dependabot has bumped `github/code
    attests provenance and opens a **draft** release with the changelog section as its notes, marked
    pre-release when the version has a label.
 6. Install the APK from the draft on a real phone, then publish the release.
-   Verify a download with `gh attestation verify Tend-v0.2.0-alpha.apk --repo <owner>/tend`.
+   Verify a download with `gh attestation verify Tend-v0.2.1-alpha.apk --repo <owner>/tend`.
 
 Local builds without the secrets are signed with the debug key and are for testing only.
 
-## Dev test builds
+## Test builds
 
-To put the current `dev` on a phone without a release, tag it `v<MAJOR.MINOR.PATCH>-dev.<N>`,
-counting up from 1 for each version: `git tag v0.2.1-dev.1 dev && git push origin v0.2.1-dev.1`.
+To put the current `dev` on a phone before a release: on GitHub, open **Actions > Release > Run
+workflow**, choose `dev`, and run it (or `gh workflow run release.yml --ref dev`). No tag is needed.
 
-Tag only a commit whose CI has passed on `dev`: the workflow refuses one that hasn't. It then
-runs the quick checks (every security gate, with less fuzzing than the 200,000-input run that
-releases get), waits for the same approval, and publishes a pre-release at once (no draft).
-Nothing is published for ordinary pushes; a build exists only when someone tags one. Its APK installs as *Tend dev* (`app.tend.dev`), next to Tend and
-with its own data, so testing never touches the real app. The version shows as `0.2.1-dev.1`;
-the notes are what `CHANGELOG.md` has for `0.2.1-alpha` so far. The workflow refuses a dev tag
-that is not on `dev` and a release tag that is not on `main`.
+The workflow refuses to start unless CI has already passed on that commit. It then runs the quick
+checks (every security gate, with less fuzzing than the 200,000-input run releases get), waits for
+the same approval, and replaces the single **Tend dev** pre-release (tag `tend-dev`). The Releases
+page therefore lists each version once, plus one current test build.
+
+Its APK installs as *Tend dev* (`app.tend.dev`), next to Tend and with its own data, so testing
+never touches the real app. The version shows as `0.2.1-dev.<run number>`, and the notes are what
+`CHANGELOG.md` has for `0.2.1-alpha` so far. Nothing is built for ordinary pushes.
 
 Locally: `./gradlew assembleRelease -PdevBuild=1` (or `assembleDebug`).

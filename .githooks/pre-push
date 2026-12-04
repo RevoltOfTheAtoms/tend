@@ -2,7 +2,7 @@
 # Runs the quick checks before anything leaves this machine. Enable once per clone:
 #   git config core.hooksPath .githooks
 # Work goes to dev; main only changes through a pull request from dev.
-# A pushed tag must be v<tendVersion> (a release) or v<MAJOR.MINOR.PATCH>-dev.<N> (a dev test build).
+# A pushed tag must be v<tendVersion>; test builds need no tag (see RELEASING.md).
 while read -r local_ref _ remote_ref _; do
   if [ "$remote_ref" = refs/heads/main ]; then
     echo "main only changes through a pull request from dev. Push to dev instead."; exit 1
