@@ -94,8 +94,13 @@ Once a CodeQL release supports Kotlin 2.5 and Dependabot has bumped `github/code
    - Settings, General: allow merge commits only. Squash or rebase would give `main` copies of the
      `dev` commits under new IDs, and the next pull request from `dev` would show them again.
    - Settings, Rules: a tag ruleset on `refs/tags/v*` blocking deletion and updates, so a published
-     version always points at the code it was built from. A failed dev build takes the next number.
-2. Open a pull request from `dev` into `main`, merge it once CI passes, and tag `main` from then on.
+     version always points at the code it was built from.
+2. Bug sweep on `dev`, before anything else. Install a Tend dev build (see *Test builds* below)
+   and go through every screen in light and dark theme: setup, Today, Log, Guide, People,
+   Settings, About and the tour. Then retest whatever changed since the last release, plus the
+   reminders: with the app closed, after a restart, after changing the clock, after editing an
+   item's time. Fix what turns up on `dev`, with a line for families in `CHANGELOG.md`.
+3. Open a pull request from `dev` into `main`, merge it once CI passes, and tag `main` from then on.
    Set the version in `gradle.properties` (`tendVersion`), using [semantic versioning](https://semver.org):
    MAJOR.MINOR.PATCH, plus a label such as `-alpha`, `-beta.2` or `-rc.1` before 1.0 is stable.
    Most releases bump PATCH (fixes and small changes); MINOR waits for a release with enough new
@@ -104,15 +109,15 @@ Once a CodeQL release supports Kotlin 2.5 and Dependabot has bumped `github/code
    Add a `## [<version>] - YYYY-MM-DD` section to `CHANGELOG.md` saying what's new for the people
    using Tend; the checks refuse a version without one (and a release tag while it still says
    `unreleased`), and the release uses it as its notes. Commit both on `dev` before the pull request.
-3. Run `scripts/check.sh full` locally.
-4. Tag `main` and push: `git switch main && git pull && git tag -s v0.2.1-alpha -m "Tend 0.2.1-alpha" && git push origin v0.2.1-alpha`
+4. Run `scripts/check.sh full` locally.
+5. Tag `main` and push: `git switch main && git pull && git tag -s v0.2.1-alpha -m "Tend 0.2.1-alpha" && git push origin v0.2.1-alpha`
    (`-s` signs the tag; drop it if you have no signing key set up). The tag must be `v` plus
    `tendVersion` exactly: the pre-push hook and the release workflow both refuse a mismatch.
-5. The release workflow runs the full checks with 200,000 fuzz iterations, waits for your approval,
+6. The release workflow runs the full checks with 200,000 fuzz iterations, waits for your approval,
    builds and signs the APK and app bundle, refuses a debug-signed build, writes `SHA256SUMS.txt`,
    attests provenance and opens a **draft** release with the changelog section as its notes, marked
    pre-release when the version has a label.
-6. Install the APK from the draft on a real phone, then publish the release.
+7. Install the APK from the draft on a real phone, then publish the release.
    Verify a download with `gh attestation verify Tend-v0.2.1-alpha.apk --repo <owner>/tend`.
 
 Local builds without the secrets are signed with the debug key and are for testing only.
