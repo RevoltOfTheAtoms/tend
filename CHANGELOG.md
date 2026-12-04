@@ -6,7 +6,7 @@ change between versions.
 Each version starts with a few lines for the people using Tend; the app's *What's new* shows only
 those. The sections under them have the full detail, for the release notes.
 
-## [0.2.1-alpha] - unreleased
+## [0.2.1-alpha] - 2026-12-04
 
 - **What's new** in *About* is shorter, and opens with a tap.
 
@@ -79,5 +79,6 @@ The first alpha.
 - **People**: family and friends with photos and things to talk about.
 - Light and dark themes. Everything stays on the phone.
 
+[0.2.1-alpha]: https://github.com/RevoltOfTheAtoms/tend/compare/v0.2.0-alpha...v0.2.1-alpha
 [0.2.0-alpha]: https://github.com/RevoltOfTheAtoms/tend/compare/v0.1.0-alpha...v0.2.0-alpha
 [0.1.0-alpha]: https://github.com/RevoltOfTheAtoms/tend/releases/tag/v0.1.0-alpha
