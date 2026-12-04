@@ -10,7 +10,7 @@ those. The sections under them have the full detail, for the release notes.
 
 ### Development
 
-- **Build tools** updated: Bouncy Castle 1.87, Guava 33.8.0 and Commons Lang 3.22.0. Nothing changes
+- **Build tools** updated: Bouncy Castle 1.87, Guava 33.8.0, Commons Lang 3.22.0 and jose4j 0.9.7. Nothing changes
   in the app.
 
 ## [0.2.1-alpha] - 2026-12-04

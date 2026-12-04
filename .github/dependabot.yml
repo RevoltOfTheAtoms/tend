@@ -10,7 +10,7 @@ updates:
       androidx-and-kotlin:
         patterns: ["androidx.*", "org.jetbrains.kotlin*", "com.google.devtools.ksp*", "com.android.*"]
       build-tool-patches:
-        patterns: ["org.bouncycastle*", "com.google.guava*", "org.apache.commons*"]
+        patterns: ["org.bouncycastle*", "com.google.guava*", "org.apache.commons*", "org.bitbucket.b_c*", "org.jdom*", "org.apache.httpcomponents*"]
     open-pull-requests-limit: 5
 
   - package-ecosystem: github-actions
