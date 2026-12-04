@@ -134,7 +134,7 @@ the same approval, and replaces the single **Tend dev** pre-release (tag `tend-d
 page therefore lists each version once, plus one current test build.
 
 Its APK installs as *Tend dev* (`app.tend.dev`), next to Tend and with its own data, so testing
-never touches the real app. The version shows as `0.2.1-dev.<run number>`, and the notes are what
-`CHANGELOG.md` has for `0.2.1-alpha` so far. Nothing is built for ordinary pushes.
+never touches the real app. The version shows as `0.2.1-dev.<N>`, where N counts the commits on
+`dev` since the last release tag, and the notes are what `CHANGELOG.md` has for `0.2.1-alpha` so far. Nothing is built for ordinary pushes.
 
 Locally: `./gradlew assembleRelease -PdevBuild=1` (or `assembleDebug`).
