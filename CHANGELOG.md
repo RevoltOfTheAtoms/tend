@@ -6,6 +6,13 @@ change between versions.
 Each version starts with a few lines for the people using Tend; the app's *What's new* shows only
 those. The sections under them have the full detail, for the release notes.
 
+## [Unreleased]
+
+### Development
+
+- **Build tools** updated: Bouncy Castle 1.87, Guava 33.8.0 and Commons Lang 3.22.0. Nothing changes
+  in the app.
+
 ## [0.2.1-alpha] - 2026-12-04
 
 - **What's new** in *About* is shorter, and opens with a tap.
