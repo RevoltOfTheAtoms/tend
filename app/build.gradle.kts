@@ -59,7 +59,15 @@ android {
     }
 
     buildFeatures { compose = true; buildConfig = true }
+
+    lint {
+        warningsAsErrors = true
+        // Dependabot proposes updates; lint would otherwise fail the build whenever a new version appears.
+        disable += setOf("AndroidGradlePluginVersion", "GradleDependency", "NewerVersionAvailable")
+    }
 }
+
+kotlin { compilerOptions { allWarningsAsErrors = true } }
 
 // Every APK build runs the unit tests, and fails if any break.
 tasks.configureEach {

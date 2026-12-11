@@ -13,7 +13,8 @@ to be calm, clear and private: nothing leaves the phone.
 
 1. Branch from `dev`, not `main`. `main` only holds released versions.
 2. Enable the checks once per clone: `git config core.hooksPath .githooks`
-3. Make the change, then run `scripts/check.sh` (Git Bash on Windows) until it passes.
+3. Make the change, with unit tests in `app/src/test` for new features and bug fixes, then run
+   `scripts/check.sh` (Git Bash on Windows) until it passes.
 4. Try it on a phone or emulator, in light and dark theme.
 5. Open a pull request into `dev` and fill in the checklist.
 

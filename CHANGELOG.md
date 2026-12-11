@@ -29,6 +29,10 @@ those. The sections under them have the full detail, for the release notes.
 - `gradle/verification-metadata.xml` drops 31 entries for old build-tool versions nothing uses any
   more (older Guava, Bouncy Castle, jose4j, Commons Lang, httpclient and
   JDOM). Scorecard counted them as known vulnerabilities. Nothing in the app changes.
+- Lint and Kotlin warnings now fail the build. The lint warnings are fixed: the Android 12 alarm
+  settings are marked as such, and older Android is told explicitly not to back up. Lint's "newer
+  version available" checks are off, as Dependabot proposes updates.
+- CONTRIBUTING and the pull request checklist ask for unit tests with new features and bug fixes.
 
 ### Guide and support
 
