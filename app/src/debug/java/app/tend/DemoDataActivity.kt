@@ -8,7 +8,6 @@ import app.tend.data.Person
 import app.tend.data.RoutineDone
 import app.tend.model.DementiaType
 import kotlinx.coroutines.runBlocking
-import java.io.File
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
@@ -38,18 +37,11 @@ private suspend fun loadDemoProfile(app: TendApp) {
         if (task.title == "Morning medication" || task.title == "Breakfast") dao.markDone(RoutineDone(task.id, today.toString()))
     }
 
-    // Photos come from app/src/debug/assets/demo/<name>.jpg when present: fictional faces, never real people.
-    val photoDir = File(app.filesDir, "people").apply { mkdirs() }
-    fun photo(name: String) = runCatching {
-        val out = File(photoDir, "$name.img")
-        app.assets.open("demo/$name.jpg").use { input -> out.outputStream().use { input.copyTo(it) } }
-        out.absolutePath
-    }.getOrNull()
     listOf(
         Triple("June", "Sister", "Grew up together in Whitby. Ask about the dance halls and their dad's boat."),
         Triple("Priya", "Neighbour", "Lives next door and pops in most mornings. Her roses, and her two cats."),
         Triple("Sam", "Grandson", "At university in Leeds. Football, and the dog he grew up with, Biscuit."),
-    ).forEach { (name, relation, story) -> dao.upsert(Person(name = name, relation = relation, story = story, photoPath = photo(name))) }
+    ).forEach { (name, relation, story) -> dao.upsert(Person(name = name, relation = relation, story = story, photoPath = null)) }
 
     fun at(daysAgo: Long, hour: Int, minute: Int) =
         today.minusDays(daysAgo).atTime(LocalTime.of(hour, minute)).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
