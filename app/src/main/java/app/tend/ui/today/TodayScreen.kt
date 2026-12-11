@@ -1,5 +1,6 @@
 package app.tend.ui.today
 
+import app.tend.ui.DeleteButton
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -227,7 +228,7 @@ fun TodayScreen(profile: Profile, onEditProfile: () -> Unit) {
             onDismissRequest = { removing = null },
             title = { Text("Remove from routine?", style = MaterialTheme.typography.titleLarge) },
             text = { Text(task.title, style = MaterialTheme.typography.bodyLarge) },
-            confirmButton = { TextButton(onClick = { vm.delete(task); removing = null }) { Text("Remove", color = Palette.Clay) } },
+            confirmButton = { DeleteButton("Remove") { vm.delete(task); removing = null } },
             dismissButton = { TextButton(onClick = { removing = null }) { Text("Keep", color = Palette.Ink) } },
             containerColor = Palette.Paper,
         )

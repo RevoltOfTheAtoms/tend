@@ -1,5 +1,6 @@
 package app.tend.ui.settings
 
+import app.tend.ui.DeleteButton
 import android.os.Build
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -208,7 +209,7 @@ fun SettingsScreen(
                 )
             },
             confirmButton = {
-                TextButton(onClick = { confirmingDelete = false; onDeleteEverything() }) { Text("Delete", color = Palette.Clay) }
+                DeleteButton("Delete") { confirmingDelete = false; onDeleteEverything() }
             },
             dismissButton = { TextButton(onClick = { confirmingDelete = false }) { Text("Keep", color = Palette.Ink) } },
             containerColor = Palette.Paper,

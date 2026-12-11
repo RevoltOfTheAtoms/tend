@@ -1,5 +1,6 @@
 package app.tend.ui.people
 
+import app.tend.ui.DeleteButton
 import android.content.ContentResolver
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -231,7 +232,7 @@ private fun PersonDetail(person: Person, onBack: () -> Unit, onEdit: () -> Unit,
             onDismissRequest = { confirming = false },
             title = { Text("Remove ${person.name}?", style = MaterialTheme.typography.titleLarge) },
             text = { Text("Their photo and notes will be deleted from this phone.", style = MaterialTheme.typography.bodyLarge) },
-            confirmButton = { TextButton(onClick = { confirming = false; onDelete() }) { Text("Remove", color = Palette.Clay) } },
+            confirmButton = { DeleteButton("Remove") { confirming = false; onDelete() } },
             dismissButton = { TextButton(onClick = { confirming = false }) { Text("Keep", color = Palette.Ink) } },
             containerColor = Palette.Paper,
         )

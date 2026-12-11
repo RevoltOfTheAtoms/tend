@@ -1,5 +1,6 @@
 package app.tend.ui.log
 
+import app.tend.ui.DeleteButton
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.DatePicker
@@ -189,7 +190,7 @@ fun LogScreen(profile: Profile, onOpenSummary: () -> Unit) {
             onDismissRequest = { deleting = null },
             title = { Text("Delete this note?") },
             text = { Text("${category(o.category).label}, ${o.time()}") },
-            confirmButton = { TextButton(onClick = { vm.delete(o); deleting = null }) { Text("Delete", color = Palette.Clay) } },
+            confirmButton = { DeleteButton("Delete") { vm.delete(o); deleting = null } },
             dismissButton = { TextButton(onClick = { deleting = null }) { Text("Keep") } },
             containerColor = Palette.Paper,
         )

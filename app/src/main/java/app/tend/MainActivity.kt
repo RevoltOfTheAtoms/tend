@@ -1,5 +1,6 @@
 package app.tend
 
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -15,6 +16,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // Notes and names stay out of the recent-apps screen. Not FLAG_SECURE: families may screenshot their own data.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) setRecentsScreenshotEnabled(false)
         setContent {
             val profile by tend.profile.profile.collectAsStateWithLifecycle()
             val dark = when (profile.theme) {

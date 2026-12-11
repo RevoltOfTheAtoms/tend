@@ -12,6 +12,8 @@ those. The sections under them have the full detail, for the release notes.
   numbers, dementia helplines, support for you and trusted health information. England, Scotland,
   Wales and Northern Ireland to start. Open it from the Guide or Settings.
 - Each Guide card now ends with the right helpline to call.
+- More private: Tend shows blank in the recent-apps screen, and reminders show only "Tend reminder"
+  on the lock screen when your phone hides sensitive notifications.
 
 ### Support near you
 
@@ -21,6 +23,16 @@ those. The sections under them have the full detail, for the release notes.
 - The region is only what the family picks. Tend reads nothing from the phone to guess it.
 - Calls open the phone's dialer with the number filled in; links open the browser. Tend still has
   no internet permission.
+
+### Privacy hardening
+
+- `data_extraction_rules.xml` excludes everything from cloud backup and device-to-device transfer;
+  Android 12+ ignores `allowBackup="false"` for the latter.
+- `setRecentsScreenshotEnabled(false)` on Android 13+. Not `FLAG_SECURE`, so families can still take
+  screenshots of their own data.
+- Notifications are `VISIBILITY_PRIVATE` with a public version that names no one.
+- `RescheduleReceiver` ignores any action that isn't one of its protected system broadcasts.
+- Delete confirmations use `DeleteButton`, which sets `filterTouchesWhenObscured` on the dialog.
 
 ### Fuzzing
 
