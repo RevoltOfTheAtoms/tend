@@ -18,17 +18,28 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/today.png" width="24%" alt="Today: the day's routine, with times, and a progress ring">
-  <img src="docs/screenshots/reminder.png" width="24%" alt="A Lunch reminder at 12:30 with Done and Snooze 10 min">
-  <img src="docs/screenshots/log.png" width="24%" alt="Log: one-tap notes on what happened">
-  <img src="docs/screenshots/guide.png" width="24%" alt="Guide: calm advice for hard moments">
+  <img src="docs/screenshots/today.png" width="22%" alt="Today: the day's routine, with times, and a progress ring">
+  &nbsp;
+  <img src="docs/screenshots/log.png" width="22%" alt="Log: one-tap notes on what happened">
+  &nbsp;
+  <img src="docs/screenshots/guide.png" width="22%" alt="Guide: calm advice for hard moments">
+  &nbsp;
+  <img src="docs/screenshots/support.png" width="22%" alt="Support near you: emergency, NHS 111 and dementia helplines for England">
 </p>
+
+<details>
+<summary>More screenshots</summary>
+<br>
 <p align="center">
-  <img src="docs/screenshots/people.png" width="24%" alt="People: family and friends to look through together">
-  <img src="docs/screenshots/settings.png" width="24%" alt="Settings: theme, reminders and evening check-in">
-  <img src="docs/screenshots/support.png" width="24%" alt="Support near you: emergency, NHS 111 and dementia helplines for England">
-  <img src="docs/screenshots/today-dark.png" width="24%" alt="Today in dark mode">
+  <img src="docs/screenshots/reminder.png" width="22%" alt="A Lunch reminder at 12:30 with Done and Snooze 10 min">
+  &nbsp;
+  <img src="docs/screenshots/people.png" width="22%" alt="People: family and friends to look through together">
+  &nbsp;
+  <img src="docs/screenshots/settings.png" width="22%" alt="Settings: theme, reminders, evening check-in and hiding reminders on the lock screen">
+  &nbsp;
+  <img src="docs/screenshots/today-dark.png" width="22%" alt="Today in dark mode">
 </p>
+</details>
 
 Tend is for the family, not the person with dementia. It keeps the day's routine, what you notice,
 advice for hard moments and the people in their life in one calm place.
