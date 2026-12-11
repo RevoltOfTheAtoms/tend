@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -163,10 +162,11 @@ fun LogScreen(profile: Profile, onOpenSummary: () -> Unit) {
         }
 
         items(categoriesFor(profile.type), key = { it.key }) { c ->
-            TendCard(onClick = { draft = Draft(c) }, padding = 16.dp, modifier = Modifier.heightIn(min = 116.dp)) {
+            TendCard(onClick = { draft = Draft(c) }, padding = 16.dp) {
                 IconBadge(c.key, size = 36.dp)
                 Spacer(Modifier.height(16.dp))
-                Text(c.label, style = MaterialTheme.typography.bodyLarge)
+                // Two lines reserved in every tile, so one-line labels don't make shorter tiles.
+                Text(c.label, style = MaterialTheme.typography.bodyLarge, minLines = 2)
             }
         }
 

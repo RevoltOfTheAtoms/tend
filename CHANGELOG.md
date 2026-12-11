@@ -15,6 +15,7 @@ those. The sections under them have the full detail, for the release notes.
 - Each Guide card now ends with the right helpline to call.
 - More private: Tend shows blank in the recent-apps screen, and reminders show only "Tend reminder"
   on the lock screen when your phone hides sensitive notifications.
+- Every button on the Log tab is now the same size.
 - **Hide on lock screen** in Settings keeps reminders off the lock screen altogether. They still
   sound; unlock to see them.
 
