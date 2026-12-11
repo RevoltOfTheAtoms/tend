@@ -1,7 +1,7 @@
 name: Release
 
 # Two ways in, the same gates and the same approval on the "release" environment:
-# - Release: push a tag v<tendVersion from gradle.properties> on main, like v0.2.1-alpha. Runs the full checks with deep fuzz
+# - Release: push a tag v<tendVersion from gradle.properties> on main, like v0.2.1-alpha. Runs the full checks
 #   and lands as a DRAFT release, "Tend <version>", that a person publishes.
 # - Test build: Actions > Release > Run workflow, on dev. Replaces the single "Tend dev" pre-release (tag tend-dev), so the
 #   Releases page lists each version once plus one test build. Its commit must already have passed CI.
@@ -38,7 +38,7 @@ jobs:
           elif ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
             echo "::error::$GITHUB_REF_NAME is not on main"; exit 1
           fi
-      - name: Test builds need CI (30k fuzz) to have passed on this exact commit
+      - name: Test builds need CI to have passed on this exact commit
         if: github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -51,13 +51,11 @@ jobs:
           fi
       - uses: ./.github/actions/setup
       # Every security gate (scans, secrets, lint, dependency verification) runs either way; test builds skip
-      # only the deep fuzz, which CI already ran on their commit.
-      - name: Full checks with 200k fuzz iterations per test (quick checks for test builds)
+      # only the release-build check, which their own build step covers.
+      - name: Full checks (quick checks for test builds)
         run: |
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then scripts/check.sh quick; else scripts/check.sh full; fi
         env:
-          FUZZ_ITERATIONS: "200000"
-          FUZZ_SEED: ${{ github.run_id }}
           RELEASE_TAG: ${{ github.event_name == 'push' && github.ref_name || '' }} # check.sh refuses a tag that differs from the app version
 
   build:

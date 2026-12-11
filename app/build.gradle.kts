@@ -59,15 +59,9 @@ android {
     }
 
     buildFeatures { compose = true; buildConfig = true }
-
-    testOptions.unitTests.all {
-        // Fuzz depth and seed: ./gradlew test -PfuzzIterations=200000 -PfuzzSeed=42
-        it.systemProperty("fuzz.iterations", providers.gradleProperty("fuzzIterations").getOrElse("3000"))
-        it.systemProperty("fuzz.seed", providers.gradleProperty("fuzzSeed").getOrElse("20261202"))
-    }
 }
 
-// Every APK build runs the unit tests, including the input fuzzers, and fails if any break.
+// Every APK build runs the unit tests, and fails if any break.
 tasks.configureEach {
     when (name) {
         "assembleDebug" -> dependsOn("testDebugUnitTest")

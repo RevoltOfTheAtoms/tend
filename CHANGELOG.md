@@ -22,6 +22,13 @@ those. The sections under them have the full detail, for the release notes.
 - Calls open the phone's dialer with the number filled in; links open the browser. Tend still has
   no internet permission.
 
+### Fuzzing
+
+- Fuzzing moved to ClusterFuzzLite, Google's OSS-Fuzz tooling for a single repository, with Jazzer
+  targets in `.clusterfuzzlite`. It runs coverage-guided on every pull request (5 minutes) and weekly
+  (30 minutes), and OpenSSF Scorecard recognises it. The in-house random fuzzer and its Gradle and
+  check-script settings are gone; the known hostile examples it covered stay as plain unit tests.
+
 ### Development
 
 - **Build tools** updated: Bouncy Castle 1.87, Guava 33.8.0, Commons Lang 3.22.0 and jose4j 0.9.7. Nothing changes

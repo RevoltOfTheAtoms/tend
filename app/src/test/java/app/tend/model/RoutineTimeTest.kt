@@ -1,8 +1,5 @@
-package app.tend.fuzz
+package app.tend.model
 
-import app.tend.model.MINUTES_PER_DAY
-import app.tend.model.formatMinute
-import app.tend.model.slotFor
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

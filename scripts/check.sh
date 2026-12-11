@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # The one routine every change goes through, locally (pre-push hook) and in CI.
-#   scripts/check.sh          quick: source scan, secrets, lint, tests + fuzz, debug build
-#   scripts/check.sh full     everything in quick, plus deep fuzz and the release build
-# FUZZ_ITERATIONS / FUZZ_SEED override the deep fuzz run.
+#   scripts/check.sh          quick: source scan, secrets, lint, unit tests, debug build
+#   scripts/check.sh full     everything in quick, plus the release build
+# Fuzzing runs in CI with ClusterFuzzLite (.clusterfuzzlite, .github/workflows/cflite.yml).
 set -euo pipefail
 export LC_ALL=C.UTF-8 # grep -P only understands \x{...} code points in a UTF-8 locale
 cd "$(dirname "$0")/.."
@@ -79,15 +79,10 @@ if [ -d .github/workflows ] && command -v actionlint >/dev/null 2>&1; then
   actionlint
 fi
 
-step "Lint, unit tests, fuzz tests, debug build"
+step "Lint, unit tests, debug build"
 ./gradlew --no-daemon lintDebug assembleDebug
 
 if [ "$mode" = "full" ]; then
-  iterations="${FUZZ_ITERATIONS:-100000}"
-  seed="${FUZZ_SEED:-$RANDOM$RANDOM}"
-  step "Deep fuzz: $iterations iterations per test, seed $seed (rerun a failure with FUZZ_SEED=$seed)"
-  ./gradlew --no-daemon testDebugUnitTest --rerun-tasks -PfuzzIterations="$iterations" -PfuzzSeed="$seed"
-
   step "Release build (R8, release lint)"
   ./gradlew --no-daemon assembleRelease
 fi

@@ -9,7 +9,8 @@ Single `:app` module. All user data stays on the device; cloud sync is deliberat
    colours only through `Palette`, text through `MaterialTheme.typography`, icons through `iconFor`.
 2. Every new text input uses `limitInput(...)` in `onValueChange` and `cleanLine`/`cleanText` at save
    (`model/Input.kt`). Every new stored field is cleaned on read in `data/Sanitize.kt`.
-   New sanitizing logic gets a fuzz test in `app/src/test/java/app/tend/fuzz`.
+   New sanitizing logic gets unit tests for known hostile input and a Jazzer target in `.clusterfuzzlite/fuzzers`
+   (ClusterFuzzLite runs them in CI). Security, fuzzing and integrity checks use established tools, never hand-rolled ones.
 3. Write non-ASCII characters in source as `\uXXXX` escapes; the hidden-character scan fails on
    invisible ones and file tools can silently turn escapes into real characters.
 4. Run `scripts/check.sh` (Git Bash on Windows) and fix everything it reports. Use `full` before a release.
@@ -37,5 +38,5 @@ with the command in `RELEASING.md` and review the diff before committing.
 ## Build notes
 
 - JDK 25, Gradle 9.9 (wrapper), AGP 9.5, compileSdk 37.2. SDK at `%LOCALAPPDATA%\Android\Sdk`.
-- `assembleDebug` runs unit and fuzz tests; `assembleRelease` also runs release lint.
+- `assembleDebug` runs the unit tests; `assembleRelease` also runs release lint.
 - Release signing comes only from `TEND_KEYSTORE_*` environment variables (CI secrets).

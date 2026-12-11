@@ -70,7 +70,7 @@ gh attestation verify Tend-v0.2.1-alpha.apk --repo RevoltOfTheAtoms/tend
 Requires JDK 25 and the Android SDK (platform 37.2).
 
 ```bash
-./gradlew assembleDebug          # runs unit and fuzz tests, then builds
+./gradlew assembleDebug          # runs the unit tests, then builds
 scripts/check.sh                 # the full local gate: scans, lint, tests, build
 ```
 
@@ -80,7 +80,7 @@ CI pipeline, security gates and release process.
 ## Privacy and security
 
 Every text field is sanitised as you type, when it's saved and when it's read back. All input
-handling is fuzz-tested on every build. See [SECURITY.md](SECURITY.md) to report a vulnerability.
+handling is fuzzed by ClusterFuzzLite. See [SECURITY.md](SECURITY.md) to report a vulnerability.
 
 ## Licence
 

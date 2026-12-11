@@ -26,11 +26,8 @@ jobs:
 
       - uses: ./.github/actions/setup
 
-      - name: Full check (deep fuzz with a fresh seed each run)
+      - name: Full check
         run: scripts/check.sh full
-        env:
-          FUZZ_ITERATIONS: "30000"
-          FUZZ_SEED: ${{ github.run_id }}
 
       - name: Keep reports
         if: always() && !env.ACT # act has no GitHub artifact storage

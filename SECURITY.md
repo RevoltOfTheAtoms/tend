@@ -19,5 +19,5 @@ Only the latest release receives fixes.
 
 - All data stays on the device; the app has no network permission and no account. Its only permissions
   are for reminders: notifications, exact alarms (optional) and starting after a restart.
-- Every text input is sanitised on entry, on save and when read back; this code is fuzz-tested on every build.
+- Every text input is sanitised on entry, on save and when read back; this code is fuzzed with ClusterFuzzLite and Jazzer.
 - Releases are built in GitHub Actions from a tagged commit, signed, checksummed and carry a build provenance attestation.

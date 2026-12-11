@@ -1,11 +1,9 @@
-package app.tend.fuzz
+package app.tend.model
 
-import app.tend.model.whatsNew
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
-import kotlin.random.Random
 
 class WhatsNewTest {
     private val sample = """
@@ -44,11 +42,5 @@ class WhatsNewTest {
         val root = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "CHANGELOG.md").exists() }
         val version = File(root, "gradle.properties").readLines().first { it.startsWith("tendVersion=") }.substringAfter("=")
         assertTrue(whatsNew(File(root, "CHANGELOG.md").readText(), version).isNotEmpty())
-    }
-
-    @Test fun fuzzNeverThrows() {
-        val r = Random(11)
-        val pieces = listOf("## [1.0.0]", "### ", "- ", "  ", "[", "\n", "**", "x", "## [", "\r\n")
-        repeat(5_000) { whatsNew(List(r.nextInt(40)) { pieces.random(r) }.joinToString(""), "1.0.0") }
     }
 }

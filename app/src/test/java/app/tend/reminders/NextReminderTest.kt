@@ -1,15 +1,11 @@
-package app.tend.fuzz
+package app.tend.reminders
 
-import app.tend.reminders.checkInText
-import app.tend.reminders.datesDue
-import app.tend.reminders.nextReminder
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.ZoneId
 import java.time.ZonedDateTime
-import kotlin.random.Random
 
 class NextReminderTest {
     private val london = ZoneId.of("Europe/London")
@@ -28,11 +24,11 @@ class NextReminderTest {
     // 29 March 2026: London clocks jump from 01:00 to 02:00.
     @Test fun survivesTheClocksGoingForward() = assertEquals(at(29, 8, 0, month = 3), nextReminder(listOf(8 * 60), at(28, 22, 0, month = 3)))
 
-    @Test fun fuzzAlwaysWithinADayAndAfterNow() {
-        val r = Random(7)
-        repeat(20_000) {
-            val now = at(1 + r.nextInt(28), r.nextInt(24), r.nextInt(60), month = 1 + r.nextInt(12))
-            val next = nextReminder(List(r.nextInt(1, 6)) { r.nextInt(-100, 24 * 60 + 100) }, now) ?: return@repeat
+    // Every quarter hour of 2026, both clock changes included.
+    @Test fun alwaysWithinADayAndAfterNow() {
+        val times = listOf(-1, 0, 2 * 60 + 30, 8 * 60, 23 * 60 + 59, 24 * 60)
+        generateSequence(at(1, 0, 0, month = 1)) { it.plusMinutes(15) }.takeWhile { it.year == 2026 }.forEach { now ->
+            val next = nextReminder(times, now)!!
             assertTrue(next.isAfter(now))
             assertTrue(!next.isAfter(now.plusDays(1).plusHours(1)))
         }

@@ -1,0 +1,35 @@
+name: Fuzzing
+
+# ClusterFuzzLite (Google's OSS-Fuzz for one repository) runs the Jazzer targets in .clusterfuzzlite:
+# a short coverage-guided run on every pull request, and a longer one each week.
+on:
+  pull_request:
+    branches: [dev, main]
+  schedule:
+    - cron: "41 4 * * 3" # Wednesdays
+  workflow_dispatch:
+
+permissions: read-all
+
+concurrency:
+  group: fuzz-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fuzz:
+    name: ClusterFuzzLite
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: google/clusterfuzzlite/actions/build_fuzzers@884713a6c30a92e5e8544c39945cd7cb630abcd1 # v1
+        with:
+          language: jvm
+          sanitizer: address
+      - uses: google/clusterfuzzlite/actions/run_fuzzers@884713a6c30a92e5e8544c39945cd7cb630abcd1 # v1
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          language: jvm
+          mode: ${{ github.event_name == 'pull_request' && 'code-change' || 'batch' }}
+          sanitizer: address
+          fuzz-seconds: ${{ github.event_name == 'pull_request' && 300 || 1800 }}
