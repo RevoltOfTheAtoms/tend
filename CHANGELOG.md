@@ -40,6 +40,11 @@ those. The sections under them have the full detail, for the release notes.
 - Calls open the phone's dialer with the number filled in; links open the browser. Tend still has
   no internet permission.
 
+### Screenshots
+
+- `scripts/screenshots.sh` retakes the README screenshots from a fixed demo profile in a debug-only
+  activity, then puts the emulator's own test data back. Release and dev builds don't contain it.
+
 ### Support links
 
 - lychee checks every link in `model/support` each week and on pull requests that change it, and

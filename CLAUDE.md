@@ -25,9 +25,9 @@ Single `:app` module. All user data stays on the device; cloud sync is deliberat
    on what they can now see or do, nothing under the hood: the app's What's new shows only these. Full detail
    for developers goes in `### ` sections below them, which the GitHub release notes include.
    Any change people can see also updates `README.md` in the same push: the feature list and the
-   screenshots in `docs/screenshots/` (720x1600 emulator captures, clean demo status bar, tidy demo data).
-   The emulator is also used for hand testing, so check every capture for leftover test entries
-   (odd routine items, names or notes) before it goes in the repo; ask before deleting any.
+   screenshots in `docs/screenshots/`. Take them only with `scripts/screenshots.sh`: it loads the fixed
+   demo profile (debug-only `DemoDataActivity`), captures, and restores the maintainer's own test data,
+   which must never appear in a screenshot. Change the profile there, not by hand on the emulator.
    Commits Claude makes are authored and committed as Claude, overriding the repo identity, which belongs
    to the maintainer's own commits:
    `git -c user.name=Claude -c user.email=noreply@anthropic.com commit ...`
