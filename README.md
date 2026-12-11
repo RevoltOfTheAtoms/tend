@@ -27,20 +27,6 @@
   <img src="docs/screenshots/support.png" width="22%" alt="Support near you: emergency, NHS 111 and dementia helplines for England">
 </p>
 
-<details>
-<summary>More screenshots</summary>
-<br>
-<p align="center">
-  <img src="docs/screenshots/reminder.png" width="22%" alt="A Lunch reminder at 12:30 with Done and Snooze 10 min">
-  &nbsp;
-  <img src="docs/screenshots/people.png" width="22%" alt="People: family and friends to look through together">
-  &nbsp;
-  <img src="docs/screenshots/settings.png" width="22%" alt="Settings: theme, reminders, evening check-in and hiding reminders on the lock screen">
-  &nbsp;
-  <img src="docs/screenshots/today-dark.png" width="22%" alt="Today in dark mode">
-</p>
-</details>
-
 Tend is for the family, not the person with dementia. It keeps the day's routine, what you notice,
 advice for hard moments and the people in their life in one calm place.
 
