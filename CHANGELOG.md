@@ -24,6 +24,12 @@ those. The sections under them have the full detail, for the release notes.
 - ClusterFuzzLite is now a required check for merging into `main`, alongside CI.
 - GitHub's allowed actions now include lychee, which the link check needs.
 
+### Development
+
+- `gradle/verification-metadata.xml` drops 31 entries for old build-tool versions nothing uses any
+  more (older Guava, Bouncy Castle, jose4j, Commons Lang, httpclient and
+  JDOM). Scorecard counted them as known vulnerabilities. Nothing in the app changes.
+
 ### Guide and support
 
 - `Service.typePages` holds a service's own page about each type; the Guide links the first one once,
