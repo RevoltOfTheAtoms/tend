@@ -81,6 +81,12 @@ CI pipeline, security gates and release process.
 Every text field is sanitised as you type, when it's saved and when it's read back. All input
 handling is fuzzed by ClusterFuzzLite. See [SECURITY.md](SECURITY.md) to report a vulnerability.
 
+## Feedback and contributing
+
+- Found a bug or have an idea? [Open an issue](https://github.com/RevoltOfTheAtoms/tend/issues/new).
+- Questions and general chat go in [Discussions](https://github.com/RevoltOfTheAtoms/tend/discussions).
+- To change the code, or add support services for your country, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Licence
 
 [GPL-3.0-or-later](LICENSE). Figtree font: [SIL Open Font License](licenses/Figtree-OFL.txt).
