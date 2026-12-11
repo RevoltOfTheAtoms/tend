@@ -76,7 +76,7 @@ fun TendRoot() {
 
     if (showSupport) {
         BackHandler { showSupport = false }
-        SupportScreen(regionCode = profile.region, onRegionChange = app.profile::setRegion, onBack = { showSupport = false })
+        SupportScreen(regionCode = profile.region, type = profile.type, onRegionChange = app.profile::setRegion, onBack = { showSupport = false })
         return
     }
 

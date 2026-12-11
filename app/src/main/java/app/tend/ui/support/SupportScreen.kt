@@ -39,11 +39,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import app.tend.model.DementiaType
 import app.tend.model.ELSEWHERE
 import app.tend.model.Need
 import app.tend.model.REGIONS
 import app.tend.model.Service
 import app.tend.model.region
+import app.tend.model.servicesFor
 import app.tend.ui.SectionLabel
 import app.tend.ui.TendCard
 import app.tend.ui.VSpace
@@ -59,7 +61,7 @@ fun regionLabel(code: String): String = when (code) {
 }
 
 @Composable
-fun SupportScreen(regionCode: String, onRegionChange: (String) -> Unit, onBack: () -> Unit) {
+fun SupportScreen(regionCode: String, type: DementiaType, onRegionChange: (String) -> Unit, onBack: () -> Unit) {
     var picking by rememberSaveable { mutableStateOf(regionCode.isEmpty()) }
     val chosen = region(regionCode)
 
@@ -115,9 +117,9 @@ fun SupportScreen(regionCode: String, onRegionChange: (String) -> Unit, onBack: 
                     }
                 } else {
                     Need.entries.forEach { need ->
-                        val services = chosen.services.filter { it.need == need }
+                        val services = chosen.servicesFor(type).filter { it.need == need }
                         if (services.isEmpty()) return@forEach
-                        item { SectionLabel(need.label, inset = 8.dp) }
+                        item { SectionLabel(if (need == Need.FOR_TYPE) "${type.label} dementia" else need.label, inset = 8.dp) }
                         items(services, key = { need.name + it.name }) { service ->
                             TendCard(
                                 color = if (need == Need.URGENT) Palette.ClaySoft else Palette.Paper,

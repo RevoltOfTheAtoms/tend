@@ -31,7 +31,9 @@ else is very welcome.
 2. Give each region an [ISO 3166-2](https://en.wikipedia.org/wiki/ISO_3166-2) code, such as `GB-ENG` or `IE`.
 3. Include at least an urgent phone number and a dementia helpline. Use the organisations' own
    websites, `https://` links only, and note the date you checked them.
-4. Add your list to `REGIONS` in `model/Support.kt`. `SupportTest` checks the rest.
+4. Optionally, add charities for one type of dementia with `need = FOR_TYPE` and its `types`; they
+   show only when the family picked that type.
+5. Add your list to `REGIONS` in `model/Support.kt`. `SupportTest` checks the rest.
 
 [RELEASING.md](RELEASING.md) covers the checks, dependencies, dev test builds and releases in full.
 

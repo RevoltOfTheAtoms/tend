@@ -10,7 +10,8 @@ those. The sections under them have the full detail, for the release notes.
 
 - **Support near you**: choose where you live, and Tend lists who to call: emergency and urgent
   numbers, dementia helplines, support for you and trusted health information. England, Scotland,
-  Wales and Northern Ireland to start. Open it from the Guide or Settings.
+  Wales and Northern Ireland to start. Open it from the Guide or Settings. For Lewy body and
+  frontotemporal dementia it also lists the charity that specialises in them.
 - Each Guide card now ends with the right helpline to call.
 - More private: Tend shows blank in the recent-apps screen, and reminders show only "Tend reminder"
   on the lock screen when your phone hides sensitive notifications.
@@ -22,6 +23,9 @@ those. The sections under them have the full detail, for the release notes.
 - Services live in one file per country under `model/support`; `SupportTest` checks every entry has
   a name, a description and a valid number or `https` link, and every region an urgent number and a
   dementia helpline. CONTRIBUTING explains how to add a country.
+- A service can be limited to some types of dementia (`types`, under *For this type of dementia*);
+  it shows only when the family picked that type in Settings. The UK lists the Lewy Body Society and
+  Rare Dementia Support (frontotemporal), each as a website, as neither runs a helpline.
 - The region is only what the family picks. Tend reads nothing from the phone to guess it.
 - Calls open the phone's dialer with the number filled in; links open the browser. Tend still has
   no internet permission.

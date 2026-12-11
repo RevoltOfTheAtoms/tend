@@ -1,5 +1,8 @@
 package app.tend.model.support
 
+import app.tend.model.DementiaType.FRONTOTEMPORAL
+import app.tend.model.DementiaType.LEWY_BODY
+import app.tend.model.Need.FOR_TYPE
 import app.tend.model.Need.READ
 import app.tend.model.Need.SPECIALIST
 import app.tend.model.Need.URGENT
@@ -29,6 +32,15 @@ private val samaritans = Service(
     "116 123", "https://www.samaritans.org/how-we-can-help/contact-samaritan/",
 )
 
+private val lewyBodySociety = Service(
+    FOR_TYPE, "The Lewy Body Society", "The UK charity for Lewy body dementia, with information for families and carers",
+    url = "https://www.lewybody.org/information-and-support/support-for-carers/", types = setOf(LEWY_BODY),
+)
+private val rareDementiaSupport = Service(
+    FOR_TYPE, "Rare Dementia Support", "Free online groups and information for families, run with UCL",
+    url = "https://www.raredementiasupport.org/frontotemporal-dementia/", types = setOf(FRONTOTEMPORAL),
+)
+
 private const val UK = "United Kingdom"
 
 val UNITED_KINGDOM = listOf(
@@ -42,6 +54,7 @@ val UNITED_KINGDOM = listOf(
             ),
             dementiaUk, alzheimersSociety,
             Service(YOU, "Age UK Advice Line", "Help with care, money and everyday life", "0800 678 1602", "https://www.ageuk.org.uk/services/age-uk-advice-line/"),
+            lewyBodySociety, rareDementiaSupport,
             carersUk, samaritans,
             Service(READ, "NHS: Dementia", "Symptoms, diagnosis, treatment and living with dementia", url = "https://www.nhs.uk/conditions/dementia/"),
         ),
@@ -57,6 +70,7 @@ val UNITED_KINGDOM = listOf(
             ),
             dementiaUk,
             Service(YOU, "Age Scotland Helpline", "Help with care, money and everyday life", "0800 12 44 222", "https://www.agescotland.org.uk/how-we-help/helpline"),
+            lewyBodySociety, rareDementiaSupport,
             carersUk, samaritans,
             Service(
                 READ, "NHS inform: Dementia", "Symptoms, diagnosis, treatment and living with dementia",
@@ -71,6 +85,7 @@ val UNITED_KINGDOM = listOf(
             Service(URGENT, "NHS 111 Wales", "Urgent, but not an emergency, like a sudden change in confusion", "111", "https://111.wales.nhs.uk/"),
             dementiaUk, alzheimersSociety,
             Service(YOU, "Age Cymru Advice", "Help with care, money and everyday life, in Welsh or English", "0300 303 44 98", "https://www.agecymru.wales/information-advice/"),
+            lewyBodySociety, rareDementiaSupport,
             carersUk, samaritans,
             Service(READ, "NHS 111 Wales: Dementia", "Symptoms, diagnosis, treatment and living with dementia", url = "https://111.wales.nhs.uk/dementia/"),
         ),
@@ -85,6 +100,7 @@ val UNITED_KINGDOM = listOf(
             ),
             dementiaUk, alzheimersSociety,
             Service(YOU, "Age NI Advice", "Help with care, money and everyday life", "0808 808 7575", "https://www.ageni.org/services/advice-advocacy/"),
+            lewyBodySociety, rareDementiaSupport,
             carersUk, samaritans,
             Service(READ, "nidirect: Dementia", "Signs, diagnosis and living with dementia", url = "https://www.nidirect.gov.uk/campaigns/dementia"),
         ),

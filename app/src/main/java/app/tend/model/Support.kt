@@ -6,12 +6,17 @@ import app.tend.model.support.UNITED_KINGDOM
 enum class Need(val label: String) {
     URGENT("If it's urgent"),
     SPECIALIST("Talk to a dementia specialist"),
+    /** Only for the types in [Service.types]; the screen names the type instead of this label. */
+    FOR_TYPE("For this type of dementia"),
     YOU("Support for you"),
     READ("Trusted information"),
 }
 
-/** A place to turn to. Needs a phone number, a website, or both. */
-data class Service(val need: Need, val name: String, val about: String, val phone: String? = null, val url: String? = null)
+/** A place to turn to. Needs a phone number, a website, or both. `types` empty = for every type of dementia. */
+data class Service(
+    val need: Need, val name: String, val about: String, val phone: String? = null, val url: String? = null,
+    val types: Set<DementiaType> = emptySet(),
+)
 
 /** A place families pick in Settings. Each country adds its regions in its own file under `model/support`. */
 data class Region(val code: String, val name: String, val country: String, val services: List<Service>)
@@ -22,3 +27,6 @@ const val ELSEWHERE = "elsewhere"
 val REGIONS: List<Region> = UNITED_KINGDOM
 
 fun region(code: String): Region? = REGIONS.firstOrNull { it.code == code }
+
+/** What the family sees for the type they picked in Settings, never a guess. */
+fun Region.servicesFor(type: DementiaType): List<Service> = services.filter { it.types.isEmpty() || type in it.types }

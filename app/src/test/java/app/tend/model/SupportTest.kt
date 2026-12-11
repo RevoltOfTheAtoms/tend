@@ -23,4 +23,10 @@ class SupportTest {
         s.phone?.let { assertTrue("${s.name}: '$it' is not a phone number", Regex("""\d[\d ]{1,18}\d""").matches(it)) }
         s.url?.let { assertTrue("${s.name}: '$it' must be an https link", Regex("""https://[\w.-]+\.[a-z]{2,}(/\S*)?""").matches(it)) }
     }
+
+    @Test fun typeServicesShowOnlyForTheirType() = REGIONS.forEach { r ->
+        r.services.forEach { s -> assertEquals("${s.name}: types go with For this type of dementia", s.need == Need.FOR_TYPE, s.types.isNotEmpty()) }
+        assertTrue(r.servicesFor(DementiaType.NOT_SURE).none { it.need == Need.FOR_TYPE })
+        DementiaType.entries.forEach { t -> assertTrue(r.servicesFor(t).filter { it.types.isNotEmpty() }.all { t in it.types }) }
+    }
 }
