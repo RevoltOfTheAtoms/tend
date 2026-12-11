@@ -20,6 +20,19 @@ to be calm, clear and private: nothing leaves the phone.
 Anything people can see also updates `README.md` and adds a line for families to the next
 version's section in `CHANGELOG.md`.
 
+## Support services for your country
+
+Tend doesn't give medical advice. Instead, *Support near you* points families to helplines and
+health services where they live. Only the UK is covered so far, and local knowledge from anywhere
+else is very welcome.
+
+1. Copy `app/src/main/java/app/tend/model/support/UnitedKingdom.kt` to a file named after your
+   country, and fill in its regions and services.
+2. Give each region an [ISO 3166-2](https://en.wikipedia.org/wiki/ISO_3166-2) code, such as `GB-ENG` or `IE`.
+3. Include at least an urgent phone number and a dementia helpline. Use the organisations' own
+   websites, `https://` links only, and note the date you checked them.
+4. Add your list to `REGIONS` in `model/Support.kt`. `SupportTest` checks the rest.
+
 [RELEASING.md](RELEASING.md) covers the checks, dependencies, dev test builds and releases in full.
 
 By contributing you agree that your work is licensed under the project's

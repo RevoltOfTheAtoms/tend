@@ -23,6 +23,7 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.outlined.Bedtime
+import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Info
@@ -64,6 +65,7 @@ import app.tend.ui.ScreenHeader
 import app.tend.ui.SectionLabel
 import app.tend.ui.TendCard
 import app.tend.ui.VSpace
+import app.tend.ui.support.regionLabel
 import app.tend.ui.theme.Palette
 
 @Composable
@@ -74,6 +76,7 @@ fun SettingsScreen(
     onEveningCheckInChange: (Boolean) -> Unit,
     onReplayTutorial: () -> Unit,
     onAbout: () -> Unit,
+    onOpenSupport: () -> Unit,
     onDeleteEverything: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -161,6 +164,8 @@ fun SettingsScreen(
         item { SectionLabel("Help", inset = 8.dp) }
         item {
             TendCard(padding = 0.dp, modifier = Modifier.fillMaxWidth()) {
+                SettingsRow(Icons.Outlined.Call, "Support near you", regionLabel(profile.region).ifEmpty { "Choose where you live" }, onOpenSupport)
+                HorizontalDivider(color = Palette.Line, modifier = Modifier.padding(start = 56.dp))
                 SettingsRow(Icons.Outlined.Replay, "Replay the tour", "A quick walk through each tab", onReplayTutorial)
                 HorizontalDivider(color = Palette.Line, modifier = Modifier.padding(start = 56.dp))
                 SettingsRow(Icons.Outlined.Info, "About Tend", "What it's for and how to use it", onAbout)

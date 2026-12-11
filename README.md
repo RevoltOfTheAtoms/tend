@@ -26,6 +26,7 @@
 <p align="center">
   <img src="docs/screenshots/people.png" width="24%" alt="People: family and friends to look through together">
   <img src="docs/screenshots/settings.png" width="24%" alt="Settings: theme, reminders and evening check-in">
+  <img src="docs/screenshots/support.png" width="24%" alt="Support near you: emergency, NHS 111 and dementia helplines for England">
   <img src="docs/screenshots/today-dark.png" width="24%" alt="Today in dark mode">
 </p>
 
@@ -44,13 +45,14 @@ advice for hard moments and the people in their life in one calm place.
 - **Log**: tap what happened, like a repeated question, a confused moment or a good afternoon, and add a few words. Tap a note later to fix it or change when it happened.
 - **For the doctor**: turns the last 30 days of notes into counts and dated examples you can share before an appointment.
 - **Guide**: short, practical steps for agitation, not being recognised, late-afternoon confusion and more, tailored to the type of dementia, or to *Not sure yet*.
+- **Support near you**: pick where you live and Tend lists who to call: emergency and urgent numbers, dementia helplines, support for carers and trusted health information. Tap to call or open the website. England, Scotland, Wales and Northern Ireland so far; other countries can be added by anyone.
 - **People**: photos and things to talk about, to look through together.
 - **Settings**: theme, reminders and the evening check-in, plus *What's new* and the exact version in *About*.
 
 Everything stays on the phone. There is no account, nothing is uploaded and Google backup is off.
 Tend's only permissions are for reminders.
 
-Tend's guidance is general caregiving support, not medical advice. If you're worried about someone's health, speak to their doctor.
+Tend's guidance is general caregiving support, not medical advice. If you're worried about someone's health, speak to their doctor, or use *Support near you*.
 
 ## Install
 

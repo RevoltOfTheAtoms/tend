@@ -8,6 +8,20 @@ those. The sections under them have the full detail, for the release notes.
 
 ## [Unreleased]
 
+- **Support near you**: choose where you live, and Tend lists who to call: emergency and urgent
+  numbers, dementia helplines, support for you and trusted health information. England, Scotland,
+  Wales and Northern Ireland to start. Open it from the Guide or Settings.
+- Each Guide card now ends with the right helpline to call.
+
+### Support near you
+
+- Services live in one file per country under `model/support`; `SupportTest` checks every entry has
+  a name, a description and a valid number or `https` link, and every region an urgent number and a
+  dementia helpline. CONTRIBUTING explains how to add a country.
+- The region is only what the family picks. Tend reads nothing from the phone to guess it.
+- Calls open the phone's dialer with the number filled in; links open the browser. Tend still has
+  no internet permission.
+
 ### Development
 
 - **Build tools** updated: Bouncy Castle 1.87, Guava 33.8.0, Commons Lang 3.22.0 and jose4j 0.9.7. Nothing changes

@@ -39,6 +39,7 @@ import app.tend.ui.log.LogScreen
 import app.tend.ui.log.SummaryScreen
 import app.tend.ui.people.PeopleScreen
 import app.tend.ui.settings.SettingsScreen
+import app.tend.ui.support.SupportScreen
 import app.tend.ui.setup.SetupScreen
 import app.tend.ui.tutorial.TutorialScreen
 import androidx.compose.runtime.rememberCoroutineScope
@@ -63,12 +64,19 @@ fun TendRoot() {
     var showSummary by rememberSaveable { mutableStateOf(false) }
     var editingProfile by rememberSaveable { mutableStateOf(false) }
     var showAbout by rememberSaveable { mutableStateOf(false) }
+    var showSupport by rememberSaveable { mutableStateOf(false) }
     var replayTutorial by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     if (showAbout) {
         BackHandler { showAbout = false }
         AboutScreen(onBack = { showAbout = false })
+        return
+    }
+
+    if (showSupport) {
+        BackHandler { showSupport = false }
+        SupportScreen(regionCode = profile.region, onRegionChange = app.profile::setRegion, onBack = { showSupport = false })
         return
     }
 
@@ -129,7 +137,7 @@ fun TendRoot() {
             when (current) {
                 Tab.Today -> TodayScreen(profile = profile, onEditProfile = { editingProfile = true })
                 Tab.Log -> LogScreen(profile = profile, onOpenSummary = { showSummary = true })
-                Tab.Guide -> GuideScreen(profile = profile, onTypeChange = app.profile::setType)
+                Tab.Guide -> GuideScreen(profile = profile, onTypeChange = app.profile::setType, onOpenSupport = { showSupport = true })
                 Tab.People -> PeopleScreen(profile = profile)
                 Tab.Settings -> SettingsScreen(
                     profile = profile,
@@ -138,6 +146,7 @@ fun TendRoot() {
                     onEveningCheckInChange = app.profile::setEveningCheckIn,
                     onReplayTutorial = { replayTutorial = true },
                     onAbout = { showAbout = true },
+                    onOpenSupport = { showSupport = true },
                     onDeleteEverything = { scope.launch { app.deleteEverything(); tab = Tab.Today } },
                 )
             }
