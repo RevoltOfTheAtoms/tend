@@ -48,11 +48,10 @@ data class GuideCard(val icon: String, val title: String, val summary: String, v
 // medical claim (repeat, recognise, words, self, keys, fluctuate, voice) need none.
 // Stroke: https://www.nhs.uk/conditions/stroke/symptoms/ (any one FAST sign: call 999 straight away).
 // Sudden confusion: https://www.nhs.uk/symptoms/confusion/ says A&E or 999 when it comes on suddenly.
-// TODO(review): step 1 says contact the doctor the same day, which is weaker than that. Wording change awaits approval.
 val URGENT = GuideCard(
     "sudden", "Sudden change", "Worse over hours or days is not normal progression",
     listOf(
-        "A sudden drop in confusion, sleepiness or behaviour can be an infection (often a urine infection), dehydration, a medication side effect or delirium. Contact their doctor the same day.",
+        "A sudden drop in confusion, sleepiness or behaviour can be an infection (often a urine infection), dehydration, a medication side effect or delirium. Get medical help today: call the urgent number below, or emergency services if they're very unwell or hard to wake.",
         "Face drooping, an arm that won't lift, or slurred speech can be a stroke. Call emergency services straight away.",
         "Note the time it started. The doctor will ask.",
     ),

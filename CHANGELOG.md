@@ -23,6 +23,9 @@ those. The sections under them have the full detail, for the release notes.
 - Services live in one file per country under `model/support`; `SupportTest` checks every entry has
   a name, a description and a valid number or `https` link, and every region an urgent number and a
   dementia helpline. CONTRIBUTING explains how to add a country.
+- *Sudden change* now says to get medical help today (the urgent number, or emergency services if
+  they're very unwell or hard to wake), in line with NHS advice on sudden confusion, instead of
+  contacting their doctor the same day.
 - `GuideCard.need` picks which Support lines a Guide card shows (default: dementia specialists).
   *Looking after you* shows support for you; *Getting lost* shows urgent numbers and gains a step on
   calling emergency services when someone is missing (checked 2026-12-11 against UK police advice
