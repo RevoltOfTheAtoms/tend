@@ -23,6 +23,11 @@ those. The sections under them have the full detail, for the release notes.
 - Services live in one file per country under `model/support`; `SupportTest` checks every entry has
   a name, a description and a valid number or `https` link, and every region an urgent number and a
   dementia helpline. CONTRIBUTING explains how to add a country.
+- `GuideCard.need` picks which Support lines a Guide card shows (default: dementia specialists).
+  *Looking after you* shows support for you; *Getting lost* shows urgent numbers and gains a step on
+  calling emergency services when someone is missing (checked 2026-12-11 against UK police advice
+  on people with dementia who go missing: brief search, then 999 at once, no waiting period).
+  `SupportTest` checks every region has lines for every need a card uses.
 - A service can be limited to some types of dementia (`types`, under *For this type of dementia*);
   it shows only when the family picked that type in Settings. The UK lists the Lewy Body Society and
   Rare Dementia Support (frontotemporal), each as a website, as neither runs a helpline.

@@ -41,8 +41,14 @@ val CATEGORIES = listOf(
 fun categoriesFor(type: DementiaType) = CATEGORIES.filter { it.types.isEmpty() || type in it.types }
 fun category(key: String) = CATEGORIES.firstOrNull { it.key == key } ?: CATEGORIES.first()
 
-data class GuideCard(val icon: String, val title: String, val summary: String, val steps: List<String>)
+/** `need` picks which Support lines show under the card. */
+data class GuideCard(val icon: String, val title: String, val summary: String, val steps: List<String>, val need: Need = Need.SPECIALIST)
 
+// Safety advice in the Guide is checked against these sources (all 2026-12-11). Plain caregiving tips with no
+// medical claim (repeat, recognise, words, self, keys, fluctuate, voice) need none.
+// Stroke: https://www.nhs.uk/conditions/stroke/symptoms/ (any one FAST sign: call 999 straight away).
+// Sudden confusion: https://www.nhs.uk/symptoms/confusion/ says A&E or 999 when it comes on suddenly.
+// TODO(review): step 1 says contact the doctor the same day, which is weaker than that. Wording change awaits approval.
 val URGENT = GuideCard(
     "sudden", "Sudden change", "Worse over hours or days is not normal progression",
     listOf(
@@ -62,6 +68,7 @@ val FOUNDATIONS = listOf(
         ),
     ),
     GuideCard(
+    // https://www.alzheimers.org.uk/about-dementia/stages-and-symptoms/dementia-symptoms/sundowning (check unmet needs: pain, hunger, thirst, toilet).
         "agitated", "Upset or agitated", "Check needs first, then calm the room",
         listOf(
             "Lower your voice and slow down. They mirror your mood.",
@@ -79,6 +86,8 @@ val FOUNDATIONS = listOf(
         ),
     ),
     GuideCard(
+    // Same Alzheimer's Society sundowning page (light, routine, avoid evening caffeine);
+    // https://www.dementiauk.org/wp-content/uploads/dementia-uk-sundowning.pdf (limit caffeine and late naps).
         "evening", "Late-afternoon confusion", "Light, calm and routine before dusk",
         listOf(
             "Open curtains in the day and switch lights on before it gets dark.",
@@ -100,11 +109,14 @@ val FOUNDATIONS = listOf(
         listOf(
             "Take real breaks and accept offers of help, even small ones.",
             "Grief, guilt and frustration are normal. Talk to someone.",
-            "Dementia charities run free helplines and carer groups. Your doctor can refer you.",
+            "Charities run free helplines and carer groups, like the ones below. Your doctor can refer you too.",
         ),
+        Need.YOU,
     ),
 )
 
+// Treatable causes: https://www.nhs.uk/symptoms/memory-loss-amnesia/ and https://111.wales.nhs.uk/dementia/
+// (depression, infections, low B12, low thyroid, medicines).
 val DIAGNOSIS = GuideCard(
     "doctor", "Getting a diagnosis", "Worth it, even if it feels daunting",
     listOf(
@@ -118,12 +130,16 @@ val DIAGNOSIS = GuideCard(
 val TYPE_CARDS: Map<DementiaType, List<GuideCard>> = mapOf(
     ALZHEIMERS to listOf(
         GuideCard(
+        // Missing person: UK police advice for people with dementia, e.g. https://www.met.police.uk/herbertprotocol
+        // (brief search of home and grounds, then 999 at once, no waiting period).
             "lost", "Getting lost", "Plan for it before it happens",
             listOf(
                 "Keep a recent photo and a description of what they usually wear.",
                 "An ID bracelet or a card in their wallet with your number.",
                 "Walk familiar routes together so the habit stays safe.",
+                "If they go missing, check the house, garden and sheds first. If they're not there, call emergency services straight away. There's no need to wait.",
             ),
+            Need.URGENT,
         ),
         GuideCard(
             "keys", "Lost things and accusations", "Help look. Don't argue",
@@ -136,6 +152,7 @@ val TYPE_CARDS: Map<DementiaType, List<GuideCard>> = mapOf(
     ),
     VASCULAR to listOf(
         GuideCard(
+        // https://www.nhs.uk/conditions/vascular-dementia/causes/ (blood pressure, diabetes, cholesterol, smoking; stepped progression).
             "steps", "Step changes", "It can get worse suddenly, then level off",
             listOf(
                 "Log the date of any sudden change. The pattern matters to the doctor.",
@@ -144,6 +161,7 @@ val TYPE_CARDS: Map<DementiaType, List<GuideCard>> = mapOf(
             ),
         ),
         GuideCard(
+        // https://www.alzheimers.org.uk/about-dementia/types-dementia/symptoms-vascular-dementia (depression, apathy and anxiety are common).
             "slow", "Slower thinking", "Give extra time and break tasks down",
             listOf(
                 "Give one step at a time and wait before the next.",
@@ -154,6 +172,8 @@ val TYPE_CARDS: Map<DementiaType, List<GuideCard>> = mapOf(
     ),
     LEWY_BODY to listOf(
         GuideCard(
+        // Don't argue, check lighting: https://www.alzheimers.org.uk/about-dementia/stages-and-symptoms/hallucinations
+        // Antipsychotic sensitivity in Lewy body dementia: NICE NG97 (https://www.nice.org.uk/guidance/ng97), as cited by NHS trust guidance.
             "seeing", "Seeing things", "If it's not frightening, you don't need to correct it",
             listOf(
                 "Check lighting: shadows, patterns and reflections can trigger what they see.",
@@ -169,6 +189,8 @@ val TYPE_CARDS: Map<DementiaType, List<GuideCard>> = mapOf(
             ),
         ),
         GuideCard(
+        // Tell the GP even if unhurt: https://www.alzheimers.org.uk/blog/why-person-dementia-more-likely-have-fall-and-what-can-you-do-help
+        // Acting out dreams: https://www.nhs.uk/conditions/dementia-with-lewy-bodies/symptoms/
             "fall", "Falls and stiffness", "Make the home forgiving",
             listOf(
                 "Clear clutter and loose rugs, add night lights and grab rails.",
@@ -179,6 +201,8 @@ val TYPE_CARDS: Map<DementiaType, List<GuideCard>> = mapOf(
     ),
     FRONTOTEMPORAL to listOf(
         GuideCard(
+        // https://www.nhs.uk/conditions/frontotemporal-dementia/ (impulsive, tactless behaviour; overeating) and
+        // https://www.alzheimers.org.uk/about-dementia/types-dementia/frontotemporal-dementia (sweet cravings; sometimes inedible objects).
             "behaviour", "Out-of-character behaviour", "It's the illness, not the person",
             listOf(
                 "Tactless or impulsive behaviour comes from changes in the brain, not choice.",

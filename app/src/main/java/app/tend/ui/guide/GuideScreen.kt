@@ -103,10 +103,10 @@ fun GuideScreen(profile: Profile, onTypeChange: (DementiaType) -> Unit, onOpenSu
 
         val specific = typeCards(profile.type)
         item { SectionLabel(if (profile.type == DementiaType.NOT_SURE) "Before a diagnosis" else profile.type.label) }
-        items(specific, key = { "t" + it.title }) { GuideItem(it, lines(Need.SPECIALIST), onOpenSupport) }
+        items(specific, key = { "t" + it.title }) { GuideItem(it, lines(it.need), onOpenSupport) }
 
         item { SectionLabel("Everyday foundations") }
-        items(FOUNDATIONS, key = { "f" + it.title }) { GuideItem(it, lines(Need.SPECIALIST), onOpenSupport) }
+        items(FOUNDATIONS, key = { "f" + it.title }) { GuideItem(it, lines(it.need), onOpenSupport) }
     }
 }
 

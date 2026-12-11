@@ -24,6 +24,11 @@ class SupportTest {
         s.url?.let { assertTrue("${s.name}: '$it' must be an https link", Regex("""https://[\w.-]+\.[a-z]{2,}(/\S*)?""").matches(it)) }
     }
 
+    @Test fun everyGuideCardHasLinesInEveryRegion() {
+        val needs = (FOUNDATIONS + DIAGNOSIS + TYPE_CARDS.values.flatten()).map { it.need }.toSet()
+        REGIONS.forEach { r -> needs.forEach { n -> assertTrue("${r.code} has nothing for a Guide card's ${n.name} lines", r.services.any { it.need == n }) } }
+    }
+
     @Test fun typeServicesShowOnlyForTheirType() = REGIONS.forEach { r ->
         r.services.forEach { s -> assertEquals("${s.name}: types go with For this type of dementia", s.need == Need.FOR_TYPE, s.types.isNotEmpty()) }
         assertTrue(r.servicesFor(DementiaType.NOT_SURE).none { it.need == Need.FOR_TYPE })
