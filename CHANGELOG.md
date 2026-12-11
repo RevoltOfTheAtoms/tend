@@ -30,6 +30,12 @@ those. The sections under them have the full detail, for the release notes.
 - Calls open the phone's dialer with the number filled in; links open the browser. Tend still has
   no internet permission.
 
+### Support links
+
+- lychee checks every link in `model/support` each week and on pull requests that change it, and
+  opens a *Broken support links* issue when one stops working. Tend itself still never goes online.
+  Phone numbers are checked by hand against each organisation's site before a release.
+
 ### Privacy hardening
 
 - `data_extraction_rules.xml` excludes everything from cloud backup and device-to-device transfer;

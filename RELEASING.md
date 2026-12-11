@@ -12,6 +12,7 @@ Every change goes through the same gates, on your machine and in CI. Nothing is 
 | Android lint | Platform, accessibility and correctness issues | every build |
 | Unit tests | Logic bugs; known hostile input to every sanitizer | every APK build |
 | ClusterFuzzLite (Jazzer) | Coverage-guided fuzzing of input cleaning and the What's new parser (`.clusterfuzzlite`) | pull requests (5 min), weekly (30 min) |
+| lychee | Dead links in *Support near you* (`model/support`); opens a *Broken support links* issue | pull requests touching it, weekly |
 | Dependency verification | Tampered or swapped libraries (`gradle/verification-metadata.xml`) | every Gradle run |
 | Gradle wrapper validation | A tampered `gradle-wrapper.jar` | CI |
 | Dependency review | New dependencies with known vulnerabilities | pull requests |
@@ -103,7 +104,9 @@ Once a CodeQL release supports Kotlin 2.5 and Dependabot has bumped `github/code
    and go through every screen in light and dark theme: setup, Today, Log, Guide, People,
    Settings, About and the tour. Then retest whatever changed since the last release, plus the
    reminders: with the app closed, after a restart, after changing the clock, after editing an
-   item's time. Fix what turns up on `dev`, with a line for families in `CHANGELOG.md`.
+   item's time. Check each phone number in `model/support` against the organisation's own site (lychee only checks links) and
+   update the checked date at the top of each file. Fix what turns up on `dev`, with a line for
+   families in `CHANGELOG.md`.
 3. Open a pull request from `dev` into `main`, merge it once CI passes, and tag `main` from then on.
    Set the version in `gradle.properties` (`tendVersion`), using [semantic versioning](https://semver.org):
    MAJOR.MINOR.PATCH, plus a label such as `-alpha`, `-beta.2` or `-rc.1` before 1.0 is stable.
