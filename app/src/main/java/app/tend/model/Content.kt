@@ -7,13 +7,14 @@ import app.tend.model.DementiaType.MIXED
 import app.tend.model.DementiaType.NOT_SURE
 import app.tend.model.DementiaType.VASCULAR
 
-enum class DementiaType(val label: String) {
-    NOT_SURE("Not sure yet"),
-    ALZHEIMERS("Alzheimer's"),
-    VASCULAR("Vascular"),
-    LEWY_BODY("Lewy body"),
-    FRONTOTEMPORAL("Frontotemporal"),
-    MIXED("Mixed"),
+/** `fullName` reads in a sentence, like "About vascular dementia". */
+enum class DementiaType(val label: String, val fullName: String) {
+    NOT_SURE("Not sure yet", "dementia"),
+    ALZHEIMERS("Alzheimer's", "Alzheimer's disease"),
+    VASCULAR("Vascular", "vascular dementia"),
+    LEWY_BODY("Lewy body", "Lewy body dementia"),
+    FRONTOTEMPORAL("Frontotemporal", "frontotemporal dementia"),
+    MIXED("Mixed", "mixed dementia"),
 }
 
 /** `key` doubles as the icon key. `types` empty = shared foundation, shown for every type. */
@@ -103,6 +104,17 @@ val FOUNDATIONS = listOf(
             "Give them time to answer. Silence is fine.",
             "Join their reality rather than correcting it, if no harm is done.",
         ),
+    ),
+    // https://www.nhs.uk/social-care-and-support/support-and-benefits-for-carers/carer-breaks-and-respite-care/
+    // (types of respite; councils fund it only after a carer's and a care needs assessment; book care homes ahead).
+    GuideCard(
+        "respite", "Getting a break", "Respite care, from a few hours to a short stay",
+        listOf(
+            "Respite care means someone else looks after them while you rest: a sitter for a few hours, a day centre, a paid carer at home, or a short stay in a care home.",
+            "Ask for a carer's assessment for you and a care needs assessment for them. These decide what help with the cost you can get.",
+            "Short stays in care homes can be hard to find at short notice, so ask about booking ahead.",
+        ),
+        Need.BREAKS,
     ),
     GuideCard(
         "self", "Looking after you", "You matter in this too",

@@ -43,8 +43,8 @@ advice for hard moments and the people in their life in one calm place.
 - **Evening check-in**: at 20:00, how many items are left and whether anything was logged today.
 - **Log**: tap what happened, like a repeated question, a confused moment or a good afternoon, and add a few words. Tap a note later to fix it or change when it happened.
 - **For the doctor**: turns the last 30 days of notes into counts and dated examples you can share before an appointment.
-- **Guide**: short, practical steps for agitation, not being recognised, late-afternoon confusion and more, tailored to the type of dementia, or to *Not sure yet*.
-- **Support near you**: pick where you live and Tend lists who to call: emergency and urgent numbers, dementia helplines, support for carers, trusted health information and, for Lewy body or frontotemporal dementia, the charity that specialises in it. Tap to call or open the website. England, Scotland, Wales and Northern Ireland so far; other countries can be added by anyone.
+- **Guide**: short, practical steps for agitation, not being recognised, late-afternoon confusion, getting a break and more, tailored to the type of dementia, or to *Not sure yet*. Each type links to your nation's NHS page about it, and a dementia helpline is one tap away at the top.
+- **Support near you**: pick where you live and Tend lists who to call: emergency and urgent numbers, dementia helplines, support for carers, ways to get a break, trusted health information and, for Lewy body or frontotemporal dementia, the charity that specialises in it. Tap to call or open the website. England, Scotland, Wales and Northern Ireland so far; other countries can be added by anyone.
 - **People**: photos and things to talk about, to look through together.
 - **Settings**: theme, reminders and the evening check-in, plus *What's new* and the exact version in *About*.
 

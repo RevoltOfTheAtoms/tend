@@ -30,6 +30,7 @@ import androidx.compose.material.icons.outlined.Replay
 import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.SentimentDissatisfied
 import androidx.compose.material.icons.outlined.Spa
+import androidx.compose.material.icons.outlined.Weekend
 import androidx.compose.material.icons.outlined.Stairs
 import androidx.compose.material.icons.outlined.TheaterComedy
 import androidx.compose.material.icons.outlined.Visibility
@@ -74,6 +75,7 @@ private val ICONS: Map<String, ImageVector> = mapOf(
     "recognise" to Icons.Outlined.PeopleOutline,
     "evening" to Icons.Outlined.WbTwilight,
     "self" to Icons.Outlined.Spa,
+    "respite" to Icons.Outlined.Weekend,
     "doctor" to Icons.Outlined.MedicalServices,
     "keys" to Icons.Outlined.Key,
     "steps" to Icons.Outlined.Stairs,

@@ -9,13 +9,19 @@ enum class Need(val label: String) {
     /** Only for the types in [Service.types]; the screen names the type instead of this label. */
     FOR_TYPE("For this type of dementia"),
     YOU("Support for you"),
+    BREAKS("Getting a break"),
     READ("Trusted information"),
 }
 
-/** A place to turn to. Needs a phone number, a website, or both. `types` empty = for every type of dementia. */
+/**
+ * A place to turn to. Needs a phone number, a website, or both. `types` empty = for every type of dementia.
+ * `typePages`: the service's own page about a type. The Guide links the first one it finds, once, above that type's
+ * cards, as a button named `org`. `cost`: what a call costs, shown with every phone number.
+ */
 data class Service(
     val need: Need, val name: String, val about: String, val phone: String? = null, val url: String? = null,
-    val types: Set<DementiaType> = emptySet(),
+    val types: Set<DementiaType> = emptySet(), val typePages: Map<DementiaType, String> = emptyMap(), val org: String = name,
+    val cost: String? = null,
 )
 
 /** A place families pick in Settings. Each country adds its regions in its own file under `model/support`. */

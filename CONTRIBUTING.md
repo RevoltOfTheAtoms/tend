@@ -29,10 +29,11 @@ else is very welcome.
 1. Copy `app/src/main/java/app/tend/model/support/UnitedKingdom.kt` to a file named after your
    country, and fill in its regions and services.
 2. Give each region an [ISO 3166-2](https://en.wikipedia.org/wiki/ISO_3166-2) code, such as `GB-ENG` or `IE`.
-3. Include at least an urgent phone number and a dementia helpline. Use the organisations' own
+3. Include at least an urgent phone number and a dementia helpline, and give every number a `cost`. Use the organisations' own
    websites, `https://` links only, and note the date you checked them.
 4. Optionally, add charities for one type of dementia with `need = FOR_TYPE` and its `types`; they
-   show only when the family picked that type.
+   show only when the family picked that type. A helpline for every type can link its own page about
+   each type with `typePages`; the Guide shows it above that type's cards.
 5. Add your list to `REGIONS` in `model/Support.kt`. `SupportTest` checks the rest.
 
 [RELEASING.md](RELEASING.md) covers the checks, dependencies, dev test builds and releases in full.

@@ -6,6 +6,34 @@ change between versions.
 Each version starts with a few lines for the people using Tend; the app's *What's new* shows only
 those. The sections under them have the full detail, for the release notes.
 
+## [0.3.1-alpha]
+
+- **Getting a break**: a new Guide card on respite care, what it can look like and how to get help
+  paying for it, linking to your nation's page on carer breaks (also in Support near you).
+- Each type of dementia in the Guide now links once to your nation's NHS page about it, and for Lewy
+  body and frontotemporal dementia to the charity that specialises in them.
+- Every phone number now says what a call costs: free, or charges may apply.
+- The welcome tour and About now describe Tend as it is today: a private notebook on this phone.
+- The dementia helpline now shows once, at the top of the Guide, instead of on every card. Support
+  near you still lists them all.
+
+### Support links
+
+- The weekly link check skips NHS 24 and NHS inform, which refuse GitHub's servers (403) but open
+  in a browser; they are checked by hand before a release, like the phone numbers.
+- ClusterFuzzLite is now a required check for merging into `main`, alongside CI.
+- GitHub's allowed actions now include lychee, which the link check needs.
+
+### Guide and support
+
+- `Service.typePages` holds a service's own page about each type; the Guide links the first one once,
+  above that type's cards, named by `org`. The UK uses each nation's NHS information service, and
+  leaves a type out where that nation has no page on it.
+- New `Need.BREAKS` groups each nation's carer-breaks page: NHS, Care Information Scotland, Carers
+  Wales and nidirect. The Getting a break card follows the NHS page on carers' breaks.
+- All pages and phone numbers checked against each site on 2026-12-11. `SupportTest` checks type
+  pages are https and that Not sure yet has none.
+
 ## [0.3.0-alpha] - 2026-12-11
 
 - **Support near you**: choose where you live, and Tend lists who to call: emergency and urgent
