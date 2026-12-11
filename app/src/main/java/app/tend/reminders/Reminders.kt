@@ -189,7 +189,15 @@ class ReminderReceiver : BroadcastReceiver() {
 /** Alarms are lost on restart and drift when the clock or time zone changes, so set the next one again. */
 class RescheduleReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        async { reschedule(context) }
+        // Exported for the system; these actions are protected, so other apps can't send them.
+        if (intent.action in SYSTEM_ACTIONS) async { reschedule(context) }
+    }
+
+    private companion object {
+        val SYSTEM_ACTIONS = setOf(
+            Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED, Intent.ACTION_TIME_CHANGED,
+            Intent.ACTION_TIMEZONE_CHANGED, AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED,
+        )
     }
 }
 
@@ -205,9 +213,19 @@ private fun builder(context: Context): NotificationCompat.Builder? {
         Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
         PendingIntent.FLAG_IMMUTABLE,
     )
+    // Shown instead when the phone hides sensitive notification content on the lock screen.
+    val hidden = NotificationCompat.Builder(context, CHANNEL)
+        .setSmallIcon(R.drawable.ic_launcher_foreground)
+        .setContentTitle("Tend reminder")
+        .build()
     return NotificationCompat.Builder(context, CHANNEL)
         .setSmallIcon(R.drawable.ic_launcher_foreground)
         .setCategory(NotificationCompat.CATEGORY_REMINDER)
+        .setVisibility(
+            if (context.tend.profile.profile.value.hideOnLockScreen) NotificationCompat.VISIBILITY_SECRET
+            else NotificationCompat.VISIBILITY_PRIVATE,
+        )
+        .setPublicVersion(hidden)
         .setContentIntent(open)
         .setAutoCancel(true)
 }

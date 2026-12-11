@@ -3,8 +3,10 @@ package app.tend.data
 import android.content.Context
 import androidx.core.content.edit
 import app.tend.model.DementiaType
+import app.tend.model.ELSEWHERE
 import app.tend.model.Limits
 import app.tend.model.cleanLine
+import app.tend.model.region
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,6 +20,10 @@ data class Profile(
     val tutorialSeen: Boolean = false,
     val theme: ThemeMode = ThemeMode.SYSTEM,
     val eveningCheckIn: Boolean = true,
+    /** Keep reminders off the lock screen entirely; they still sound. */
+    val hideOnLockScreen: Boolean = false,
+    /** A [app.tend.model.Region] code, [ELSEWHERE], or blank until the family picks one. */
+    val region: String = "",
 ) {
     val displayName: String get() = name.ifBlank { "them" }
 }
@@ -34,6 +40,8 @@ class CareProfile(context: Context) {
         tutorialSeen = prefs.getBoolean("tutorialSeen", false),
         theme = enumOr(prefs.getString("theme", null), ThemeMode.SYSTEM),
         eveningCheckIn = prefs.getBoolean("eveningCheckIn", true),
+        hideOnLockScreen = prefs.getBoolean("hideOnLockScreen", false),
+        region = prefs.getString("region", "").orEmpty().takeIf { it == ELSEWHERE || region(it) != null }.orEmpty(),
     )
 
     private inline fun <reified E : Enum<E>> enumOr(name: String?, default: E): E =
@@ -52,5 +60,7 @@ class CareProfile(context: Context) {
     fun setTutorialSeen(seen: Boolean) = update { putBoolean("tutorialSeen", seen) }
     fun setTheme(mode: ThemeMode) = update { putString("theme", mode.name) }
     fun setEveningCheckIn(on: Boolean) = update { putBoolean("eveningCheckIn", on) }
+    fun setHideOnLockScreen(on: Boolean) = update { putBoolean("hideOnLockScreen", on) }
+    fun setRegion(code: String) = update { putString("region", code) }
     fun clear() = update { clear() }
 }

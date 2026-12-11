@@ -1,0 +1,43 @@
+name: Support links
+
+# Tend has no internet access, so the helpline websites it lists are checked here instead: lychee
+# follows every link in the support files each week, and opens an issue when one breaks.
+# Phone numbers can't be checked automatically; RELEASING.md has them checked by hand before a release.
+on:
+  pull_request:
+    branches: [dev, main]
+    paths: ["app/src/main/java/app/tend/model/support/**", ".github/workflows/links.yml"]
+  schedule:
+    - cron: "17 6 * * 1" # Mondays
+  workflow_dispatch:
+
+permissions: read-all
+
+jobs:
+  links:
+    name: Check support links
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: lychee
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --no-progress --max-retries 3 "app/src/main/java/app/tend/model/support/*.kt"
+          fail: false
+      - name: Open an issue for broken links
+        if: steps.lychee.outputs.exit_code != 0 && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Broken support links"
+          if [ -z "$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[].number')" ]; then
+            gh issue create --title "$title" --body-file lychee/out.md
+          fi
+      - name: Fail the pull request on broken links
+        if: steps.lychee.outputs.exit_code != 0 && github.event_name == 'pull_request'
+        run: exit 1

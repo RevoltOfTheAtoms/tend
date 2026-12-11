@@ -1,5 +1,6 @@
 package app.tend.ui.settings
 
+import app.tend.ui.DeleteButton
 import android.os.Build
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,9 +24,11 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.outlined.Bedtime
+import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.PersonOutline
 import androidx.compose.material.icons.outlined.Replay
 import androidx.compose.material3.AlertDialog
@@ -64,6 +67,7 @@ import app.tend.ui.ScreenHeader
 import app.tend.ui.SectionLabel
 import app.tend.ui.TendCard
 import app.tend.ui.VSpace
+import app.tend.ui.support.regionLabel
 import app.tend.ui.theme.Palette
 
 @Composable
@@ -72,8 +76,10 @@ fun SettingsScreen(
     onEditProfile: () -> Unit,
     onThemeChange: (ThemeMode) -> Unit,
     onEveningCheckInChange: (Boolean) -> Unit,
+    onHideOnLockScreenChange: (Boolean) -> Unit,
     onReplayTutorial: () -> Unit,
     onAbout: () -> Unit,
+    onOpenSupport: () -> Unit,
     onDeleteEverything: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -146,6 +152,14 @@ fun SettingsScreen(
                     onClick = { onEveningCheckInChange(!profile.eveningCheckIn) },
                     trailing = { Switch(checked = profile.eveningCheckIn, onCheckedChange = null) },
                 )
+                HorizontalDivider(color = Palette.Line, modifier = Modifier.padding(start = 56.dp))
+                SettingsRow(
+                    icon = Icons.Outlined.Lock,
+                    title = "Hide on lock screen",
+                    subtitle = if (profile.hideOnLockScreen) "Reminders still sound. Unlock to see them" else "Reminders show on the lock screen",
+                    onClick = { onHideOnLockScreenChange(!profile.hideOnLockScreen) },
+                    trailing = { Switch(checked = profile.hideOnLockScreen, onCheckedChange = null) },
+                )
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     HorizontalDivider(color = Palette.Line, modifier = Modifier.padding(start = 56.dp))
                     SettingsRow(
@@ -161,6 +175,8 @@ fun SettingsScreen(
         item { SectionLabel("Help", inset = 8.dp) }
         item {
             TendCard(padding = 0.dp, modifier = Modifier.fillMaxWidth()) {
+                SettingsRow(Icons.Outlined.Call, "Support near you", regionLabel(profile.region).ifEmpty { "Choose where you live" }, onOpenSupport)
+                HorizontalDivider(color = Palette.Line, modifier = Modifier.padding(start = 56.dp))
                 SettingsRow(Icons.Outlined.Replay, "Replay the tour", "A quick walk through each tab", onReplayTutorial)
                 HorizontalDivider(color = Palette.Line, modifier = Modifier.padding(start = 56.dp))
                 SettingsRow(Icons.Outlined.Info, "About Tend", "What it's for and how to use it", onAbout)
@@ -203,7 +219,7 @@ fun SettingsScreen(
                 )
             },
             confirmButton = {
-                TextButton(onClick = { confirmingDelete = false; onDeleteEverything() }) { Text("Delete", color = Palette.Clay) }
+                DeleteButton("Delete") { confirmingDelete = false; onDeleteEverything() }
             },
             dismissButton = { TextButton(onClick = { confirmingDelete = false }) { Text("Keep", color = Palette.Ink) } },
             containerColor = Palette.Paper,

@@ -22,12 +22,15 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -126,3 +129,17 @@ fun TickRing(done: Boolean, modifier: Modifier = Modifier) {
 
 @Composable
 fun VSpace(h: Dp) = Spacer(Modifier.height(h))
+
+/**
+ * The confirm button of a dialog that deletes data. Its dialog ignores taps while another app draws
+ * over the screen, so an overlay can't trick someone into confirming (tapjacking).
+ */
+@Composable
+fun DeleteButton(label: String, onClick: () -> Unit) {
+    val view = LocalView.current
+    DisposableEffect(view) {
+        view.filterTouchesWhenObscured = true
+        onDispose { view.filterTouchesWhenObscured = false }
+    }
+    TextButton(onClick = onClick) { Text(label, color = Palette.Clay) }
+}

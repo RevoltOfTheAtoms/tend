@@ -10,8 +10,9 @@ Every change goes through the same gates, on your machine and in CI. Nothing is 
 | gitleaks | Keys, tokens and passwords in any commit | `scripts/check.sh`, CI |
 | actionlint | Broken or unsafe workflow files | `scripts/check.sh`, CI |
 | Android lint | Platform, accessibility and correctness issues | every build |
-| Unit + fuzz tests | Logic bugs; hostile input to every sanitizer | every APK build (3,000 inputs per test) |
-| Deep fuzz | Rarer input bugs, fresh seed every run | CI (30,000), release (200,000) |
+| Unit tests | Logic bugs; known hostile input to every sanitizer | every APK build |
+| ClusterFuzzLite (Jazzer) | Coverage-guided fuzzing of input cleaning and the What's new parser (`.clusterfuzzlite`) | pull requests (5 min), weekly (30 min) |
+| lychee | Dead links in *Support near you* (`model/support`); opens a *Broken support links* issue | pull requests touching it, weekly |
 | Dependency verification | Tampered or swapped libraries (`gradle/verification-metadata.xml`) | every Gradle run |
 | Gradle wrapper validation | A tampered `gradle-wrapper.jar` | CI |
 | Dependency review | New dependencies with known vulnerabilities | pull requests |
@@ -38,12 +39,14 @@ a direct push to `main`.
 
 ```bash
 git config core.hooksPath .githooks   # once per clone: runs the quick checks before every push
-scripts/check.sh                      # quick: scans, lint, tests + fuzz, debug build (~30s warm)
-scripts/check.sh full                 # adds deep fuzz and the release build
+scripts/check.sh                      # quick: scans, lint, unit tests, debug build (~30s warm)
+scripts/check.sh full                 # adds the release build
 ```
 
-On Windows run these from Git Bash. A failing fuzz test prints its seed; rerun it with
-`FUZZ_SEED=<seed> scripts/check.sh full` or `./gradlew test -PfuzzSeed=<seed>`.
+On Windows run these from Git Bash. To run the fuzzers locally (Docker, from WSL), use OSS-Fuzz's helper
+from a clone of google/oss-fuzz: `python infra/helper.py build_fuzzers --external <path to tend>` then
+`python infra/helper.py run_fuzzer --external <path to tend> CleanInputFuzzer`. A crash it finds is
+saved as a file that `reproduce` replays.
 
 Run the GitHub workflows locally before pushing, with [act](https://github.com/nektos/act).
 It needs Docker; on Windows both live inside WSL, so run it from a WSL shell in the repo folder
@@ -51,7 +54,7 @@ It needs Docker; on Windows both live inside WSL, so run it from a WSL shell in 
 
 ```bash
 act -l                   # list every job
-act push -j checks       # the CI job: scans, lint, tests, fuzz, release build
+act push -j checks       # the CI job: scans, lint, tests, release build
 ```
 
 Jobs that talk to GitHub's own services (dependency review, dependency graph, CodeQL upload,
@@ -75,7 +78,8 @@ Windows run `act push -j checks` before pushing: it builds on Linux and names an
 ## CodeQL is paused
 
 CodeQL cannot read Kotlin 2.5 yet, so its workflow is disabled in the repository settings
-(the file stays). Support is tracked in [github/codeql#23328](https://github.com/github/codeql/pull/23328).
+(the file stays). Support is merged in [github/codeql#23328](https://github.com/github/codeql/pull/23328)
+but not yet in a release: CodeQL 2.27.6 (December 2026) still stops at Kotlin 2.4.2.
 Once a CodeQL release supports Kotlin 2.5 and Dependabot has bumped `github/codeql-action`:
 
 1. Run `gh workflow enable codeql.yml`, then push a commit to start it
@@ -100,7 +104,9 @@ Once a CodeQL release supports Kotlin 2.5 and Dependabot has bumped `github/code
    and go through every screen in light and dark theme: setup, Today, Log, Guide, People,
    Settings, About and the tour. Then retest whatever changed since the last release, plus the
    reminders: with the app closed, after a restart, after changing the clock, after editing an
-   item's time. Fix what turns up on `dev`, with a line for families in `CHANGELOG.md`.
+   item's time. Check each phone number in `model/support` against the organisation's own site (lychee only checks links) and
+   update the checked date at the top of each file. Fix what turns up on `dev`, with a line for
+   families in `CHANGELOG.md`.
 3. Open a pull request from `dev` into `main`, merge it once CI passes, and tag `main` from then on.
    Set the version in `gradle.properties` (`tendVersion`), using [semantic versioning](https://semver.org):
    MAJOR.MINOR.PATCH, plus a label such as `-alpha`, `-beta.2` or `-rc.1` before 1.0 is stable.
@@ -114,12 +120,16 @@ Once a CodeQL release supports Kotlin 2.5 and Dependabot has bumped `github/code
 5. Tag `main` and push: `git switch main && git pull && git tag -s v0.2.1-alpha -m "Tend 0.2.1-alpha" && git push origin v0.2.1-alpha`
    (`-s` signs the tag; drop it if you have no signing key set up). The tag must be `v` plus
    `tendVersion` exactly: the pre-push hook and the release workflow both refuse a mismatch.
-6. The release workflow runs the full checks with 200,000 fuzz iterations, waits for your approval,
+6. The release workflow runs the full checks, waits for your approval,
    builds and signs the APK and app bundle, refuses a debug-signed build, writes `SHA256SUMS.txt`,
    attests provenance and opens a **draft** release with the changelog section as its notes, marked
    pre-release when the version has a label.
 7. Install the APK from the draft on a real phone, then publish the release.
    Verify a download with `gh attestation verify Tend-v0.2.1-alpha.apk --repo <owner>/tend`.
+   The draft stays hidden until you publish it, so it can wait while dev builds go out.
+8. Bring `dev` level with `main` so the merge commit isn't left behind:
+   `git switch dev && git pull && git merge --ff-only origin/main && git push`
+   (if `dev` has moved on, use `git merge origin/main` instead).
 
 Local builds without the secrets are signed with the debug key and are for testing only.
 
@@ -129,12 +139,13 @@ To put the current `dev` on a phone before a release: on GitHub, open **Actions 
 workflow**, choose `dev`, and run it (or `gh workflow run release.yml --ref dev`). No tag is needed.
 
 The workflow refuses to start unless CI has already passed on that commit. It then runs the quick
-checks (every security gate, with less fuzzing than the 200,000-input run releases get), waits for
+checks (every security gate), waits for
 the same approval, and replaces the single **Tend dev** pre-release (tag `tend-dev`). The Releases
 page therefore lists each version once, plus one current test build.
 
 Its APK installs as *Tend dev* (`app.tend.dev`), next to Tend and with its own data, so testing
-never touches the real app. The version shows as `0.2.1-dev.<run number>`, and the notes are what
-`CHANGELOG.md` has for `0.2.1-alpha` so far. Nothing is built for ordinary pushes.
+never touches the real app. It is titled *Tend dev 0.3.0* and its version shows as `0.3.0-dev`; a
+hidden build code still rises with every run, so a newer one installs as an update. The notes are
+what `CHANGELOG.md` has for `0.3.0-alpha` so far. Nothing is built for ordinary pushes.
 
-Locally: `./gradlew assembleRelease -PdevBuild=1` (or `assembleDebug`).
+Locally: `./gradlew assembleRelease -PdevBuild=true` (or `assembleDebug`).

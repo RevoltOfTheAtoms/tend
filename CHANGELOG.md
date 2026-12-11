@@ -6,6 +6,74 @@ change between versions.
 Each version starts with a few lines for the people using Tend; the app's *What's new* shows only
 those. The sections under them have the full detail, for the release notes.
 
+## [0.3.0-alpha] - 2026-12-11
+
+- **Support near you**: choose where you live, and Tend lists who to call: emergency and urgent
+  numbers, dementia helplines, support for you and trusted health information. England, Scotland,
+  Wales and Northern Ireland to start. Open it from the Guide or Settings. For Lewy body and
+  frontotemporal dementia it also lists the charity that specialises in them.
+- Each Guide card now ends with the right helpline to call.
+- More private: Tend shows blank in the recent-apps screen, and reminders show only "Tend reminder"
+  on the lock screen when your phone hides sensitive notifications.
+- Every button on the Log tab is now the same size.
+- **Hide on lock screen** in Settings keeps reminders off the lock screen altogether. They still
+  sound; unlock to see them.
+
+### Support near you
+
+- Services live in one file per country under `model/support`; `SupportTest` checks every entry has
+  a name, a description and a valid number or `https` link, and every region an urgent number and a
+  dementia helpline. CONTRIBUTING explains how to add a country.
+- *Sudden change* now says to get medical help today (the urgent number, or emergency services if
+  they're very unwell or hard to wake), in line with NHS advice on sudden confusion, instead of
+  contacting their doctor the same day. Where Tend has no services for the family's country yet,
+  urgent cards say to call the local emergency number instead.
+- `GuideCard.need` picks which Support lines a Guide card shows (default: dementia specialists).
+  *Looking after you* shows support for you; *Getting lost* shows urgent numbers and gains a step on
+  calling emergency services when someone is missing (checked 2026-12-11 against UK police advice
+  on people with dementia who go missing: brief search, then 999 at once, no waiting period).
+  `SupportTest` checks every region has lines for every need a card uses.
+- A service can be limited to some types of dementia (`types`, under *For this type of dementia*);
+  it shows only when the family picked that type in Settings. The UK lists the Lewy Body Society and
+  Rare Dementia Support (frontotemporal), each as a website, as neither runs a helpline.
+- The region is only what the family picks. Tend reads nothing from the phone to guess it.
+- Calls open the phone's dialer with the number filled in; links open the browser. Tend still has
+  no internet permission.
+
+### Screenshots
+
+- `scripts/screenshots.sh` retakes the README screenshots from a fixed demo profile in a debug-only
+  activity, then puts the emulator's own test data back. Release and dev builds don't contain it.
+
+### Support links
+
+- lychee checks every link in `model/support` each week and on pull requests that change it, and
+  opens a *Broken support links* issue when one stops working. Tend itself still never goes online.
+  Phone numbers are checked by hand against each organisation's site before a release.
+
+### Privacy hardening
+
+- `data_extraction_rules.xml` excludes everything from cloud backup and device-to-device transfer;
+  Android 12+ ignores `allowBackup="false"` for the latter.
+- `setRecentsScreenshotEnabled(false)` on Android 13+. Not `FLAG_SECURE`, so families can still take
+  screenshots of their own data.
+- Notifications are `VISIBILITY_PRIVATE` with a public version that names no one, or
+  `VISIBILITY_SECRET` when the family turns on Hide on lock screen (off by default).
+- `RescheduleReceiver` ignores any action that isn't one of its protected system broadcasts.
+- Delete confirmations use `DeleteButton`, which sets `filterTouchesWhenObscured` on the dialog.
+
+### Fuzzing
+
+- Fuzzing moved to ClusterFuzzLite, Google's OSS-Fuzz tooling for a single repository, with Jazzer
+  targets in `.clusterfuzzlite`. It runs coverage-guided on every pull request (5 minutes) and weekly
+  (30 minutes), and OpenSSF Scorecard recognises it. The in-house random fuzzer and its Gradle and
+  check-script settings are gone; the known hostile examples it covered stay as plain unit tests.
+
+### Development
+
+- **Build tools** updated: Bouncy Castle 1.87, Guava 33.8.0, Commons Lang 3.22.0 and jose4j 0.9.7. Nothing changes
+  in the app.
+
 ## [0.2.1-alpha] - 2026-12-04
 
 - **What's new** in *About* is shorter, and opens with a tap.
@@ -80,6 +148,7 @@ The first alpha.
 - **People**: family and friends with photos and things to talk about.
 - Light and dark themes. Everything stays on the phone.
 
+[0.3.0-alpha]: https://github.com/RevoltOfTheAtoms/tend/compare/v0.2.1-alpha...v0.3.0-alpha
 [0.2.1-alpha]: https://github.com/RevoltOfTheAtoms/tend/compare/v0.2.0-alpha...v0.2.1-alpha
 [0.2.0-alpha]: https://github.com/RevoltOfTheAtoms/tend/compare/v0.1.0-alpha...v0.2.0-alpha
 [0.1.0-alpha]: https://github.com/RevoltOfTheAtoms/tend/releases/tag/v0.1.0-alpha
