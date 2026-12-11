@@ -83,7 +83,7 @@ fun GuideScreen(profile: Profile, onTypeChange: (DementiaType) -> Unit, onOpenSu
                 }
             }
         }
-        item { GuideItem(URGENT, lines(Need.URGENT), onOpenSupport, background = Palette.ClaySoft, modifier = Modifier.padding(top = 16.dp)) }
+        item { GuideItem(URGENT, lines(URGENT.need), onOpenSupport, background = Palette.ClaySoft, modifier = Modifier.padding(top = 16.dp)) }
         item {
             TendCard(onClick = onOpenSupport, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -148,6 +148,10 @@ private fun GuideItem(
                 if (support == null || support.isNotEmpty()) {
                     HorizontalDivider(color = Palette.Line)
                     if (support == null) ChooseRegionLine(onOpenSupport) else support.forEach { SupportLine(it) }
+                } else if (card.need == Need.URGENT) {
+                    // No services listed where they live yet, so the step's "urgent number below" still leads somewhere.
+                    HorizontalDivider(color = Palette.Line)
+                    Text("Call your local emergency number", style = MaterialTheme.typography.titleSmall)
                 }
             }
         }

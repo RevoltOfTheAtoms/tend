@@ -55,6 +55,7 @@ val URGENT = GuideCard(
         "Face drooping, an arm that won't lift, or slurred speech can be a stroke. Call emergency services straight away.",
         "Note the time it started. The doctor will ask.",
     ),
+    Need.URGENT,
 )
 
 val FOUNDATIONS = listOf(

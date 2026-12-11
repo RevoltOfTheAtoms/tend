@@ -25,7 +25,8 @@ those. The sections under them have the full detail, for the release notes.
   dementia helpline. CONTRIBUTING explains how to add a country.
 - *Sudden change* now says to get medical help today (the urgent number, or emergency services if
   they're very unwell or hard to wake), in line with NHS advice on sudden confusion, instead of
-  contacting their doctor the same day.
+  contacting their doctor the same day. Where Tend has no services for the family's country yet,
+  urgent cards say to call the local emergency number instead.
 - `GuideCard.need` picks which Support lines a Guide card shows (default: dementia specialists).
   *Looking after you* shows support for you; *Getting lost* shows urgent numbers and gains a step on
   calling emergency services when someone is missing (checked 2026-12-11 against UK police advice
