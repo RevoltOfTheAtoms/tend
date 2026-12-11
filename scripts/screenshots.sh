@@ -45,3 +45,4 @@ shot today
 tap 213 1472; shot log
 tap 360 1472; shot guide
 tap 360 722; shot support
+A shell input keyevent KEYCODE_BACK; sleep 1; tap 507 1472; shot people
