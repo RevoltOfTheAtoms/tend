@@ -40,7 +40,7 @@ advice for hard moments and the people in their life in one calm place.
 ## What it does
 
 - **Today**: a gentle daily routine for medication, meals, drinks and fresh air. Tick items as they're done; it starts fresh each morning. Press and hold an item to change it or give it a time.
-- **Reminders**: a notification at each item's time, even with Tend closed, with *Done* and *Snooze 10 min*. If it's still not ticked, one more nudge 15 minutes later.
+- **Reminders**: a notification at each item's time, even with Tend closed, with *Done* and *Snooze 10 min*. If it's still not ticked, one more nudge 15 minutes later. You can keep them off the lock screen in Settings.
 - **Evening check-in**: at 20:00, how many items are left and whether anything was logged today.
 - **Log**: tap what happened, like a repeated question, a confused moment or a good afternoon, and add a few words. Tap a note later to fix it or change when it happened.
 - **For the doctor**: turns the last 30 days of notes into counts and dated examples you can share before an appointment.

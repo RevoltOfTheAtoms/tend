@@ -144,6 +144,7 @@ fun TendRoot() {
                     onEditProfile = { editingProfile = true },
                     onThemeChange = app.profile::setTheme,
                     onEveningCheckInChange = app.profile::setEveningCheckIn,
+                    onHideOnLockScreenChange = app.profile::setHideOnLockScreen,
                     onReplayTutorial = { replayTutorial = true },
                     onAbout = { showAbout = true },
                     onOpenSupport = { showSupport = true },

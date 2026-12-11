@@ -21,7 +21,8 @@ Only the latest release receives fixes.
   are for reminders: notifications, exact alarms (optional) and starting after a restart.
 - Nothing is backed up or copied to a new phone (`data_extraction_rules.xml`), and Tend shows blank in the
   recent-apps screen (Android 13+).
-- Reminders show only "Tend reminder" on the lock screen when the phone is set to hide sensitive content.
+- Reminders show only "Tend reminder" on the lock screen when the phone is set to hide sensitive content,
+  and none at all with Hide on lock screen turned on in Settings.
 - Delete and remove confirmations ignore taps while another app draws over the screen (tapjacking).
 - The only component other apps can reach is the restart receiver, and it acts only on system broadcasts
   that other apps can't send.

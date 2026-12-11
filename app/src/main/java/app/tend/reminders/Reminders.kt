@@ -221,7 +221,10 @@ private fun builder(context: Context): NotificationCompat.Builder? {
     return NotificationCompat.Builder(context, CHANNEL)
         .setSmallIcon(R.drawable.ic_launcher_foreground)
         .setCategory(NotificationCompat.CATEGORY_REMINDER)
-        .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+        .setVisibility(
+            if (context.tend.profile.profile.value.hideOnLockScreen) NotificationCompat.VISIBILITY_SECRET
+            else NotificationCompat.VISIBILITY_PRIVATE,
+        )
         .setPublicVersion(hidden)
         .setContentIntent(open)
         .setAutoCancel(true)

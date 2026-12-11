@@ -14,6 +14,8 @@ those. The sections under them have the full detail, for the release notes.
 - Each Guide card now ends with the right helpline to call.
 - More private: Tend shows blank in the recent-apps screen, and reminders show only "Tend reminder"
   on the lock screen when your phone hides sensitive notifications.
+- **Hide on lock screen** in Settings keeps reminders off the lock screen altogether. They still
+  sound; unlock to see them.
 
 ### Support near you
 
@@ -30,7 +32,8 @@ those. The sections under them have the full detail, for the release notes.
   Android 12+ ignores `allowBackup="false"` for the latter.
 - `setRecentsScreenshotEnabled(false)` on Android 13+. Not `FLAG_SECURE`, so families can still take
   screenshots of their own data.
-- Notifications are `VISIBILITY_PRIVATE` with a public version that names no one.
+- Notifications are `VISIBILITY_PRIVATE` with a public version that names no one, or
+  `VISIBILITY_SECRET` when the family turns on Hide on lock screen (off by default).
 - `RescheduleReceiver` ignores any action that isn't one of its protected system broadcasts.
 - Delete confirmations use `DeleteButton`, which sets `filterTouchesWhenObscured` on the dialog.
 
