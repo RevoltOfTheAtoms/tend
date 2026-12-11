@@ -6,7 +6,7 @@ change between versions.
 Each version starts with a few lines for the people using Tend; the app's *What's new* shows only
 those. The sections under them have the full detail, for the release notes.
 
-## [0.3.0-alpha]
+## [0.3.0-alpha] - 2026-12-11
 
 - **Support near you**: choose where you live, and Tend lists who to call: emergency and urgent
   numbers, dementia helplines, support for you and trusted health information. England, Scotland,
