@@ -78,6 +78,10 @@ tasks.configureEach {
     }
 }
 
+// Room writes each database version's schema here, so schema changes show up in review
+// and migrations can be tested against the old versions.
+ksp { arg("room.schemaLocation", "$projectDir/schemas") }
+
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
