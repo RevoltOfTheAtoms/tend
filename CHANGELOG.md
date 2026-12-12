@@ -11,7 +11,7 @@ Smaller fixes share one "Bug fixes" line, only if the version has some. Changes 
 are left out. The sections under them have the full
 detail, for the release notes.
 
-## [0.3.1-alpha]
+## [0.3.1-alpha] - 2026-12-12
 
 - **Getting a break**: a new Guide card on respite care
 - Each type of dementia links to your nation's NHS page
@@ -190,6 +190,7 @@ The first alpha.
 - **People**: family and friends with photos and things to talk about.
 - Light and dark themes. Everything stays on the phone.
 
+[0.3.1-alpha]: https://github.com/RevoltOfTheAtoms/tend/compare/v0.3.0-alpha...v0.3.1-alpha
 [0.3.0-alpha]: https://github.com/RevoltOfTheAtoms/tend/compare/v0.2.1-alpha...v0.3.0-alpha
 [0.2.1-alpha]: https://github.com/RevoltOfTheAtoms/tend/compare/v0.2.0-alpha...v0.2.1-alpha
 [0.2.0-alpha]: https://github.com/RevoltOfTheAtoms/tend/compare/v0.1.0-alpha...v0.2.0-alpha

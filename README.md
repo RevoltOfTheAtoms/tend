@@ -34,7 +34,7 @@ Tend is for the family, not the person with dementia. It keeps the day's routine
 advice for hard moments and the people in their life in one calm place.
 
 > [!NOTE]
-> Tend is in alpha (0.3.0-alpha). It works day to day, but screens and stored data may still change
+> Tend is in alpha (0.3.1-alpha). It works day to day, but screens and stored data may still change
 > between versions. See [what's new](CHANGELOG.md).
 
 ## What it does
@@ -62,7 +62,7 @@ changes before a release; it can break, and installs as a separate app.
 Each release lists SHA-256 checksums and a build provenance attestation:
 
 ```bash
-gh attestation verify Tend-v0.3.0-alpha.apk --repo RevoltOfTheAtoms/tend
+gh attestation verify Tend-v0.3.1-alpha.apk --repo RevoltOfTheAtoms/tend
 ```
 
 ## Build
