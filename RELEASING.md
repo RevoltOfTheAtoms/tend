@@ -105,7 +105,7 @@ Once a CodeQL release supports Kotlin 2.5 and Dependabot has bumped `github/code
    Settings, About and the tour. Then retest whatever changed since the last release, plus the
    reminders: with the app closed, after a restart, after changing the clock, after editing an
    item's time. Check each phone number in `model/support` against the organisation's own site,
-   open the NHS 24 and NHS inform links in a browser (lychee checks the rest, but those sites refuse
+   open the NHS 24, NHS inform and Care Information Scotland links in a browser (lychee checks the rest, but those sites refuse
    it), and update the checked date at the top of each file. Fix what turns up on `dev`, with a line for
    families in `CHANGELOG.md`.
 3. Open a pull request from `dev` into `main`, merge it once CI passes, and tag `main` from then on.
