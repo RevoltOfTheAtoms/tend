@@ -12,6 +12,7 @@
   <a href="https://github.com/RevoltOfTheAtoms/tend/actions/workflows/ci.yml"><img src="https://github.com/RevoltOfTheAtoms/tend/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/RevoltOfTheAtoms/tend/releases"><img src="https://img.shields.io/github/v/release/RevoltOfTheAtoms/tend?include_prereleases&sort=semver&filter=v*&label=release&color=356857" alt="Latest release"></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/RevoltOfTheAtoms/tend"><img src="https://api.scorecard.dev/projects/github.com/RevoltOfTheAtoms/tend/badge" alt="OpenSSF Scorecard"></a>
+  <a href="https://www.bestpractices.dev/projects/18030"><img src="https://www.bestpractices.dev/projects/18030/badge" alt="OpenSSF Best Practices"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-356857" alt="License: GPL-3.0"></a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-356857" alt="Android 8.0+">
   <img src="https://img.shields.io/badge/status-alpha-6E6558" alt="Status: alpha">

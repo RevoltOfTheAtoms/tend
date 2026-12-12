@@ -33,6 +33,7 @@ those. The sections under them have the full detail, for the release notes.
   settings are marked as such, and older Android is told explicitly not to back up. Lint's "newer
   version available" checks are off, as Dependabot proposes updates.
 - CONTRIBUTING and the pull request checklist ask for unit tests with new features and bug fixes.
+- Tend has the OpenSSF Best Practices passing badge, shown in the README.
 
 ### Guide and support
 
