@@ -18,8 +18,11 @@ to be calm, clear and private: nothing leaves the phone.
 4. Try it on a phone or emulator, in light and dark theme.
 5. Open a pull request into `dev` and fill in the checklist.
 
-Anything people can see also updates `README.md` and adds a line for families to the next
-version's section in `CHANGELOG.md`.
+Anything people can see also updates `README.md` and `CHANGELOG.md`. The next version's section
+opens with a few short lines for families, only what they would notice (for example "Phone numbers
+now say if they're free to call"). A bug people ran into gets its own line saying what now works, and
+so does a noteworthy improvement, saying what got better. Smaller fixes share one "Bug fixes" line,
+only if there are some; changes nobody would notice are left out. The detail goes in the `### ` sections below. `WhatsNewTest` checks the length.
 
 ## Support services for your country
 

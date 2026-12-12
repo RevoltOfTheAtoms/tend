@@ -3,19 +3,20 @@
 Each release of Tend, newest first. While Tend is in alpha, screens and stored data may still
 change between versions.
 
-Each version starts with a few lines for the people using Tend; the app's *What's new* shows only
-those. The sections under them have the full detail, for the release notes.
+Each version starts with a few short lines for the people using Tend; the app's *What's new* shows
+only those. They name only what someone using Tend would notice, one short line each. A bug people ran
+into gets its own line saying what now works ("Reminders now arrive after a restart"), and so does a
+noteworthy improvement, saying what got better ("The Guide is tidier: the helpline shows once").
+Smaller fixes share one "Bug fixes" line, only if the version has some. Changes nobody would notice
+are left out. The sections under them have the full
+detail, for the release notes.
 
 ## [0.3.1-alpha]
 
-- **Getting a break**: a new Guide card on respite care, what it can look like and how to get help
-  paying for it, linking to your nation's page on carer breaks (also in Support near you).
-- Each type of dementia in the Guide now links once to your nation's NHS page about it, and for Lewy
-  body and frontotemporal dementia to the charity that specialises in them.
-- Every phone number now says what a call costs: free, or charges may apply.
-- The welcome tour and About now describe Tend as it is today: a private notebook on this phone.
-- The dementia helpline now shows once, at the top of the Guide, instead of on every card. Support
-  near you still lists them all.
+- **Getting a break**: a new Guide card on respite care
+- Each type of dementia links to your nation's NHS page
+- Phone numbers now say if they're free to call
+- The Guide is tidier: the helpline shows once, at the top
 
 ### Support links
 
@@ -34,6 +35,8 @@ those. The sections under them have the full detail, for the release notes.
   version available" checks are off, as Dependabot proposes updates.
 - CONTRIBUTING and the pull request checklist ask for unit tests with new features and bug fixes.
 - Tend has the OpenSSF Best Practices passing badge, shown in the README.
+- What's new is kept app-store short: `WhatsNewTest` allows at most 5 lines of 60 characters for
+  the version being built, naming each notable fix or improvement, and smaller fixes in one "Bug fixes" line.
 
 ### Guide and support
 

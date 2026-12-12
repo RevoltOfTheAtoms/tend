@@ -37,10 +37,19 @@ class WhatsNewTest {
 
     @Test fun unknownVersionIsEmpty() = assertEquals(emptyList<String>(), whatsNew(sample, "9.9.9"))
 
+    private val root = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "CHANGELOG.md").exists() }
+    private val version = File(root, "gradle.properties").readLines().first { it.startsWith("tendVersion=") }.substringAfter("=")
+    private val lines = whatsNew(File(root, "CHANGELOG.md").readText(), version)
+
     /** The real changelog has family-facing lines for the version being built. */
-    @Test fun theRealChangelogCoversThisVersion() {
-        val root = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "CHANGELOG.md").exists() }
-        val version = File(root, "gradle.properties").readLines().first { it.startsWith("tendVersion=") }.substringAfter("=")
-        assertTrue(whatsNew(File(root, "CHANGELOG.md").readText(), version).isNotEmpty())
+    @Test fun theRealChangelogCoversThisVersion() = assertTrue(lines.isNotEmpty())
+
+    /** What's new stays app-store short: a few notable changes, the rest in one catch-all line (from 0.3.1 on). */
+    @Test fun thisVersionsWhatsNewIsShort() {
+        assertTrue("At most 5 lines in What's new, found ${lines.size}", lines.size <= 5)
+        lines.forEach { line ->
+            val shown = line.replace("**", "")
+            assertTrue("Keep What's new lines to 60 characters: \"$shown\"", shown.length <= 60)
+        }
     }
 }
