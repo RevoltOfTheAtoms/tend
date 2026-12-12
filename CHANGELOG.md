@@ -11,6 +11,22 @@ Smaller fixes share one "Bug fixes" line, only if the version has some. Changes 
 are left out. The sections under them have the full
 detail, for the release notes.
 
+## [0.3.2-alpha] - unreleased
+
+- Large text fits better across the app
+
+### Large text
+
+- The bottom bar labels shrink to fit instead of breaking mid-word ("Peopl-e") at large text sizes.
+- Phone numbers on call buttons keep to one line (non-breaking spaces), so "0800 888 / 6678" no longer splits.
+- At the largest text size (2x) the Log tiles go one to a row, so words like "something" no longer break.
+- Settings, Theme: the three buttons wrap onto a second line instead of pushing "Light" and "Dark" off the card.
+
+### Support links
+
+- The link check also skips Care Information Scotland, which refuses GitHub's servers (403) but opens
+  in a browser; it joins NHS 24 and NHS inform in the hand-check before a release.
+
 ## [0.3.1-alpha] - 2026-12-12
 
 - **Getting a break**: a new Guide card on respite care

@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -113,7 +114,8 @@ fun SettingsScreen(
             TendCard(modifier = Modifier.fillMaxWidth()) {
                 Text("Theme", style = MaterialTheme.typography.titleMedium)
                 VSpace(12.dp)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Wraps instead of pushing "Light" and "Dark" off the card at large text sizes.
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     ThemeMode.entries.forEach { mode ->
                         FilterChip(
                             selected = mode == profile.theme,

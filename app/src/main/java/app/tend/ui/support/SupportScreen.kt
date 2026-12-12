@@ -170,7 +170,8 @@ fun ServiceActions(service: Service, webLabel: String = "Website") {
         service.phone?.let { phone ->
             OutlinedButton(onClick = { open("tel:" + phone.filter(Char::isDigit)) }) {
                 Icon(Icons.Outlined.Call, contentDescription = null, tint = Palette.Sage, modifier = Modifier.padding(end = 8.dp))
-                Text("Call $phone", color = Palette.Ink)
+                // Non-breaking spaces keep the number on one line when the text is large.
+                Text("Call " + phone.replace(' ', '\u00A0'), color = Palette.Ink)
             }
         }
         service.url?.let { url ->
