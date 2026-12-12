@@ -128,6 +128,7 @@ fun SupportScreen(regionCode: String, type: DementiaType, onRegionChange: (Strin
                                 Text(service.name, style = MaterialTheme.typography.titleMedium)
                                 VSpace(2.dp)
                                 Text(service.about, style = MaterialTheme.typography.bodyMedium, color = Palette.InkSoft)
+                                service.cost?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Palette.InkSoft) }
                                 VSpace(12.dp)
                                 ServiceActions(service)
                             }
@@ -185,7 +186,10 @@ fun ServiceActions(service: Service, webLabel: String = "Website") {
 @Composable
 fun SupportLine(service: Service) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(service.name, style = MaterialTheme.typography.titleSmall)
+        Column {
+            Text(service.name, style = MaterialTheme.typography.titleSmall)
+            if (service.phone != null) service.cost?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Palette.InkSoft) }
+        }
         ServiceActions(if (service.phone != null) service.copy(url = null) else service)
     }
 }

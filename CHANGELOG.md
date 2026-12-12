@@ -3,8 +3,50 @@
 Each release of Tend, newest first. While Tend is in alpha, screens and stored data may still
 change between versions.
 
-Each version starts with a few lines for the people using Tend; the app's *What's new* shows only
-those. The sections under them have the full detail, for the release notes.
+Each version starts with a few short lines for the people using Tend; the app's *What's new* shows
+only those. They name only what someone using Tend would notice, one short line each. A bug people ran
+into gets its own line saying what now works ("Reminders now arrive after a restart"), and so does a
+noteworthy improvement, saying what got better ("The Guide is tidier: the helpline shows once").
+Smaller fixes share one "Bug fixes" line, only if the version has some. Changes nobody would notice
+are left out. The sections under them have the full
+detail, for the release notes.
+
+## [0.3.1-alpha] - 2026-12-12
+
+- **Getting a break**: a new Guide card on respite care
+- Each type of dementia links to your nation's NHS page
+- Phone numbers now say if they're free to call
+- The Guide is tidier: the helpline shows once, at the top
+
+### Support links
+
+- The weekly link check skips NHS 24 and NHS inform, which refuse GitHub's servers (403) but open
+  in a browser; they are checked by hand before a release, like the phone numbers.
+- ClusterFuzzLite is now a required check for merging into `main`, alongside CI.
+- GitHub's allowed actions now include lychee, which the link check needs.
+
+### Development
+
+- `gradle/verification-metadata.xml` drops 31 entries for old build-tool versions nothing uses any
+  more (older Guava, Bouncy Castle, jose4j, Commons Lang, httpclient and
+  JDOM). Scorecard counted them as known vulnerabilities. Nothing in the app changes.
+- Lint and Kotlin warnings now fail the build. The lint warnings are fixed: the Android 12 alarm
+  settings are marked as such, and older Android is told explicitly not to back up. Lint's "newer
+  version available" checks are off, as Dependabot proposes updates.
+- CONTRIBUTING and the pull request checklist ask for unit tests with new features and bug fixes.
+- Tend has the OpenSSF Best Practices passing badge, shown in the README.
+- What's new is kept app-store short: `WhatsNewTest` allows at most 5 lines of 60 characters for
+  the version being built, naming each notable fix or improvement, and smaller fixes in one "Bug fixes" line.
+
+### Guide and support
+
+- `Service.typePages` holds a service's own page about each type; the Guide links the first one once,
+  above that type's cards, named by `org`. The UK uses each nation's NHS information service, and
+  leaves a type out where that nation has no page on it.
+- New `Need.BREAKS` groups each nation's carer-breaks page: NHS, Care Information Scotland, Carers
+  Wales and nidirect. The Getting a break card follows the NHS page on carers' breaks.
+- All pages and phone numbers checked against each site on 2026-12-11. `SupportTest` checks type
+  pages are https and that Not sure yet has none.
 
 ## [0.3.0-alpha] - 2026-12-11
 
@@ -148,6 +190,7 @@ The first alpha.
 - **People**: family and friends with photos and things to talk about.
 - Light and dark themes. Everything stays on the phone.
 
+[0.3.1-alpha]: https://github.com/RevoltOfTheAtoms/tend/compare/v0.3.0-alpha...v0.3.1-alpha
 [0.3.0-alpha]: https://github.com/RevoltOfTheAtoms/tend/compare/v0.2.1-alpha...v0.3.0-alpha
 [0.2.1-alpha]: https://github.com/RevoltOfTheAtoms/tend/compare/v0.2.0-alpha...v0.2.1-alpha
 [0.2.0-alpha]: https://github.com/RevoltOfTheAtoms/tend/compare/v0.1.0-alpha...v0.2.0-alpha

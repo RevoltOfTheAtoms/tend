@@ -11,9 +11,11 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import app.tend.MainActivity
 import app.tend.R
 import app.tend.data.RoutineDone
@@ -21,16 +23,16 @@ import app.tend.data.RoutineTask
 import app.tend.model.MINUTES_PER_DAY
 import app.tend.model.formatMinute
 import app.tend.tend
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 private const val CHANNEL = "reminders"
 private const val EXTRA_AT = "at"
@@ -119,9 +121,10 @@ private fun schedule(context: Context, action: String, next: ZonedDateTime?) {
 fun canRemindOnTime(context: Context): Boolean =
     Build.VERSION.SDK_INT < Build.VERSION_CODES.S || context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
 
-/** Android's page for letting Tend remind on the minute (Android 12+ only). */
+/** Android's page for letting Tend remind on the minute. */
+@RequiresApi(Build.VERSION_CODES.S)
 fun onTimeSettings(context: Context): Intent =
-    Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, android.net.Uri.parse("package:${context.packageName}"))
+    Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, "package:${context.packageName}".toUri())
 
 /** Android's notification page for Tend. */
 fun notificationSettings(context: Context): Intent =
@@ -194,6 +197,8 @@ class RescheduleReceiver : BroadcastReceiver() {
     }
 
     private companion object {
+        // Only compared as text: on Android 11 and older that broadcast simply never arrives.
+        @SuppressLint("InlinedApi")
         val SYSTEM_ACTIONS = setOf(
             Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED, Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED, AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED,

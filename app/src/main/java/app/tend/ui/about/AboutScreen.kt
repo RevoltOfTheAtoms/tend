@@ -171,7 +171,7 @@ fun AboutScreen(onBack: () -> Unit) {
                 item {
                     Column(Modifier.padding(horizontal = 8.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(
-                            "A shared notebook for looking after someone with dementia",
+                            "A private notebook for looking after someone with dementia",
                             style = MaterialTheme.typography.headlineMedium,
                             modifier = Modifier.semantics { heading() },
                         )

@@ -13,12 +13,16 @@ to be calm, clear and private: nothing leaves the phone.
 
 1. Branch from `dev`, not `main`. `main` only holds released versions.
 2. Enable the checks once per clone: `git config core.hooksPath .githooks`
-3. Make the change, then run `scripts/check.sh` (Git Bash on Windows) until it passes.
+3. Make the change, with unit tests in `app/src/test` for new features and bug fixes, then run
+   `scripts/check.sh` (Git Bash on Windows) until it passes.
 4. Try it on a phone or emulator, in light and dark theme.
 5. Open a pull request into `dev` and fill in the checklist.
 
-Anything people can see also updates `README.md` and adds a line for families to the next
-version's section in `CHANGELOG.md`.
+Anything people can see also updates `README.md` and `CHANGELOG.md`. The next version's section
+opens with a few short lines for families, only what they would notice (for example "Phone numbers
+now say if they're free to call"). A bug people ran into gets its own line saying what now works, and
+so does a noteworthy improvement, saying what got better. Smaller fixes share one "Bug fixes" line,
+only if there are some; changes nobody would notice are left out. The detail goes in the `### ` sections below. `WhatsNewTest` checks the length.
 
 ## Support services for your country
 
@@ -29,10 +33,11 @@ else is very welcome.
 1. Copy `app/src/main/java/app/tend/model/support/UnitedKingdom.kt` to a file named after your
    country, and fill in its regions and services.
 2. Give each region an [ISO 3166-2](https://en.wikipedia.org/wiki/ISO_3166-2) code, such as `GB-ENG` or `IE`.
-3. Include at least an urgent phone number and a dementia helpline. Use the organisations' own
+3. Include at least an urgent phone number and a dementia helpline, and give every number a `cost`. Use the organisations' own
    websites, `https://` links only, and note the date you checked them.
 4. Optionally, add charities for one type of dementia with `need = FOR_TYPE` and its `types`; they
-   show only when the family picked that type.
+   show only when the family picked that type. A helpline for every type can link its own page about
+   each type with `typePages`; the Guide shows it above that type's cards.
 5. Add your list to `REGIONS` in `model/Support.kt`. `SupportTest` checks the rest.
 
 [RELEASING.md](RELEASING.md) covers the checks, dependencies, dev test builds and releases in full.

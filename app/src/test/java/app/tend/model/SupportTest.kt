@@ -21,7 +21,11 @@ class SupportTest {
         assertTrue("${s.name} needs a name and a line about it", s.name.isNotBlank() && s.about.isNotBlank())
         assertTrue("${s.name} needs a phone number or a website", s.phone != null || s.url != null)
         s.phone?.let { assertTrue("${s.name}: '$it' is not a phone number", Regex("""\d[\d ]{1,18}\d""").matches(it)) }
-        s.url?.let { assertTrue("${s.name}: '$it' must be an https link", Regex("""https://[\w.-]+\.[a-z]{2,}(/\S*)?""").matches(it)) }
+        (listOfNotNull(s.url) + s.typePages.values).forEach {
+            assertTrue("${s.name}: '$it' must be an https link", Regex("""https://[\w.-]+\.[a-z]{2,}(/\S*)?""").matches(it))
+        }
+        assertTrue("${s.name}: no type page for Not sure yet", DementiaType.NOT_SURE !in s.typePages)
+        assertTrue("${s.name}: say what a call costs", s.phone == null || !s.cost.isNullOrBlank())
     }
 
     @Test fun everyGuideCardHasLinesInEveryRegion() {

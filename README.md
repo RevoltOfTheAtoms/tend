@@ -12,6 +12,7 @@
   <a href="https://github.com/RevoltOfTheAtoms/tend/actions/workflows/ci.yml"><img src="https://github.com/RevoltOfTheAtoms/tend/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/RevoltOfTheAtoms/tend/releases"><img src="https://img.shields.io/github/v/release/RevoltOfTheAtoms/tend?include_prereleases&sort=semver&filter=v*&label=release&color=356857" alt="Latest release"></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/RevoltOfTheAtoms/tend"><img src="https://api.scorecard.dev/projects/github.com/RevoltOfTheAtoms/tend/badge" alt="OpenSSF Scorecard"></a>
+  <a href="https://www.bestpractices.dev/projects/18030"><img src="https://www.bestpractices.dev/projects/18030/badge" alt="OpenSSF Best Practices"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-356857" alt="License: GPL-3.0"></a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-356857" alt="Android 8.0+">
   <img src="https://img.shields.io/badge/status-alpha-6E6558" alt="Status: alpha">
@@ -33,7 +34,7 @@ Tend is for the family, not the person with dementia. It keeps the day's routine
 advice for hard moments and the people in their life in one calm place.
 
 > [!NOTE]
-> Tend is in alpha (0.3.0-alpha). It works day to day, but screens and stored data may still change
+> Tend is in alpha (0.3.1-alpha). It works day to day, but screens and stored data may still change
 > between versions. See [what's new](CHANGELOG.md).
 
 ## What it does
@@ -43,8 +44,8 @@ advice for hard moments and the people in their life in one calm place.
 - **Evening check-in**: at 20:00, how many items are left and whether anything was logged today.
 - **Log**: tap what happened, like a repeated question, a confused moment or a good afternoon, and add a few words. Tap a note later to fix it or change when it happened.
 - **For the doctor**: turns the last 30 days of notes into counts and dated examples you can share before an appointment.
-- **Guide**: short, practical steps for agitation, not being recognised, late-afternoon confusion and more, tailored to the type of dementia, or to *Not sure yet*.
-- **Support near you**: pick where you live and Tend lists who to call: emergency and urgent numbers, dementia helplines, support for carers, trusted health information and, for Lewy body or frontotemporal dementia, the charity that specialises in it. Tap to call or open the website. England, Scotland, Wales and Northern Ireland so far; other countries can be added by anyone.
+- **Guide**: short, practical steps for agitation, not being recognised, late-afternoon confusion, getting a break and more, tailored to the type of dementia, or to *Not sure yet*. Each type links to your nation's NHS page about it, and a dementia helpline is one tap away at the top.
+- **Support near you**: pick where you live and Tend lists who to call: emergency and urgent numbers, dementia helplines, support for carers, ways to get a break, trusted health information and, for Lewy body or frontotemporal dementia, the charity that specialises in it. Tap to call or open the website. England, Scotland, Wales and Northern Ireland so far; other countries can be added by anyone.
 - **People**: photos and things to talk about, to look through together.
 - **Settings**: theme, reminders and the evening check-in, plus *What's new* and the exact version in *About*.
 
@@ -61,7 +62,7 @@ changes before a release; it can break, and installs as a separate app.
 Each release lists SHA-256 checksums and a build provenance attestation:
 
 ```bash
-gh attestation verify Tend-v0.3.0-alpha.apk --repo RevoltOfTheAtoms/tend
+gh attestation verify Tend-v0.3.1-alpha.apk --repo RevoltOfTheAtoms/tend
 ```
 
 ## Build
@@ -80,6 +81,12 @@ CI pipeline, security gates and release process.
 
 Every text field is sanitised as you type, when it's saved and when it's read back. All input
 handling is fuzzed by ClusterFuzzLite. See [SECURITY.md](SECURITY.md) to report a vulnerability.
+
+## Feedback and contributing
+
+- Found a bug or have an idea? [Open an issue](https://github.com/RevoltOfTheAtoms/tend/issues/new).
+- Questions and general chat go in [Discussions](https://github.com/RevoltOfTheAtoms/tend/discussions).
+- To change the code, or add support services for your country, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence
 

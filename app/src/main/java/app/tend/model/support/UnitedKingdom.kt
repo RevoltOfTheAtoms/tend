@@ -1,7 +1,11 @@
 package app.tend.model.support
 
+import app.tend.model.DementiaType.ALZHEIMERS
 import app.tend.model.DementiaType.FRONTOTEMPORAL
 import app.tend.model.DementiaType.LEWY_BODY
+import app.tend.model.DementiaType.MIXED
+import app.tend.model.DementiaType.VASCULAR
+import app.tend.model.Need.BREAKS
 import app.tend.model.Need.FOR_TYPE
 import app.tend.model.Need.READ
 import app.tend.model.Need.SPECIALIST
@@ -12,24 +16,28 @@ import app.tend.model.Service
 
 // Checked against each organisation's own site on 2026-12-11.
 
+// 999, 111, 116 and 0800/0808 numbers are free from UK landlines and mobiles; 03 numbers cost the same as a normal call.
+private const val FREE = "Free to call"
+private const val NORMAL_RATE = "Charges may apply"
+
 private val emergency = Service(
-    URGENT, "Emergency: 999", "Face drooping, arm weakness, slurred speech, a serious fall, or they're in danger", phone = "999",
+    URGENT, "Emergency: 999", "Face drooping, arm weakness, slurred speech, a serious fall, or they're in danger", phone = "999", cost = FREE,
 )
 private val dementiaUk = Service(
-    SPECIALIST, "Dementia UK Helpline", "Admiral Nurses, specialist dementia nurses. Free to call",
-    "0800 888 6678", "https://www.dementiauk.org/information-and-support/how-we-can-support-you/admiral-nurse-dementia-helpline/",
+    SPECIALIST, "Dementia UK Helpline", "Admiral Nurses, specialist dementia nurses",
+    "0800 888 6678", "https://www.dementiauk.org/information-and-support/how-we-can-support-you/admiral-nurse-dementia-helpline/", cost = FREE,
 )
 private val alzheimersSociety = Service(
     SPECIALIST, "Alzheimer's Society Dementia Support Line", "Advice, and someone to talk it through with",
-    "0333 150 3456", "https://www.alzheimers.org.uk/get-support/dementia-support-line",
+    "0333 150 3456", "https://www.alzheimers.org.uk/get-support/dementia-support-line", cost = NORMAL_RATE,
 )
 private val carersUk = Service(
     YOU, "Carers UK", "Advice on caring, money and your rights as a carer",
-    "0808 808 7777", "https://www.carersuk.org/help-and-advice/helpline-and-other-support/",
+    "0808 808 7777", "https://www.carersuk.org/help-and-advice/helpline-and-other-support/", cost = FREE,
 )
 private val samaritans = Service(
-    YOU, "Samaritans", "If it's all getting too much. Free, any time",
-    "116 123", "https://www.samaritans.org/how-we-can-help/contact-samaritan/",
+    YOU, "Samaritans", "If it's all getting too much. Any time, day or night",
+    "116 123", "https://www.samaritans.org/how-we-can-help/contact-samaritan/", cost = FREE,
 )
 
 private val lewyBodySociety = Service(
@@ -50,31 +58,50 @@ val UNITED_KINGDOM = listOf(
             emergency,
             Service(
                 URGENT, "NHS 111", "Urgent, but not an emergency, like a sudden change in confusion",
-                "111", "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-use-111/",
+                "111", "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-use-111/", cost = FREE,
             ),
             dementiaUk, alzheimersSociety,
-            Service(YOU, "Age UK Advice Line", "Help with care, money and everyday life", "0800 678 1602", "https://www.ageuk.org.uk/services/age-uk-advice-line/"),
+            Service(YOU, "Age UK Advice Line", "Help with care, money and everyday life", "0800 678 1602", "https://www.ageuk.org.uk/services/age-uk-advice-line/", cost = FREE),
             lewyBodySociety, rareDementiaSupport,
             carersUk, samaritans,
-            Service(READ, "NHS: Dementia", "Symptoms, diagnosis, treatment and living with dementia", url = "https://www.nhs.uk/conditions/dementia/"),
+            Service(BREAKS, "NHS: Carers' breaks and respite care", "Ways to take a break, and how to get help paying for it", url = "https://www.nhs.uk/social-care-and-support/support-and-benefits-for-carers/carer-breaks-and-respite-care/"),
+            Service(
+                READ, "NHS: Dementia", "Symptoms, diagnosis, treatment and living with dementia", url = "https://www.nhs.uk/conditions/dementia/",
+                org = "NHS",
+                typePages = mapOf(
+                    ALZHEIMERS to "https://www.nhs.uk/conditions/alzheimers-disease/",
+                    VASCULAR to "https://www.nhs.uk/conditions/vascular-dementia/",
+                    LEWY_BODY to "https://www.nhs.uk/conditions/dementia-with-lewy-bodies/",
+                    FRONTOTEMPORAL to "https://www.nhs.uk/conditions/frontotemporal-dementia/",
+                    MIXED to "https://www.nhs.uk/conditions/dementia/about-dementia/causes/",
+                ),
+            ),
         ),
     ),
     Region(
         "GB-SCT", "Scotland", UK,
         listOf(
             emergency,
-            Service(URGENT, "NHS 24: 111", "Urgent, but not an emergency, like a sudden change in confusion", "111", "https://www.nhs24.scot/"),
+            Service(URGENT, "NHS 24: 111", "Urgent, but not an emergency, like a sudden change in confusion", "111", "https://www.nhs24.scot/", cost = FREE),
             Service(
-                SPECIALIST, "Alzheimer Scotland Dementia Helpline", "Free, any time of day or night",
-                "0808 808 3000", "https://www.alzscot.org/about-us/care/helpline/",
+                SPECIALIST, "Alzheimer Scotland Dementia Helpline", "Any time, day or night",
+                "0808 808 3000", "https://www.alzscot.org/about-us/care/helpline/", cost = FREE,
             ),
             dementiaUk,
-            Service(YOU, "Age Scotland Helpline", "Help with care, money and everyday life", "0800 12 44 222", "https://www.agescotland.org.uk/how-we-help/helpline"),
+            Service(YOU, "Age Scotland Helpline", "Help with care, money and everyday life", "0800 12 44 222", "https://www.agescotland.org.uk/how-we-help/helpline", cost = FREE),
             lewyBodySociety, rareDementiaSupport,
             carersUk, samaritans,
+            Service(BREAKS, "Care Information Scotland: Short breaks", "Ways to take a break from caring, and your rights to one", url = "https://www.careinfoscotland.scot/topics/support-for-carers/short-breaks-from-caring/"),
             Service(
                 READ, "NHS inform: Dementia", "Symptoms, diagnosis, treatment and living with dementia",
                 url = "https://www.nhsinform.scot/illnesses-and-conditions/brain-nerves-and-spinal-cord/dementia/",
+                // No NHS inform page for frontotemporal or mixed dementia yet.
+                org = "NHS inform",
+                typePages = mapOf(
+                    ALZHEIMERS to "https://www.nhsinform.scot/illnesses-and-conditions/brain-nerves-and-spinal-cord/dementia/types-of-dementia/alzheimers-disease/",
+                    VASCULAR to "https://www.nhsinform.scot/illnesses-and-conditions/brain-nerves-and-spinal-cord/dementia/types-of-dementia/vascular-dementia/",
+                    LEWY_BODY to "https://www.nhsinform.scot/illnesses-and-conditions/brain-nerves-and-spinal-cord/dementia/types-of-dementia/dementia-with-lewy-bodies/",
+                ),
             ),
         ),
     ),
@@ -82,12 +109,23 @@ val UNITED_KINGDOM = listOf(
         "GB-WLS", "Wales", UK,
         listOf(
             emergency,
-            Service(URGENT, "NHS 111 Wales", "Urgent, but not an emergency, like a sudden change in confusion", "111", "https://111.wales.nhs.uk/"),
+            Service(URGENT, "NHS 111 Wales", "Urgent, but not an emergency, like a sudden change in confusion", "111", "https://111.wales.nhs.uk/", cost = FREE),
             dementiaUk, alzheimersSociety,
-            Service(YOU, "Age Cymru Advice", "Help with care, money and everyday life, in Welsh or English", "0300 303 44 98", "https://www.agecymru.wales/information-advice/"),
+            Service(YOU, "Age Cymru Advice", "Help with care, money and everyday life, in Welsh or English", "0300 303 44 98", "https://www.agecymru.wales/information-advice/", cost = NORMAL_RATE),
             lewyBodySociety, rareDementiaSupport,
             carersUk, samaritans,
-            Service(READ, "NHS 111 Wales: Dementia", "Symptoms, diagnosis, treatment and living with dementia", url = "https://111.wales.nhs.uk/dementia/"),
+            Service(BREAKS, "Carers Wales: Taking a break", "Ways to take a break from caring in Wales, and who can help", url = "https://www.carersuk.org/wales/help-and-advice/your-health-and-wellbeing/taking-a-break/"),
+            Service(
+                READ, "NHS 111 Wales: Dementia", "Symptoms, diagnosis, treatment and living with dementia", url = "https://111.wales.nhs.uk/dementia/",
+                // No NHS 111 Wales page for mixed dementia yet.
+                org = "NHS 111 Wales",
+                typePages = mapOf(
+                    ALZHEIMERS to "https://111.wales.nhs.uk/encyclopaedia/a/article/alzheimersdisease/",
+                    VASCULAR to "https://111.wales.nhs.uk/encyclopaedia/v/article/vasculardementia/",
+                    LEWY_BODY to "https://111.wales.nhs.uk/encyclopaedia/d/article/dementiawithlewybodies/",
+                    FRONTOTEMPORAL to "https://111.wales.nhs.uk/encyclopaedia/f/article/frontotemporaldementia/",
+                ),
+            ),
         ),
     ),
     Region(
@@ -99,10 +137,21 @@ val UNITED_KINGDOM = listOf(
                 url = "https://www.nidirect.gov.uk/articles/gp-out-hours-service",
             ),
             dementiaUk, alzheimersSociety,
-            Service(YOU, "Age NI Advice", "Help with care, money and everyday life", "0808 808 7575", "https://www.ageni.org/services/advice-advocacy/"),
+            Service(YOU, "Age NI Advice", "Help with care, money and everyday life", "0808 808 7575", "https://www.ageni.org/services/advice-advocacy/", cost = FREE),
             lewyBodySociety, rareDementiaSupport,
             carersUk, samaritans,
-            Service(READ, "nidirect: Dementia", "Signs, diagnosis and living with dementia", url = "https://www.nidirect.gov.uk/campaigns/dementia"),
+            Service(BREAKS, "nidirect: Support for carers", "Day care, help at home and short stays, so you can take a break", url = "https://www.nidirect.gov.uk/articles/support-services-carers"),
+            Service(
+                READ, "nidirect: Dementia", "Signs, diagnosis and living with dementia", url = "https://www.nidirect.gov.uk/campaigns/dementia",
+                org = "nidirect",
+                typePages = mapOf(
+                    ALZHEIMERS to "https://www.nidirect.gov.uk/articles/causes-dementia#toc-1",
+                    VASCULAR to "https://www.nidirect.gov.uk/articles/causes-dementia#toc-2",
+                    LEWY_BODY to "https://www.nidirect.gov.uk/articles/causes-dementia#toc-3",
+                    FRONTOTEMPORAL to "https://www.nidirect.gov.uk/articles/causes-dementia#toc-4",
+                    MIXED to "https://www.nidirect.gov.uk/articles/causes-dementia#toc-5",
+                ),
+            ),
         ),
     ),
 )

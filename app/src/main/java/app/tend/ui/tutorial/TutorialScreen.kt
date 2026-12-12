@@ -48,8 +48,8 @@ private data class Page(val icon: String, val title: String, val body: String)
 /** `name` is blank on first boot, before setup has asked for it. */
 private fun pages(name: String) = listOf(
     Page(
-        "self", "Looking after ${name.ifBlank { "your loved one" }}, together",
-        "Tend is a shared notebook for the family. A minute here and there keeps everyone on the same page about how " +
+        "self", "Looking after ${name.ifBlank { "your loved one" }}",
+        "Tend is a private notebook that stays on this phone. A minute here and there keeps track of how " +
             "${if (name.isBlank()) "they're" else "$name is"} doing.",
     ),
     Page(

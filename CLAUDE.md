@@ -22,7 +22,10 @@ Single `:app` module. All user data stays on the device; cloud sync is deliberat
    pull request from `dev`. Releases and dev test builds follow `RELEASING.md`; never commit a keystore.
    The version lives only in `gradle.properties` (`tendVersion`, MAJOR.MINOR.PATCH, `-alpha` until stable); a release tag is `v` plus it.
    Each version gets a `## [<version>]` section in `CHANGELOG.md`. It opens with a few bullets for families
-   on what they can now see or do, nothing under the hood: the app's What's new shows only these. Full detail
+   on what they can now see or do, nothing under the hood: the app's What's new shows only these. Keep them
+   app-store short: one short line per notable change, no how or why. A bug people ran into gets its own line
+   saying what now works, and a noteworthy improvement says what got better; smaller fixes fold into one
+   "Bug fixes" line only if that version has some, and changes nobody would notice are left out (`WhatsNewTest` enforces at most 5 lines of 60 characters). Full detail
    for developers goes in `### ` sections below them, which the GitHub release notes include.
    Any change people can see also updates `README.md` in the same push: the feature list and the
    screenshots in `docs/screenshots/`. Take them only with `scripts/screenshots.sh`: it loads the fixed

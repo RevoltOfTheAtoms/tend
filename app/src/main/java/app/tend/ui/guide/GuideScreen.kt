@@ -48,6 +48,7 @@ import app.tend.ui.ScreenHeader
 import app.tend.ui.SectionLabel
 import app.tend.ui.TendCard
 import app.tend.ui.support.ChooseRegionLine
+import app.tend.ui.support.ServiceActions
 import app.tend.ui.support.SupportLine
 import app.tend.ui.support.regionLabel
 import app.tend.ui.theme.Palette
@@ -58,7 +59,9 @@ import androidx.compose.material3.HorizontalDivider
 fun GuideScreen(profile: Profile, onTypeChange: (DementiaType) -> Unit, onOpenSupport: () -> Unit) {
     // null = no region chosen yet, so cards offer the choice instead of links.
     val services = if (profile.region.isEmpty()) null else region(profile.region)?.services.orEmpty()
-    fun lines(need: Need) = services?.filter { it.need == need }
+    // The dementia helpline shows once, under Support near you; cards only add lines with another purpose.
+    fun lines(need: Need) = if (need == Need.SPECIALIST) emptyList() else services?.filter { it.need == need }
+    val helpline = services?.firstOrNull { it.need == Need.SPECIALIST }
     LazyColumn(contentPadding = PaddingValues(bottom = 32.dp)) {
         item { ScreenHeader(title = "In the moment") }
         item {
@@ -98,11 +101,19 @@ fun GuideScreen(profile: Profile, onTypeChange: (DementiaType) -> Unit, onOpenSu
                     }
                     Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = Palette.Muted)
                 }
+                helpline?.let {
+                    HorizontalDivider(color = Palette.Line, modifier = Modifier.padding(vertical = 16.dp))
+                    SupportLine(it)
+                }
             }
         }
 
         val specific = typeCards(profile.type)
         item { SectionLabel(if (profile.type == DementiaType.NOT_SURE) "Before a diagnosis" else profile.type.label) }
+        // Shown once for the type, so the cards below only repeat what to call.
+        val typeHelp = listOfNotNull(services?.firstOrNull { profile.type in it.typePages }) +
+            services.orEmpty().filter { it.need == Need.FOR_TYPE && profile.type in it.types }
+        if (typeHelp.isNotEmpty()) item { TypeHelp(profile.type, typeHelp) }
         items(specific, key = { "t" + it.title }) { GuideItem(it, lines(it.need), onOpenSupport) }
 
         item { SectionLabel("Everyday foundations") }
@@ -154,6 +165,17 @@ private fun GuideItem(
                     Text("Call your local emergency number", style = MaterialTheme.typography.titleSmall)
                 }
             }
+        }
+    }
+}
+
+/** Where to read more about the chosen type: the nation's own health page on it, then its specialist charity. */
+@Composable
+private fun TypeHelp(type: DementiaType, services: List<Service>) {
+    TendCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("More on ${type.fullName}", style = MaterialTheme.typography.titleMedium)
+            services.forEach { s -> ServiceActions(s.copy(phone = null, url = s.typePages[type] ?: s.url), webLabel = s.org) }
         }
     }
 }
