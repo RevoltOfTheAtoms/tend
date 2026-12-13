@@ -40,6 +40,13 @@ else is very welcome.
    each type with `typePages`; the Guide shows it above that type's cards.
 5. Add your list to `REGIONS` in `model/Support.kt`. `SupportTest` checks the rest.
 
+## Trying out an idea
+
+For a design idea that needs to be felt on a phone before deciding, branch `exp/<idea>` from `dev`.
+Build it with `./gradlew assembleDebug -PexpBuild=true`: it installs as *Tend exp*, next to Tend and
+Tend dev with its own data. If the idea is kept, it merges into `dev`; if not, the branch is deleted.
+Small or obvious changes go straight to `dev` as usual.
+
 [RELEASING.md](RELEASING.md) covers the checks, dependencies, dev test builds and releases in full.
 
 By contributing you agree that your work is licensed under the project's
