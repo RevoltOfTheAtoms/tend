@@ -2,6 +2,7 @@ package app.tend
 
 import android.app.Application
 import android.content.Context
+import androidx.core.app.NotificationManagerCompat
 import app.tend.data.CareProfile
 import app.tend.data.RoutineTask
 import app.tend.data.TendDb
@@ -36,6 +37,7 @@ class TendApp : Application() {
             val dao = db.dao()
             DEFAULT_ROUTINE.forEach { (slot, icon, title) -> dao.insert(RoutineTask(title = title, icon = icon, slot = slot)) }
             File(filesDir, "people").deleteRecursively()
+            NotificationManagerCompat.from(this@TendApp).cancelAll() // their Done buttons would point at erased items
         }
         profile.clear()
     }

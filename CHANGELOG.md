@@ -14,6 +14,8 @@ detail, for the release notes.
 ## [0.3.2-alpha] - unreleased
 
 - Large text fits better across the app
+- Removed routine items no longer leave their reminder showing
+- Bug fixes
 
 ### Large text
 
@@ -26,6 +28,13 @@ detail, for the release notes.
 
 - The link check also skips Care Information Scotland, which refuses GitHub's servers (403) but opens
   in a browser; it joins NHS 24 and NHS inform in the hand-check before a release.
+
+### Fixes
+
+- Removing a routine item clears its posted reminder; Delete everything clears all of Tend's notifications.
+  Before, a stale reminder stayed, and its Done button pointed at an item that no longer existed.
+- Changing a person's photo deletes the old photo only after the new row is saved, and a failed save
+  removes the new copy instead. Deleting a person removes the row before the photo.
 
 ## [0.3.1-alpha] - 2026-12-12
 
