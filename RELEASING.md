@@ -48,7 +48,9 @@ from a clone of google/oss-fuzz: `python infra/helper.py build_fuzzers --externa
 `python infra/helper.py run_fuzzer --external <path to tend> CleanInputFuzzer`. A crash it finds is
 saved as a file that `reproduce` replays.
 
-Run the GitHub workflows locally before pushing, with [act](https://github.com/nektos/act).
+Optionally, run the GitHub workflows locally before pushing, with [act](https://github.com/nektos/act).
+You can skip this: the same checks run on every pull request. It is most useful after changing
+`.github/` or dependencies, to catch problems before CI does.
 It needs Docker; on Windows both live inside WSL, so run it from a WSL shell in the repo folder
 (`.actrc` already picks the runner image):
 
@@ -100,12 +102,14 @@ Once a CodeQL release supports Kotlin 2.5 and Dependabot has bumped `github/code
      `dev` commits under new IDs, and the next pull request from `dev` would show them again.
    - Settings, Rules: a tag ruleset on `refs/tags/v*` blocking deletion and updates, so a published
      version always points at the code it was built from.
+   - Settings, Pages: set Source to *GitHub Actions*, then in Settings, Environments limit
+     `github-pages` to `main`. The *Website* workflow publishes `site/` whenever a release changes it.
 2. Bug sweep on `dev`, before anything else. Install a Tend dev build (see *Test builds* below)
    and go through every screen in light and dark theme: setup, Today, Log, Guide, People,
    Settings, About and the tour. Then retest whatever changed since the last release, plus the
    reminders: with the app closed, after a restart, after changing the clock, after editing an
    item's time. Check each phone number in `model/support` against the organisation's own site,
-   open the NHS 24 and NHS inform links in a browser (lychee checks the rest, but those sites refuse
+   open the NHS 24, NHS inform and Care Information Scotland links in a browser (lychee checks the rest, but those sites refuse
    it), and update the checked date at the top of each file. Fix what turns up on `dev`, with a line for
    families in `CHANGELOG.md`.
 3. Open a pull request from `dev` into `main`, merge it once CI passes, and tag `main` from then on.

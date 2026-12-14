@@ -101,20 +101,26 @@ class PeopleViewModel(private val dao: TendDao, private val photoDir: File, priv
         val name = cleanLine(person.name, Limits.PERSON_NAME)
         if (name.isEmpty()) return@launch
         val imported = newPhoto?.let { withContext(Dispatchers.IO) { importPhoto(it) } }
+        try {
+            dao.upsert(
+                person.copy(
+                    name = name,
+                    relation = cleanLine(person.relation, Limits.RELATION),
+                    story = cleanText(person.story, Limits.STORY),
+                    photoPath = imported ?: person.photoPath?.takeIf { isInside(it, photoDir) },
+                ),
+            )
+        } catch (e: Exception) {
+            if (imported != null) withContext(Dispatchers.IO) { deleteOwnPhoto(imported) } // the row still points at the old photo
+            throw e
+        }
+        // Only once the row points at the new photo, so a failed save never loses the old one.
         if (imported != null) withContext(Dispatchers.IO) { deleteOwnPhoto(person.photoPath) }
-        dao.upsert(
-            person.copy(
-                name = name,
-                relation = cleanLine(person.relation, Limits.RELATION),
-                story = cleanText(person.story, Limits.STORY),
-                photoPath = imported ?: person.photoPath?.takeIf { isInside(it, photoDir) },
-            ),
-        )
     }
 
     fun delete(person: Person) = viewModelScope.launch {
-        withContext(Dispatchers.IO) { deleteOwnPhoto(person.photoPath) }
         dao.delete(person)
+        withContext(Dispatchers.IO) { deleteOwnPhoto(person.photoPath) }
     }
 
     /**

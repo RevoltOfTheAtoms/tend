@@ -228,7 +228,7 @@ fun TodayScreen(profile: Profile, onEditProfile: () -> Unit) {
             onDismissRequest = { removing = null },
             title = { Text("Remove from routine?", style = MaterialTheme.typography.titleLarge) },
             text = { Text(task.title, style = MaterialTheme.typography.bodyLarge) },
-            confirmButton = { DeleteButton("Remove") { vm.delete(task); removing = null } },
+            confirmButton = { DeleteButton("Remove") { vm.delete(task); clearReminder(context, task.id); removing = null } },
             dismissButton = { TextButton(onClick = { removing = null }) { Text("Keep", color = Palette.Ink) } },
             containerColor = Palette.Paper,
         )

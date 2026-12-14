@@ -50,6 +50,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
@@ -132,18 +133,19 @@ fun LogScreen(profile: Profile, onOpenSummary: () -> Unit) {
     val observations by vm.observations.collectAsStateWithLifecycle()
     var draft by remember { mutableStateOf<Draft?>(null) }
     var deleting by remember { mutableStateOf<Observation?>(null) }
+    // At the largest text size two tiles a row break words ("somethin-g"), so use one.
+    val oneColumn = LocalDensity.current.fontScale >= 1.9f
     val recentCount = observations.count { it.date() >= LocalDate.now().minusDays(30) }
-    val full = GridItemSpan(2)
 
     LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
+        columns = GridCells.Fixed(if (oneColumn) 1 else 2),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        item(span = { full }) { ScreenHeader(title = "What happened?", inset = 8.dp) }
+        item(span = { GridItemSpan(maxLineSpan) }) { ScreenHeader(title = "What happened?", inset = 8.dp) }
 
-        item(span = { full }) {
+        item(span = { GridItemSpan(maxLineSpan) }) {
             TendCard(onClick = onOpenSummary, modifier = Modifier.padding(vertical = 8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconBadge("doctor", Palette.SageSoft, Palette.Sage)
@@ -165,14 +167,14 @@ fun LogScreen(profile: Profile, onOpenSummary: () -> Unit) {
             TendCard(onClick = { draft = Draft(c) }, padding = 16.dp) {
                 IconBadge(c.key, size = 36.dp)
                 Spacer(Modifier.height(16.dp))
-                // Two lines reserved in every tile, so one-line labels don't make shorter tiles.
-                Text(c.label, style = MaterialTheme.typography.bodyLarge, minLines = 2)
+                // Two lines reserved when tiles sit in pairs, so one-line labels don't make shorter tiles.
+                Text(c.label, style = MaterialTheme.typography.bodyLarge, minLines = if (oneColumn) 1 else 2)
             }
         }
 
         observations.groupBy { it.date() }.entries.take(14).forEach { (day, list) ->
-            item(span = { full }, key = "d$day") { SectionLabel(dayLabel(day), inset = 8.dp) }
-            items(list, key = { it.id }, span = { full }) { o -> ObservationRow(o, onClick = { draft = Draft(category(o.category), o) }, onLongPress = { deleting = o }) }
+            item(span = { GridItemSpan(maxLineSpan) }, key = "d$day") { SectionLabel(dayLabel(day), inset = 8.dp) }
+            items(list, key = { it.id }, span = { GridItemSpan(maxLineSpan) }) { o -> ObservationRow(o, onClick = { draft = Draft(category(o.category), o) }, onLongPress = { deleting = o }) }
         }
     }
 

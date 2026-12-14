@@ -1,0 +1,205 @@
+/* Colours, type and shapes copy the app: Palette in ui/theme/Theme.kt and TendCard in ui/Components.kt. */
+
+@font-face {
+  font-family: "Figtree";
+  src: url("fonts/figtree.ttf") format("truetype");
+  font-weight: 300 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+  --cream: light-dark(#f7f4ee, #161513);
+  --paper: light-dark(#fdfbf7, #1c1a18);
+  --raised: light-dark(#efe9df, #262421);
+  --ink: light-dark(#1f1b16, #efe9de);
+  --ink-soft: light-dark(#5e554a, #aaa398);
+  --muted: light-dark(#6e6558, #9a9388);
+  --sage: light-dark(#356857, #8cc2ad);
+  --sage-soft: light-dark(#e4ede7, #243530);
+  --line: light-dark(rgb(31 27 22 / 0.08), rgb(239 233 222 / 0.08));
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Set by the theme toggle; with no choice saved, the page follows the phone or computer setting. */
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 72px; }
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font: 400 17px/1.6 "Figtree", system-ui, sans-serif;
+  overflow-x: clip;
+}
+img { max-width: 100%; height: auto; display: block; }
+h1, h2, h3 { font-weight: 500; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+a { color: var(--sage); text-underline-offset: 3px; }
+a:focus-visible { outline: 2px solid var(--sage); outline-offset: 3px; border-radius: 4px; }
+
+.band, .nav, .hero {
+  /* Content is at most 1120px wide, with at least 5vw either side. */
+  padding-left: max(5vw, 16px, (100% - 1120px) / 2);
+  padding-right: max(5vw, 16px, (100% - 1120px) / 2);
+}
+.band { padding-top: clamp(48px, 8vw, 96px); padding-bottom: clamp(48px, 8vw, 96px); }
+
+/* Navigation */
+.nav {
+  position: sticky; top: 0; z-index: 1;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  height: 64px;
+  background: var(--cream);
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-size: 18px; font-weight: 600; }
+.brand img { border-radius: 8px; }
+/* Two tiers: quiet items (links, theme icon) 24 apart, then the two buttons 8 apart. */
+.nav nav { display: flex; align-items: center; gap: 8px; }
+.link { margin-right: 16px; color: var(--ink-soft); text-decoration: none; font-size: 15px; transition: color 160ms var(--ease); }
+.link:hover { color: var(--ink); }
+.theme {
+  display: grid; place-items: center;
+  width: 40px; height: 40px; padding: 0;
+  margin: 0 5px 0 -11px; /* the 18px icon sits 11px inside its 40px target; this keeps the visible gaps at 24 */
+  border: 0; border-radius: 10px;
+  background: transparent; color: var(--ink-soft); cursor: pointer;
+  transition: background-color 160ms var(--ease), color 160ms var(--ease);
+}
+.theme:hover { background: var(--raised); color: var(--ink); }
+.theme:focus-visible { outline: 2px solid var(--sage); outline-offset: 2px; }
+.github { gap: 8px; color: var(--ink-soft); }
+.github svg { flex: none; }
+.github:hover { color: var(--ink); }
+/* On phones the links go, and GitHub joins the theme icon as a plain icon. */
+@media (max-width: 720px) {
+  .link { display: none; }
+  .theme { margin: 0; }
+  .nav .button.github { width: 40px; padding: 0; background: transparent; border-color: transparent; }
+  .nav .button.github:hover { background: var(--raised); }
+  .github span { display: none; }
+}
+
+/* Buttons, like the app's filled sage button and its outlined one */
+.button {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 0 20px;
+  border-radius: 12px; border: 1px solid transparent;
+  background: var(--sage); color: var(--paper);
+  font-size: 16px; font-weight: 500; text-decoration: none;
+  transition: background-color 160ms var(--ease), transform 160ms var(--ease);
+}
+.button:hover { background: color-mix(in srgb, var(--sage) 88%, var(--ink)); }
+.button:active { transform: scale(0.98); }
+.button.quiet { background: var(--paper); color: var(--ink); border-color: var(--line); }
+.button.quiet:hover { background: var(--raised); }
+.button.small { min-height: 40px; padding: 0 16px; font-size: 15px; border-radius: 10px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* Hero: text on the left, the real Today screen rising from a sage panel on the right */
+.hero {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 72px); align-items: center;
+  padding-top: clamp(32px, 6vw, 64px);
+}
+.hero-text { display: grid; gap: 24px; }
+h1 { font-size: clamp(36px, 5vw, 60px); line-height: 1.06; letter-spacing: -0.02em; }
+.lead { font-size: clamp(18px, 1.6vw, 20px); line-height: 1.5; color: var(--ink-soft); max-width: 34em; }
+.meta { font-size: 14px; color: var(--muted); }
+.hero-picture {
+  background: var(--sage-soft);
+  border-radius: 20px;
+  padding: 48px 48px 0;
+  height: min(640px, 80vh); min-height: 440px;
+  overflow: hidden;
+  display: flex; justify-content: center;
+}
+.phone {
+  width: min(320px, 100%); height: auto; align-self: flex-start;
+  border-radius: 32px;
+  border: 8px solid #1f1b16; /* a phone is dark in both themes */
+  box-shadow: 0 8px 24px rgb(31 27 22 / 0.12);
+}
+@media (max-width: 860px) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .hero-picture { height: 480px; min-height: 0; padding: 32px 24px 0; }
+  .phone { width: 260px; }
+}
+
+/* Features: the app's tick ring marks each one */
+h2 { font-size: clamp(28px, 3.4vw, 40px); line-height: 1.15; letter-spacing: -0.015em; }
+.intro { margin-top: 16px; color: var(--ink-soft); max-width: 36em; }
+.features {
+  list-style: none; padding: 0; margin-top: 40px;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 32px 48px;
+}
+.features li { position: relative; padding-left: 44px; }
+.features li::before {
+  content: ""; position: absolute; left: 0; top: 0;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--sage);
+}
+/* The tick is a mask so it takes --paper, like the app's TickRing, in both themes. */
+.features li::after {
+  content: ""; position: absolute; left: 6px; top: 6px; width: 16px; height: 16px;
+  background: var(--paper);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.features h3 { font-size: 18px; line-height: 28px; }
+.features p { margin-top: 4px; font-size: 16px; color: var(--ink-soft); }
+
+/* Screens: four phones in a row, a sideways strip on small screens */
+.screens {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px;
+  padding-top: 0;
+}
+.screens figure { margin: 0; }
+.screens img { border-radius: 16px; border: 1px solid var(--line); background: var(--paper); }
+.screens figcaption { margin-top: 12px; font-size: 14px; line-height: 20px; color: var(--ink-soft); }
+@media (max-width: 860px) {
+  .screens {
+    display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
+    padding-bottom: 24px;
+  }
+  .screens figure { flex: 0 0 64%; max-width: 260px; scroll-snap-align: start; }
+}
+
+/* Privacy: the one full-width colour field */
+.privacy { background: var(--sage); color: var(--paper); }
+.privacy-text { margin-top: 16px; font-size: clamp(18px, 1.6vw, 20px); max-width: 34em; }
+
+/* Install */
+.install { display: grid; gap: 24px; }
+.steps {
+  margin: 0; padding: 0; list-style: none; counter-reset: step;
+  display: grid; gap: 12px; max-width: 40em;
+}
+.steps li {
+  counter-increment: step;
+  display: flex; gap: 16px; align-items: center;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 16px;
+  padding: 16px 20px;
+}
+.steps li::before {
+  content: counter(step);
+  flex: none; width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--sage-soft); color: var(--sage); font-size: 14px; font-weight: 600;
+}
+.note { font-size: 15px; color: var(--muted); max-width: 40em; }
+.caveat { margin-top: 40px; }
+
+.footer {
+  border-top: 1px solid var(--line);
+  padding-top: 32px; padding-bottom: 48px;
+  font-size: 14px; color: var(--muted);
+  display: grid; gap: 8px;
+}
+.footer a { color: var(--ink-soft); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

@@ -104,7 +104,7 @@ interface TendDao {
     suspend fun delete(person: Person)
 }
 
-@Database(entities = [RoutineTask::class, RoutineDone::class, Observation::class, Person::class], version = 2, exportSchema = false)
+@Database(entities = [RoutineTask::class, RoutineDone::class, Observation::class, Person::class], version = 2, exportSchema = true)
 abstract class TendDb : RoomDatabase() {
     abstract fun dao(): TendDao
 
