@@ -62,6 +62,10 @@ act push -j checks       # the CI job: scans, lint, tests, release build
 Jobs that talk to GitHub's own services (dependency review, dependency graph, CodeQL upload,
 attestation and the release itself) only run on GitHub.
 
+act can't show what only GitHub decides: who started a run, which runs wait for approval, what a
+bot's commit triggers, what counts as a pull request's check. A workflow change that depends on any
+of that isn't done until it has worked once on a real pull request.
+
 ## Changing dependencies
 
 Dependency verification fails the build on any library it has not seen. After changing
