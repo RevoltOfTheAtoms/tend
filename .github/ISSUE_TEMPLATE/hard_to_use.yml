@@ -1,0 +1,55 @@
+name: Something was hard to use
+description: "It works, but it was confusing, fiddly or took too long."
+labels: [hard-to-use, from-carer]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        If Tend made something harder than it should be, we want to know. There are no wrong answers here.
+        **This page is public.** Please leave out real names and health details about the person you care for.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Which part of Tend?
+      options:
+        - Today (daily routine)
+        - Reminders or notifications
+        - Evening check-in
+        - Log
+        - For the doctor
+        - Guide
+        - Support near you
+        - People
+        - Settings
+        - Getting started for the first time
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: trying
+    attributes:
+      label: What were you trying to do?
+      placeholder: Change the time of the morning medication reminder.
+    validations:
+      required: true
+  - type: textarea
+    id: hard
+    attributes:
+      label: What made it hard?
+      description: "For example, you couldn't find it, the words were unclear, the buttons were small, or it took too many steps."
+    validations:
+      required: true
+  - type: dropdown
+    id: when
+    attributes:
+      label: When were you using it? (optional)
+      description: "This helps us understand whether it's hard to use when you're in a hurry."
+      options:
+        - In a calm moment
+        - In a rush or a stressful moment
+        - Late at night or when tired
+        - "Doesn't matter"
+  - type: textarea
+    id: better
+    attributes:
+      label: What would have made it easier? (optional)

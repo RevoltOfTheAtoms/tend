@@ -1,5 +1,13 @@
 blank_issues_enabled: false
 contact_links:
+  # Anonymous form: uncomment these three lines once the CryptPad form exists,
+  # and paste its public link in place of the placeholder.
+  # - name: Share feedback anonymously
+  #   url: https://cryptpad.fr/form/#/PASTE-PUBLIC-LINK-HERE
+  #   about: "A short form that doesn't ask who you are. Nothing is posted publicly."
+  - name: Talk to other carers and the project
+    url: https://github.com/RevoltOfTheAtoms/tend/discussions/categories/feedback-from-carers
+    about: "Share what's helping, what's hard and what's missing."
   - name: Report a security problem
     url: https://github.com/RevoltOfTheAtoms/tend/security/advisories/new
     about: Report vulnerabilities privately, not as a public issue.

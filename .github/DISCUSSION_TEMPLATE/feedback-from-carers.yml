@@ -1,0 +1,27 @@
+title: "Feedback: "
+labels: [from-carer]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing. **This page is public**, so please leave out names and health details about the person you care for.
+        Rather not post in public? There's a short anonymous form linked in the pinned welcome post in this category.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: "What's this about?"
+      options:
+        - Something that helps
+        - "Something that's hard to use or confusing"
+        - "Something that's missing"
+        - Something that seems broken
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Tell us in your own words
+      description: A few sentences is plenty.
+    validations:
+      required: true
