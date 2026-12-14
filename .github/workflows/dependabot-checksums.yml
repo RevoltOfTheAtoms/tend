@@ -3,9 +3,11 @@ name: Dependency checksums
 # Dependabot can't update gradle/verification-metadata.xml, so its Gradle PRs always fail CI.
 # This regenerates the checksums on Linux (CI needs the Linux-only files) and commits them to the PR.
 # The build runs read-only; only the second job can write, and it never runs the new dependencies.
+# GitHub holds the checks on that bot commit until someone presses "Approve workflows to run" on the PR.
 on:
   pull_request:
     branches: [dev]
+    paths: ["gradle/libs.versions.toml", "**/*.gradle.kts", "gradle/wrapper/**"]
 
 permissions:
   contents: read
@@ -43,7 +45,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write # push the checksum file to the Dependabot branch
-      actions: write # start CI, which a push from this token doesn't trigger
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -52,9 +53,8 @@ jobs:
         with:
           name: verification-metadata
           path: ${{ runner.temp }}/checksums
-      - name: Commit only the checksum file, then run CI
+      - name: Commit only the checksum file
         env:
-          GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.head_ref }}
         run: |
           set -euo pipefail
@@ -64,4 +64,3 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Update dependency checksums for this Dependabot update" -- gradle/verification-metadata.xml
           git push origin "HEAD:$BRANCH"
-          gh workflow run ci.yml --ref "$BRANCH"

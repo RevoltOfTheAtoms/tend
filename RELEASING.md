@@ -78,8 +78,9 @@ Gradle only records the artifacts the current machine downloads. Some ship per o
 Windows run `act push -j checks` before pushing: it builds on Linux and names anything still missing.
 
 Dependabot's Gradle PRs get this done for them: the *Dependency checksums* workflow regenerates the
-file on Linux, commits it to the PR and starts CI. Review that commit's diff like any other before
-merging. If Dependabot later rebases the PR, the workflow runs again.
+file on Linux and commits it to the PR. GitHub then holds that commit's checks: press *Approve
+workflows to run* on the PR, and review the commit's diff like any other before merging. Dependabot
+stops rebasing a PR once another commit is on it; comment `@dependabot recreate` to start it afresh.
 
 ## CodeQL is paused
 

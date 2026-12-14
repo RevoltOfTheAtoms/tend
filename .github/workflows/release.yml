@@ -159,7 +159,7 @@ jobs:
             } > "$notes"
           else
             previous="$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --json tagName --jq '.[].tagName' \
-              | grep -E '^v[0-9]' | grep -v -- '-dev\.' | grep -vx "$GITHUB_REF_NAME" | head -1 || true)"
+              | grep -E '^v[0-9]' | grep -vx "$GITHUB_REF_NAME" | head -1 || true)"
             {
               echo "$section"
               if [ -n "$previous" ]; then echo; echo "**Full changelog:** [$previous...$GITHUB_REF_NAME]($repo/compare/$previous...$GITHUB_REF_NAME)"; fi
