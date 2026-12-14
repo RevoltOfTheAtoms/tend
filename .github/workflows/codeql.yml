@@ -1,11 +1,12 @@
 name: CodeQL
 
+# Paused until CodeQL reads Kotlin 2.5 (see RELEASING.md). Disabling it in the settings didn't stick,
+# so it only runs by hand. To resume, put these back under on:
+#   push: {branches: [main, dev]}
+#   pull_request:
+#   schedule: [{cron: "17 5 * * 1"}] # weekly, to catch newly published vulnerability patterns
 on:
-  push:
-    branches: [main, dev]
-  pull_request:
-  schedule:
-    - cron: "17 5 * * 1" # weekly, to catch newly published vulnerability patterns
+  workflow_dispatch:
 
 permissions:
   contents: read

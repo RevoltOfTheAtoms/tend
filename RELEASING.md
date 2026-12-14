@@ -89,12 +89,12 @@ once another commit is on it; comment `@dependabot recreate` to start it afresh.
 
 ## CodeQL is paused
 
-CodeQL cannot read Kotlin 2.5 yet, so its workflow is disabled in the repository settings
-(the file stays). Support is merged in [github/codeql#23328](https://github.com/github/codeql/pull/23328)
+CodeQL cannot read Kotlin 2.5 yet, so its workflow only runs by hand (disabling it in the
+settings didn't stick). Support is merged in [github/codeql#23328](https://github.com/github/codeql/pull/23328)
 but not yet in a release: CodeQL 2.27.6 (December 2026) still stops at Kotlin 2.4.2.
 Once a CodeQL release supports Kotlin 2.5 and Dependabot has bumped `github/codeql-action`:
 
-1. Run `gh workflow enable codeql.yml`, then push a commit to start it
+1. Put the push, pull request and weekly triggers back in `codeql.yml` (its header lists them)
 2. Put the CodeQL badge back in `README.md` and make `Analyze Kotlin` a required check on `main`
 
 ## Releasing
