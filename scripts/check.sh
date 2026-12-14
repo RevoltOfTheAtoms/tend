@@ -60,7 +60,7 @@ if [ -f .git/info/forbidden-words ]; then
   done < .git/info/forbidden-words
 fi
 # Personal email addresses never go public: every author and committer must use a no-reply address.
-exposed=$(git log --all --format='%h %ae%n%h %ce' | grep -v -E ' ([0-9]+\+)?[A-Za-z0-9-]+@users\.noreply\.github\.com$| noreply@anthropic\.com$| noreply@github\.com$| [0-9]+\+dependabot\[bot\]@users\.noreply\.github\.com$' | sort -u || true)
+exposed=$(git log --all --format='%h %ae%n%h %ce' | grep -v -E ' ([0-9]+\+)?[A-Za-z0-9-]+@users\.noreply\.github\.com$| noreply@anthropic\.com$| noreply@github\.com$| [0-9]+\+(dependabot|github-actions)\[bot\]@users\.noreply\.github\.com$' | sort -u || true)
 [ -n "$exposed" ] && leaks="$leaks"$'\n'"commits with a non no-reply email (set: git config user.email <id>+<login>@users.noreply.github.com):"$'\n'"$exposed"
 if [ -n "${leaks//[$'\n']/}" ]; then
   printf '%s\n' "$leaks"; echo "Remove these before committing."; exit 1
