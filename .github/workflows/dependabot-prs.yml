@@ -20,7 +20,7 @@ concurrency:
 jobs:
   auto-merge:
     name: Merge once CI passes
-    if: github.actor == 'dependabot[bot]'
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -33,7 +33,8 @@ jobs:
 
   regenerate:
     name: Regenerate checksums
-    if: github.actor == 'dependabot[bot]' && startsWith(github.head_ref, 'dependabot/gradle/')
+    # Skips the run its own commit starts (actor github-actions[bot]), which would find nothing to change.
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.actor != 'github-actions[bot]' && startsWith(github.head_ref, 'dependabot/gradle/')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
