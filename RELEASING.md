@@ -102,6 +102,8 @@ Once a CodeQL release supports Kotlin 2.5 and Dependabot has bumped `github/code
      `dev` commits under new IDs, and the next pull request from `dev` would show them again.
    - Settings, Rules: a tag ruleset on `refs/tags/v*` blocking deletion and updates, so a published
      version always points at the code it was built from.
+   - Settings, Pages: set Source to *GitHub Actions*, then in Settings, Environments limit
+     `github-pages` to `main`. The *Website* workflow publishes `site/` whenever a release changes it.
 2. Bug sweep on `dev`, before anything else. Install a Tend dev build (see *Test builds* below)
    and go through every screen in light and dark theme: setup, Today, Log, Guide, People,
    Settings, About and the tour. Then retest whatever changed since the last release, plus the
