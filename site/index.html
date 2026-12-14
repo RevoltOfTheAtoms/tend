@@ -84,12 +84,12 @@
   <section class="band install" id="install">
     <h2>Install Tend</h2>
     <ol class="steps">
-      <li>On an Android 8.0 or newer phone, open the releases page</li>
-      <li>Download the APK of the newest Tend version</li>
+      <li>On an Android 8.0 or newer phone, open the latest release</li>
+      <li>Download the APK listed under it</li>
       <li>Open it and allow the install</li>
     </ol>
     <div class="actions">
-      <a class="button" href="https://github.com/RevoltOfTheAtoms/tend/releases">Open the releases page</a>
+      <a class="button" id="latest" href="https://github.com/RevoltOfTheAtoms/tend/releases">Open the latest release</a>
       <a class="button quiet" href="https://github.com/RevoltOfTheAtoms/tend/blob/main/CHANGELOG.md">What's new</a>
     </div>
     <p class="note">Tend is in alpha. It works day to day, but screens and stored data may still change between versions.
@@ -116,6 +116,16 @@
     localStorage.setItem("theme", next);
     toggle.setAttribute("aria-pressed", next === "dark");
   });
+
+  // Point the install button at the newest release (tag v*), skipping the tend-dev test build. GitHub's
+  // /releases/latest can't be used: it skips pre-releases, and every alpha is one. Offline, it keeps the list.
+  fetch("https://api.github.com/repos/RevoltOfTheAtoms/tend/releases?per_page=20")
+    .then(r => r.ok ? r.json() : [])
+    .then(releases => {
+      const newest = releases.find(r => r.tag_name.startsWith("v"));
+      if (newest) document.getElementById("latest").href = newest.html_url;
+    })
+    .catch(() => {});
 </script>
 </body>
 </html>
