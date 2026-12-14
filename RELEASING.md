@@ -77,6 +77,10 @@ Gradle only records the artifacts the current machine downloads. Some ship per o
 (for example `aapt2-<version>-linux.jar` / `-osx.jar` / `-windows.jar`), so after regenerating on
 Windows run `act push -j checks` before pushing: it builds on Linux and names anything still missing.
 
+Dependabot's Gradle PRs get this done for them: the *Dependency checksums* workflow regenerates the
+file on Linux, commits it to the PR and starts CI. Review that commit's diff like any other before
+merging. If Dependabot later rebases the PR, the workflow runs again.
+
 ## CodeQL is paused
 
 CodeQL cannot read Kotlin 2.5 yet, so its workflow is disabled in the repository settings
