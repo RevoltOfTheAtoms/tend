@@ -48,7 +48,9 @@ from a clone of google/oss-fuzz: `python infra/helper.py build_fuzzers --externa
 `python infra/helper.py run_fuzzer --external <path to tend> CleanInputFuzzer`. A crash it finds is
 saved as a file that `reproduce` replays.
 
-Run the GitHub workflows locally before pushing, with [act](https://github.com/nektos/act).
+Optionally, run the GitHub workflows locally before pushing, with [act](https://github.com/nektos/act).
+You can skip this: the same checks run on every pull request. It is most useful after changing
+`.github/` or dependencies, to catch problems before CI does.
 It needs Docker; on Windows both live inside WSL, so run it from a WSL shell in the repo folder
 (`.actrc` already picks the runner image):
 
