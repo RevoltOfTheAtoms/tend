@@ -11,7 +11,7 @@ Smaller fixes share one "Bug fixes" line, only if the version has some. Changes 
 are left out. The sections under them have the full
 detail, for the release notes.
 
-## [0.3.2-alpha] - unreleased
+## [0.3.2-alpha] - 2026-12-14
 
 - Large text fits better across the app
 - Removed routine items no longer leave their reminder showing
@@ -35,6 +35,15 @@ detail, for the release notes.
   Before, a stale reminder stayed, and its Done button pointed at an item that no longer existed.
 - Changing a person's photo deletes the old photo only after the new row is saved, and a failed save
   removes the new copy instead. Deleting a person removes the row before the photo.
+
+### Project
+
+- A one-page website in `site/`, published to GitHub Pages from `main` by the *Website* workflow.
+- *Tend exp*, a separate build for trying an idea on a phone (`-PexpBuild=<idea>`), and the steps
+  for experiments in `CONTRIBUTING.md`.
+- The project's rules moved into `CONTRIBUTING.md` for people and agents alike; `CLAUDE.md` keeps
+  only what is specific to agents.
+- The Room database schema is exported to `app/schemas`, so future migrations can be checked.
 
 ## [0.3.1-alpha] - 2026-12-12
 
