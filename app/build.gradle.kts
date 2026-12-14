@@ -11,8 +11,8 @@ android {
     }
 
     defaultConfig {
-        // -PdevBuild=true makes "Tend dev", a test build from the dev branch; -PexpBuild=true makes "Tend exp",
-        // for trying an exp/ branch. Each installs next to Tend with its own data.
+        // -PdevBuild=true makes "Tend dev", a test build from the dev branch; -PexpBuild=<idea> makes "Tend exp",
+        // for trying the exp/<idea> branch. Each installs next to Tend with its own data.
         val testBuild = when {
             providers.gradleProperty("expBuild").isPresent -> "exp"
             providers.gradleProperty("devBuild").isPresent -> "dev"
@@ -29,7 +29,12 @@ android {
                 "tendVersion '$it' is not MAJOR.MINOR.PATCH with an optional -label"
             }
         }
-        versionName = if (testBuild == null) tendVersion else "${tendVersion.substringBefore('-')}-$testBuild"
+        // Tend exp names its idea in the version (Settings shows it), so you can tell which experiment is installed.
+        val idea = providers.gradleProperty("expBuild").orNull?.takeIf { testBuild == "exp" && it != "true" }?.also {
+            require(Regex("[a-z0-9-]+").matches(it)) { "expBuild '$it' must be the idea's name: lowercase letters, digits and -" }
+        }
+        versionName = if (testBuild == null) tendVersion
+        else "${tendVersion.substringBefore('-')}-$testBuild" + (idea?.let { ".$it" } ?: "")
         // What's new reads the CHANGELOG section of the version being worked on, also in dev builds.
         buildConfigField("String", "TEND_VERSION", "\"$tendVersion\"")
         // Shown next to the version in Settings, so a build can be traced to its commit.

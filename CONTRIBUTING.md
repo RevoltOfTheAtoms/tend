@@ -42,10 +42,21 @@ else is very welcome.
 
 ## Trying out an idea
 
-For a design idea that needs to be felt on a phone before deciding, branch `exp/<idea>` from `dev`.
-Build it with `./gradlew assembleDebug -PexpBuild=true`: it installs as *Tend exp*, next to Tend and
-Tend dev with its own data. If the idea is kept, it merges into `dev`; if not, the branch is deleted.
-Small or obvious changes go straight to `dev` as usual.
+For a design idea that needs to be felt on a phone before deciding. Small or obvious changes go
+straight to `dev` as usual.
+
+1. Branch `exp/<idea>` from `dev`. The first commit message opens with the one question the
+   experiment answers, such as "Is one type dropdown clearer than six buttons?"
+2. Build it with `./gradlew assembleDebug -PexpBuild=<idea>`. It installs as *Tend exp*, next to Tend
+   and Tend dev with its own data, and Settings shows the idea in its version (`0.3.2-exp.<idea>`).
+   Tend exp holds one experiment at a time, so try them one after another.
+3. Compare it with Tend dev, both loaded with the demo profile rather than real data:
+   `adb shell am start -n app.tend.exp/app.tend.DemoDataActivity` (and `app.tend.dev/...` for Tend dev).
+4. Decide within about a week, before the branch drifts from `dev`:
+   - **Keep**: it merges into `dev` once the current PATCH release is out, and ships in the next MINOR.
+   - **Drop**: delete the branch and add a line under *Dropped ideas* saying why, so it is not tried again by accident.
+
+Dropped ideas: none yet.
 
 [RELEASING.md](RELEASING.md) covers the checks, dependencies, dev test builds and releases in full.
 
