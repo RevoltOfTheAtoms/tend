@@ -60,7 +60,7 @@ act push -j checks       # the CI job: scans, lint, tests, release build
 ```
 
 Jobs that talk to GitHub's own services (dependency review, dependency graph, CodeQL upload,
-attestation and the draft release) only run on GitHub.
+attestation and the release itself) only run on GitHub.
 
 ## Changing dependencies
 
@@ -77,10 +77,11 @@ Gradle only records the artifacts the current machine downloads. Some ship per o
 (for example `aapt2-<version>-linux.jar` / `-osx.jar` / `-windows.jar`), so after regenerating on
 Windows run `act push -j checks` before pushing: it builds on Linux and names anything still missing.
 
-Dependabot's Gradle PRs get this done for them: the *Dependency checksums* workflow regenerates the
-file on Linux and commits it to the PR. GitHub then holds that commit's checks: press *Approve
-workflows to run* on the PR, and review the commit's diff like any other before merging. Dependabot
-stops rebasing a PR once another commit is on it; comment `@dependabot recreate` to start it afresh.
+Dependabot's PRs need none of this: the *Dependabot* workflow regenerates the file on Linux for its
+Gradle PRs, commits it to the PR, and merges every Dependabot PR into `dev` once CI passes. The next
+Tend dev build then tests them like any other change. Until one checksum commit has been
+merged, GitHub holds its checks: press *Approve workflows to run* on the PR. Dependabot stops rebasing a PR
+once another commit is on it; comment `@dependabot recreate` to start it afresh.
 
 ## CodeQL is paused
 
@@ -103,6 +104,8 @@ Once a CodeQL release supports Kotlin 2.5 and Dependabot has bumped `github/code
    - Settings, Branches: protect `main` and `dev` and require the CI check (and CodeQL once it runs
      again). On `main` also require ClusterFuzzLite and a pull request, and apply the rules to admins too. `dev` lets
      admins push directly, since a new commit has no CI result until after the push.
+   - Settings, Actions, General: require approval for first-time contributors (not all outside
+     contributors), so the Dependabot workflow's commits run CI without a click once one has merged.
    - Settings, General: allow merge commits only. Squash or rebase would give `main` copies of the
      `dev` commits under new IDs, and the next pull request from `dev` would show them again.
    - Settings, Rules: a tag ruleset on `refs/tags/v*` blocking deletion and updates, so a published
@@ -117,29 +120,22 @@ Once a CodeQL release supports Kotlin 2.5 and Dependabot has bumped `github/code
    open the NHS 24, NHS inform and Care Information Scotland links in a browser (lychee checks the rest, but those sites refuse
    it), and update the checked date at the top of each file. Fix what turns up on `dev`, with a line for
    families in `CHANGELOG.md`.
-3. Open a pull request from `dev` into `main`, merge it once CI passes, and tag `main` from then on.
-   Set the version in `gradle.properties` (`tendVersion`), using [semantic versioning](https://semver.org):
+3. Set the version in `gradle.properties` (`tendVersion`), using [semantic versioning](https://semver.org):
    MAJOR.MINOR.PATCH, plus a label such as `-alpha`, `-beta.2` or `-rc.1` before 1.0 is stable.
    Most releases bump PATCH (fixes and small changes); MINOR waits for a release with enough new
    to be worth it, and only the maintainer decides that.
    This is the only place the version lives; the app's About and Settings screens show it with the commit.
    Add a `## [<version>] - YYYY-MM-DD` section to `CHANGELOG.md` saying what's new for the people
    using Tend; the checks refuse a version without one (and a release tag while it still says
-   `unreleased`), and the release uses it as its notes. Commit both on `dev` before the pull request.
-4. Run `scripts/check.sh full` locally.
-5. Tag `main` and push: `git switch main && git pull && git tag -s v0.2.1-alpha -m "Tend 0.2.1-alpha" && git push origin v0.2.1-alpha`
-   (`-s` signs the tag; drop it if you have no signing key set up). The tag must be `v` plus
-   `tendVersion` exactly: the pre-push hook and the release workflow both refuse a mismatch.
-6. The release workflow runs the full checks, waits for your approval,
-   builds and signs the APK and app bundle, refuses a debug-signed build, writes `SHA256SUMS.txt`,
-   attests provenance and opens a **draft** release with the changelog section as its notes, marked
-   pre-release when the version has a label.
-7. Install the APK from the draft on a real phone, then publish the release.
-   Verify a download with `gh attestation verify Tend-v0.2.1-alpha.apk --repo <owner>/tend`.
-   The draft stays hidden until you publish it, so it can wait while dev builds go out.
-8. Bring `dev` level with `main` so the merge commit isn't left behind:
-   `git switch dev && git pull && git merge --ff-only origin/main && git push`
-   (if `dev` has moved on, use `git merge origin/main` instead).
+   `unreleased`), and the release uses it as its notes. Commit both on `dev` and push.
+4. Run `scripts/release.sh` on `dev` (Git Bash on Windows). It refuses to start on a dirty or
+   unpushed `dev`, without a dated changelog section, or when the tag already exists. Then it opens
+   the pull request from `dev` into `main`, merges it once its checks pass, tags `main` with
+   `v<tendVersion>` and brings `dev` level with `main` again.
+5. Approve the release run (the script prints the link). It runs the full checks, builds and signs
+   the APK and app bundle, refuses a debug-signed build, writes `SHA256SUMS.txt`, attests provenance
+   and publishes the release with the changelog section as its notes, marked pre-release when the
+   version has a label. Verify a download with `gh attestation verify Tend-v<version>.apk --repo <owner>/tend`.
 
 Local builds without the secrets are signed with the debug key and are for testing only.
 
@@ -148,9 +144,7 @@ Local builds without the secrets are signed with the debug key and are for testi
 To put the current `dev` on a phone before a release: on GitHub, open **Actions > Release > Run
 workflow**, choose `dev`, and run it (or `gh workflow run release.yml --ref dev`). No tag is needed.
 
-The workflow refuses to start unless CI has already passed on that commit. It then runs the quick
-checks (every security gate), waits for
-the same approval, and replaces the single **Tend dev** pre-release (tag `tend-dev`). The Releases
+It runs the quick checks (every security gate), waits for the same approval, and replaces the single **Tend dev** pre-release (tag `tend-dev`). The Releases
 page therefore lists each version once, plus one current test build.
 
 Its APK installs as *Tend dev* (`app.tend.dev`), next to Tend and with its own data, so testing

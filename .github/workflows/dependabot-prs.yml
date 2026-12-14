@@ -1,22 +1,36 @@
-name: Dependency checksums
+name: Dependabot
 
+# Dependabot's pull requests merge themselves into dev once CI passes; the next Tend dev build tests them.
+#
 # Dependabot can't update gradle/verification-metadata.xml, so its Gradle PRs always fail CI.
 # This regenerates the checksums on Linux (CI needs the Linux-only files) and commits them to the PR.
-# The build runs read-only; only the second job can write, and it never runs the new dependencies.
-# GitHub holds the checks on that bot commit until someone presses "Approve workflows to run" on the PR.
+# The build runs read-only; only the commit job can write, and it never runs the new dependencies.
+# Until a bot commit has been merged once, GitHub holds the checks on it: "Approve workflows to run" on the PR.
 on:
   pull_request:
     branches: [dev]
-    paths: ["gradle/libs.versions.toml", "**/*.gradle.kts", "gradle/wrapper/**"]
 
 permissions:
   contents: read
 
 concurrency:
-  group: checksums-${{ github.head_ref }}
+  group: dependabot-${{ github.head_ref }}
   cancel-in-progress: true
 
 jobs:
+  auto-merge:
+    name: Merge once CI passes
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.html_url }}
+        run: gh pr merge --auto --merge "$PR"
+
   regenerate:
     name: Regenerate checksums
     if: github.actor == 'dependabot[bot]' && startsWith(github.head_ref, 'dependabot/gradle/')
