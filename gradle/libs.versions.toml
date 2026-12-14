@@ -8,7 +8,7 @@ lifecycle = "2.11.1"
 coreKtx = "1.19.1"
 iconsCore = "1.7.8"
 room = "2.8.5"
-coil = "3.6.3"
+coil = "3.7.0"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
