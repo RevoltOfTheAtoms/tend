@@ -11,9 +11,10 @@ Smaller fixes share one "Bug fixes" line, only if the version has some. Changes 
 are left out. The sections under them have the full
 detail, for the release notes.
 
-## [0.3.3-alpha] - unreleased
+## [0.3.3-alpha] - 2026-12-15
 
 - For the doctor now lists every written note, none left out
+- Bug fixes
 
 ### For the doctor
 
@@ -240,7 +241,7 @@ The first alpha.
 - **People**: family and friends with photos and things to talk about.
 - Light and dark themes. Everything stays on the phone.
 
-[0.3.3-alpha]: https://github.com/RevoltOfTheAtoms/tend/compare/v0.3.2-alpha...dev
+[0.3.3-alpha]: https://github.com/RevoltOfTheAtoms/tend/compare/v0.3.2-alpha...v0.3.3-alpha
 [0.3.2-alpha]: https://github.com/RevoltOfTheAtoms/tend/compare/v0.3.1-alpha...v0.3.2-alpha
 [0.3.1-alpha]: https://github.com/RevoltOfTheAtoms/tend/compare/v0.3.0-alpha...v0.3.1-alpha
 [0.3.0-alpha]: https://github.com/RevoltOfTheAtoms/tend/compare/v0.2.1-alpha...v0.3.0-alpha
