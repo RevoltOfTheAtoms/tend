@@ -13,7 +13,16 @@ detail, for the release notes.
 
 ## [0.3.3-alpha] - unreleased
 
+- Save a copy of everything, and restore it on any phone
 - For the doctor now lists every written note, none left out
+
+### Save a copy
+
+- Settings, Your data: *Save a copy* writes every note, routine item, tick, person, photo and setting
+  to one zip file wherever you choose. *Restore from a copy* checks the whole file first, says when it
+  was saved and what it holds, and replaces this phone's data only once you agree.
+- The file isn't locked, and Tend says so when saving. A copy from a newer Tend is refused with a
+  note to update first, never half-read.
 
 ### For the doctor
 

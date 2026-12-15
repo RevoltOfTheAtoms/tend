@@ -25,6 +25,8 @@ room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
 room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 junit = { module = "junit:junit", version = "4.13.2" }
+# Android has org.json built in, but only as stubs in JVM unit tests; this is the real one, for tests only.
+org-json = { module = "org.json:json", version = "20250517" }
 coil-compose ={ module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 # Patched versions of libraries that AGP and Room bring into the build tools (never the APK).
 # Applied as constraints in build.gradle.kts and app/build.gradle.kts; drop each once upstream catches up.

@@ -48,8 +48,10 @@ advice for hard moments and the people in their life in one calm place.
 - **Support near you**: pick where you live and Tend lists who to call: emergency and urgent numbers, dementia helplines, support for carers, ways to get a break, trusted health information and, for Lewy body or frontotemporal dementia, the charity that specialises in it. Tap to call or open the website. England, Scotland, Wales and Northern Ireland so far; other countries can be added by anyone.
 - **People**: photos and things to talk about, to look through together.
 - **Settings**: theme, reminders and the evening check-in, plus *What's new* and the exact version in *About*.
+- **Save a copy**: everything in Tend in one file you keep, to restore on this phone or a new one.
 
-Everything stays on the phone. There is no account, nothing is uploaded and Google backup is off.
+Everything stays on the phone. There is no account, nothing is uploaded and Google backup is off: a copy
+only exists if you save one, and it goes where you choose.
 Tend's only permissions are for reminders.
 
 Tend's guidance is general caregiving support, not medical advice. If you're worried about someone's health, speak to their doctor, or use *Support near you*.
@@ -80,7 +82,8 @@ CI pipeline, security gates and release process.
 ## Privacy and security
 
 Every text field is sanitised as you type, when it's saved and when it's read back. All input
-handling is fuzzed by ClusterFuzzLite. See [SECURITY.md](SECURITY.md) to report a vulnerability.
+handling is fuzzed by ClusterFuzzLite. A saved copy is a plain zip file, not locked, so keep it
+somewhere private; restoring one checks every value in it like any other input. See [SECURITY.md](SECURITY.md) to report a vulnerability.
 
 ## Feedback and contributing
 

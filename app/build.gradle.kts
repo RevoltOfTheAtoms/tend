@@ -108,6 +108,7 @@ dependencies {
     ksp(libs.room.compiler)
     implementation(libs.coil.compose)
     testImplementation(libs.junit)
+    testImplementation(libs.org.json)
     // Same patched build-tool versions as the root buildscript, for the lint runner and Room's KSP processor.
     constraints {
         libs.bundles.build.tool.patches.get().forEach {
