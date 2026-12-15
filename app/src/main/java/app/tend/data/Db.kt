@@ -102,15 +102,6 @@ interface TendDao {
 
     @Delete
     suspend fun delete(person: Person)
-
-    // For saving and restoring a copy (data/Backup.kt): every row as stored, and a way to empty each table.
-    @Query("SELECT * FROM RoutineDone") suspend fun allDone(): List<RoutineDone>
-    @Query("SELECT * FROM Observation ORDER BY at") suspend fun allObservations(): List<Observation>
-    @Query("SELECT * FROM Person") suspend fun allPeople(): List<Person>
-    @Query("DELETE FROM RoutineDone") suspend fun clearDone()
-    @Query("DELETE FROM RoutineTask") suspend fun clearTasks()
-    @Query("DELETE FROM Observation") suspend fun clearObservations()
-    @Query("DELETE FROM Person") suspend fun clearPeople()
 }
 
 @Database(entities = [RoutineTask::class, RoutineDone::class, Observation::class, Person::class], version = 2, exportSchema = true)

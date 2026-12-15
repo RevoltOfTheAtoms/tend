@@ -11,23 +11,9 @@ Smaller fixes share one "Bug fixes" line, only if the version has some. Changes 
 are left out. The sections under them have the full
 detail, for the release notes.
 
-## [0.4.0-alpha] - unreleased
+## [0.3.3-alpha] - unreleased
 
-- Save a copy of everything, and restore it on any phone
-- Lock a saved copy with a password if you like
 - For the doctor now lists every written note, none left out
-
-### Save a copy
-
-- Settings, Your data: *Save a copy* writes every note, routine item, tick, person, photo and setting
-  to one zip file wherever you choose. *Restore from a copy* checks the whole file first, says when it
-  was saved and what it holds, and replaces this phone's data only once you agree.
-- Saving asks whether to lock the copy with a password. A locked copy is a standard
-  [age](https://age-encryption.org) file (password mode: scrypt, ChaCha20-Poly1305), written by the
-  open-source [kage](https://github.com/android-password-store/kage) library, so age or rage on a
-  computer can open it too. Restoring a locked copy asks for the password. A forgotten password can't
-  be recovered, and the dialog says so. A copy saved without one is a plain zip, and Tend says so.
-- A copy from a newer Tend is refused with a note to update first, never half-read.
 
 ### For the doctor
 
@@ -254,7 +240,7 @@ The first alpha.
 - **People**: family and friends with photos and things to talk about.
 - Light and dark themes. Everything stays on the phone.
 
-[0.4.0-alpha]: https://github.com/RevoltOfTheAtoms/tend/compare/v0.3.2-alpha...dev
+[0.3.3-alpha]: https://github.com/RevoltOfTheAtoms/tend/compare/v0.3.2-alpha...dev
 [0.3.2-alpha]: https://github.com/RevoltOfTheAtoms/tend/compare/v0.3.1-alpha...v0.3.2-alpha
 [0.3.1-alpha]: https://github.com/RevoltOfTheAtoms/tend/compare/v0.3.0-alpha...v0.3.1-alpha
 [0.3.0-alpha]: https://github.com/RevoltOfTheAtoms/tend/compare/v0.2.1-alpha...v0.3.0-alpha

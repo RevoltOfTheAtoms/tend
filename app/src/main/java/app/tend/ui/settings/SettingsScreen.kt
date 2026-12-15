@@ -188,8 +188,6 @@ fun SettingsScreen(
         item { SectionLabel("Your data", inset = 8.dp) }
         item {
             TendCard(padding = 0.dp, modifier = Modifier.fillMaxWidth()) {
-                CopyRows()
-                HorizontalDivider(color = Palette.Line, modifier = Modifier.padding(start = 56.dp))
                 SettingsRow(
                     icon = Icons.Outlined.DeleteForever,
                     title = "Delete everything",
@@ -232,7 +230,7 @@ fun SettingsScreen(
 }
 
 @Composable
-internal fun SettingsRow(
+private fun SettingsRow(
     icon: ImageVector,
     title: String,
     subtitle: String,
