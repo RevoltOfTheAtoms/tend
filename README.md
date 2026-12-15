@@ -82,8 +82,9 @@ CI pipeline, security gates and release process.
 ## Privacy and security
 
 Every text field is sanitised as you type, when it's saved and when it's read back. All input
-handling is fuzzed by ClusterFuzzLite. A saved copy can be locked with a password (AES-256-GCM;
-the key comes from the password through PBKDF2, and a forgotten password can't be recovered). Without
+handling is fuzzed by ClusterFuzzLite. A saved copy can be locked with a password: it is then a standard
+[age](https://age-encryption.org) file, written by the open-source kage library, and a forgotten
+password can't be recovered. Without
 one it is a plain zip file, so keep it somewhere private. Restoring checks every value in a copy like
 any other input. See [SECURITY.md](SECURITY.md) to report a vulnerability.
 

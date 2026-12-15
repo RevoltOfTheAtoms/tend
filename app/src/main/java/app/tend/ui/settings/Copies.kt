@@ -42,7 +42,6 @@ import app.tend.ui.VSpace
 import app.tend.ui.log.notes
 import app.tend.ui.theme.Palette
 import kotlinx.coroutines.launch
-import java.io.InputStream
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -85,8 +84,7 @@ fun CopyRows() {
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             runCatching {
-                val head = context.contentResolver.openInputStream(uri)!!.use { it.firstBytes(8) }
-                if (isLocked(head)) { unlocking = uri; null } else context.contentResolver.openInputStream(uri)!!.use { app.readCopy(it) }
+                if (context.contentResolver.openInputStream(uri)!!.use(::isLocked)) { unlocking = uri; null } else context.contentResolver.openInputStream(uri)!!.use { app.readCopy(it) }
             }
                 .onSuccess { if (it != null) restoring = it }
                 .onFailure { say((it as? BackupException)?.message ?: "That file couldn't be opened.") }
@@ -115,7 +113,7 @@ fun CopyRows() {
                 password = chosen
                 wantsLock = chosen != null
                 val day = LocalDate.now()
-                save.launch(if (chosen != null) "Tend copy $day (locked).tend" else "Tend copy $day.zip")
+                save.launch(if (chosen != null) "Tend copy $day.age" else "Tend copy $day.zip")
             },
         )
     }
@@ -247,16 +245,4 @@ fun copyDescription(backup: Backup, zone: ZoneId = ZoneId.systemDefault()): Stri
         ?.let { "Saved " + Instant.ofEpochMilli(it).atZone(zone).format(DateTimeFormatter.ofPattern("d MMMM yyyy")) } ?: "This copy"
     val people = if (backup.people.size == 1) "1 person" else "${backup.people.size} people"
     return "$saved: ${notes(backup.notes.size)}, $people"
-}
-
-/** Up to [n] bytes from the start; InputStream.readNBytes needs Android 13. */
-private fun InputStream.firstBytes(n: Int): ByteArray {
-    val out = ByteArray(n)
-    var got = 0
-    while (got < n) {
-        val read = read(out, got, n - got)
-        if (read < 0) break
-        got += read
-    }
-    return out.copyOf(got)
 }

@@ -73,8 +73,15 @@ class TendApp : Application() {
      */
     suspend fun readCopy(input: InputStream, password: String? = null): Backup = withContext(Dispatchers.IO) {
         photoDir.mkdirs()
-        val zip = if (password != null) unlock(input, password).inputStream() else input
-        val backup = readBackup(zip) { File(photoDir, "${UUID.randomUUID()}.img") }
+        val backup = if (password == null) readBackup(input) { File(photoDir, "${UUID.randomUUID()}.img") } else {
+            val opened = File.createTempFile("copy", ".zip", cacheDir) // app-private, and gone before this returns
+            try {
+                unlock(input, password, opened)
+                opened.inputStream().use { zip -> readBackup(zip) { File(photoDir, "${UUID.randomUUID()}.img") } }
+            } finally {
+                opened.delete()
+            }
+        }
         backup.copy(people = backup.people.map { p ->
             val decodable = p.photoPath != null &&
                 BitmapFactory.Options().apply { inJustDecodeBounds = true }.also { BitmapFactory.decodeFile(p.photoPath, it) }.outWidth > 0

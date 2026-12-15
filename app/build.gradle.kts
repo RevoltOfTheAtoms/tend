@@ -107,10 +107,12 @@ dependencies {
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
     implementation(libs.coil.compose)
+    implementation(libs.kage)
     testImplementation(libs.junit)
     testImplementation(libs.org.json)
     // Same patched build-tool versions as the root buildscript, for the lint runner and Room's KSP processor.
     constraints {
+        implementation(libs.kage.bcprov)
         libs.bundles.build.tool.patches.get().forEach {
             ksp(it)
             add("androidLintTool", it)
