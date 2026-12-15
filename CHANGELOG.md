@@ -13,7 +13,7 @@ detail, for the release notes.
 
 ## [0.3.3-alpha] - 2026-12-15
 
-- For the doctor now lists every written note, none left out
+- For the doctor now lists every written note
 - Editing an old note now keeps its date
 
 ### For the doctor

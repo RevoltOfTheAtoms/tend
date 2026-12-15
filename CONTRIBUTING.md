@@ -1,7 +1,7 @@
 # Contributing to Tend
 
-Thanks for helping. Tend is used by families looking after someone with dementia, so changes aim
-to be calm, clear and private: nothing leaves the phone.
+Thanks for helping. Tend is used by families looking after someone with dementia, so changes
+should keep it clear and easy to follow, and keep everything on the phone.
 
 ## Before you start
 
@@ -89,7 +89,7 @@ else is very welcome.
 
 ## Trying out an idea
 
-For a design idea that needs to be felt on a phone before deciding. Small or obvious changes go
+Use this for a design idea you need to try on a phone before deciding. Small or obvious changes go
 straight to `dev` as usual.
 
 1. Branch `exp/<idea>` from `dev`. The first commit message opens with the one question the
