@@ -1,6 +1,7 @@
 # Security policy
 
-Tend stores notes about a vulnerable person, so security reports are taken seriously.
+Tend stores notes about a vulnerable person, so any way for someone else to read or change them
+is a security problem.
 
 ## Reporting a vulnerability
 
