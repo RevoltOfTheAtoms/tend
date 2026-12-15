@@ -21,8 +21,10 @@ detail, for the release notes.
 - Settings, Your data: *Save a copy* writes every note, routine item, tick, person, photo and setting
   to one zip file wherever you choose. *Restore from a copy* checks the whole file first, says when it
   was saved and what it holds, and replaces this phone's data only once you agree.
-- The file isn't locked, and Tend says so when saving. A copy from a newer Tend is refused with a
-  note to update first, never half-read.
+- Saving asks whether to lock the copy with a password (AES-256-GCM, key from PBKDF2-HMAC-SHA256,
+  600,000 rounds, all built into Android). Restoring a locked copy asks for it. A forgotten password
+  can't be recovered, and the dialog says so. A copy saved without one is a plain zip, and Tend says so.
+- A copy from a newer Tend is refused with a note to update first, never half-read.
 
 ### For the doctor
 
