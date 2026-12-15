@@ -94,7 +94,7 @@ class LogViewModel(private val dao: TendDao) : ViewModel() {
             id = existing?.id ?: 0,
             category = category,
             note = cleanText(note, Limits.NOTE),
-            at = clampLogTime(at, System.currentTimeMillis()),
+            at = clampLogTime(at, System.currentTimeMillis(), kept = existing?.at),
         )
         if (existing == null) dao.insert(o) else dao.update(o)
     }

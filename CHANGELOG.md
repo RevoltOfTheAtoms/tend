@@ -23,6 +23,10 @@ detail, for the release notes.
 - The list is called *Written notes* (was *Examples*). Notes saved without words still count in
   *How often* but have nothing to list.
 
+### Log
+
+- Changing the words of a note more than a year old no longer moves its date to a year ago.
+
 ## [0.3.2-alpha] - 2026-12-14
 
 - Large text fits better across the app

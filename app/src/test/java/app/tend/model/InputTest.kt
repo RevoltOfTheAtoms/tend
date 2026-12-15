@@ -28,4 +28,14 @@ class InputTest {
         assertEquals(yearAgo, clampLogTime(0, now))
         assertEquals(yearAgo, clampLogTime(Long.MIN_VALUE, now))
     }
+
+    @Test
+    fun editingAnOldNoteKeepsItsTime() {
+        val day = 86_400_000L
+        val now = 1_800_000_000_000L
+        val twoYearsAgo = now - 730 * day
+        assertEquals("unchanged time is kept", twoYearsAgo, clampLogTime(twoYearsAgo, now, kept = twoYearsAgo))
+        assertEquals("a newly picked time is still limited", now - Limits.LOG_DAYS_BACK * day, clampLogTime(twoYearsAgo - day, now, kept = twoYearsAgo))
+        assertEquals("a new note is never in the future", now, clampLogTime(now + day, now, kept = null))
+    }
 }
