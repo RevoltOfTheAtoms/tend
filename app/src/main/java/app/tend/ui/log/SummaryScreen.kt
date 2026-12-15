@@ -56,12 +56,16 @@ private const val DAYS = 30
 
 data class CategoryCount(val key: String, val count: Int)
 
-fun summarise(all: List<Observation>): Pair<List<Observation>, List<CategoryCount>> {
-    val since = LocalDate.now().minusDays(DAYS.toLong())
+/** Notes from the last [DAYS] calendar days: today and the 29 before it. Keeps the order given (newest first). */
+fun summarise(all: List<Observation>, today: LocalDate = LocalDate.now()): Pair<List<Observation>, List<CategoryCount>> {
+    val since = today.minusDays(DAYS - 1L)
     val recent = all.filter { it.date() >= since }
     val counts = recent.groupingBy { it.category }.eachCount().map { CategoryCount(it.key, it.value) }.sortedByDescending { it.count }
     return recent to counts
 }
+
+/** Every note in [recent] with words in it, none left out: the screen and the shared text both list these. */
+fun written(recent: List<Observation>): List<Observation> = recent.filter { it.note.isNotBlank() }
 
 fun shareText(profile: Profile, recent: List<Observation>, counts: List<CategoryCount>): String = buildString {
     val fmt = DateTimeFormatter.ofPattern("d MMM")
@@ -70,11 +74,11 @@ fun shareText(profile: Profile, recent: List<Observation>, counts: List<Category
     appendLine()
     appendLine("How often:")
     counts.forEach { appendLine("\u2022 ${category(it.key).label}: ${it.count}") }
-    val examples = recent.filter { it.note.isNotBlank() }.take(15)
-    if (examples.isNotEmpty()) {
+    val notes = written(recent)
+    if (notes.isNotEmpty()) {
         appendLine()
-        appendLine("Examples:")
-        examples.forEach { appendLine("\u2022 ${it.date().format(fmt)} ${it.time()}, ${category(it.category).label}: ${it.note}") }
+        appendLine("Written notes:")
+        notes.forEach { appendLine("\u2022 ${it.date().format(fmt)} ${it.time()}, ${category(it.category).label}: ${it.note}") }
     }
     appendLine()
     append("Recorded by family in the Tend app.")
@@ -137,9 +141,9 @@ fun SummaryScreen(profile: Profile, onBack: () -> Unit) {
                         }
                     }
 
-                    val withNotes = recent.filter { it.note.isNotBlank() }.take(8)
+                    val withNotes = written(recent)
                     if (withNotes.isNotEmpty()) {
-                        item { SectionLabel("Examples", inset = 8.dp) }
+                        item { SectionLabel("Written notes", inset = 8.dp) }
                         items(withNotes, key = { it.id }) { o ->
                             Column(Modifier.padding(vertical = 4.dp)) {
                                 Text(

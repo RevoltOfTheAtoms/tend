@@ -43,7 +43,7 @@ advice for hard moments and the people in their life in one calm place.
 - **Reminders**: a notification at each item's time, even with Tend closed, with *Done* and *Snooze 10 min*. If it's still not ticked, one more nudge 15 minutes later. You can keep them off the lock screen in Settings.
 - **Evening check-in**: at 20:00, how many items are left and whether anything was logged today.
 - **Log**: tap what happened, like a repeated question, a confused moment or a good afternoon, and add a few words. Tap a note later to fix it or change when it happened.
-- **For the doctor**: turns the last 30 days of notes into counts and dated examples you can share before an appointment.
+- **For the doctor**: turns the last 30 days of notes into counts and every written note, dated, to share before an appointment.
 - **Guide**: short, practical steps for agitation, not being recognised, late-afternoon confusion, getting a break and more, tailored to the type of dementia, or to *Not sure yet*. Each type links to your nation's NHS page about it, and a dementia helpline is one tap away at the top.
 - **Support near you**: pick where you live and Tend lists who to call: emergency and urgent numbers, dementia helplines, support for carers, ways to get a break, trusted health information and, for Lewy body or frontotemporal dementia, the charity that specialises in it. Tap to call or open the website. England, Scotland, Wales and Northern Ireland so far; other countries can be added by anyone.
 - **People**: photos and things to talk about, to look through together.
