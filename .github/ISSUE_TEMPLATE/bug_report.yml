@@ -1,33 +1,56 @@
-name: Bug report
-description: Something in Tend doesn't work as expected
-labels: [bug]
+name: "Something isn't working"
+description: "Tend did something wrong, crashed, or a reminder didn't arrive."
+labels: [bug, from-carer]
 body:
   - type: markdown
     attributes:
-      value: Please don't include real names, health details or photos of the person you care for.
+      value: |
+        Thanks for telling us. You don't need any technical knowledge to fill this in.
+        **This page is public.** Please leave out real names, health details and photos of the person you care for.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Which part of Tend?
+      options:
+        - Today (daily routine)
+        - Reminders or notifications
+        - Evening check-in
+        - Log
+        - For the doctor
+        - Guide
+        - Support near you
+        - People
+        - Settings
+        - Installing or opening the app
+        - Not sure
+    validations:
+      required: true
   - type: textarea
     id: what
     attributes:
-      label: What happened
-      description: What you did, what you expected and what you saw instead.
+      label: What went wrong?
+      description: "What you were trying to do, and what happened instead. If you remember the steps, list them."
+      placeholder: 'I ticked "Lunch" but the reminder still came at 12:30.'
     validations:
       required: true
-  - type: textarea
-    id: steps
+  - type: dropdown
+    id: again
     attributes:
-      label: Steps to reproduce
-      placeholder: |
-        1. Open Log
-        2. Tap ...
+      label: Does it happen again if you try the same thing?
+      options:
+        - "Yes, every time"
+        - Sometimes
+        - "No, only once"
+        - "I haven't tried"
   - type: input
     id: version
     attributes:
-      label: Tend version
-      description: Shown at the bottom of Settings.
-    validations:
-      required: true
+      label: Tend version (if you can find it)
+      description: 'In Tend, open Settings and scroll to the very bottom. You will see a line like "Tend version 0.3.2-alpha (#1a2b3c4)". Copy that line. Leave this blank if you can''t find it.'
+      placeholder: "Tend version 0.3.2-alpha (#1a2b3c4)"
   - type: input
     id: device
     attributes:
-      label: Phone and Android version
-      placeholder: Pixel 8, Android 16
+      label: Your phone (if you know)
+      description: "Just the make and model is fine. Leave blank if you're not sure."
+      placeholder: Samsung Galaxy A15

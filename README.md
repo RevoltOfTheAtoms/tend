@@ -23,7 +23,7 @@
   &nbsp;
   <img src="docs/screenshots/log.png" width="18%" alt="Log: one-tap notes on what happened">
   &nbsp;
-  <img src="docs/screenshots/guide.png" width="18%" alt="Guide: calm advice for hard moments">
+  <img src="docs/screenshots/guide.png" width="18%" alt="Guide: advice for hard moments">
   &nbsp;
   <img src="docs/screenshots/people.png" width="18%" alt="People: family and friends to look through together, with things to talk about">
   &nbsp;
@@ -31,7 +31,7 @@
 </p>
 
 Tend is for the family, not the person with dementia. It keeps the day's routine, what you notice,
-advice for hard moments and the people in their life in one calm place.
+advice for hard moments and the people in their life together on your Android phone.
 
 > [!NOTE]
 > Tend is in alpha. It works day to day, but screens and stored data may still change
@@ -39,27 +39,29 @@ advice for hard moments and the people in their life in one calm place.
 
 ## What it does
 
-- **Today**: a gentle daily routine for medication, meals, drinks and fresh air. Tick items as they're done; it starts fresh each morning. Press and hold an item to change it or give it a time.
-- **Reminders**: a notification at each item's time, even with Tend closed, with *Done* and *Snooze 10 min*. If it's still not ticked, one more nudge 15 minutes later. You can keep them off the lock screen in Settings.
-- **Evening check-in**: at 20:00, how many items are left and whether anything was logged today.
-- **Log**: tap what happened, like a repeated question, a confused moment or a good afternoon, and add a few words. Tap a note later to fix it or change when it happened.
-- **For the doctor**: turns the last 30 days of notes into counts and dated examples you can share before an appointment.
-- **Guide**: short, practical steps for agitation, not being recognised, late-afternoon confusion, getting a break and more, tailored to the type of dementia, or to *Not sure yet*. Each type links to your nation's NHS page about it, and a dementia helpline is one tap away at the top.
+- **Today**: a daily routine of medication, meals, drinks and fresh air. Tick items off as they're done, and the list starts fresh each morning. Press and hold an item to change it or give it a time.
+- **Reminders**: each item sends a notification at its time, even when Tend is closed, with *Done* and *Snooze 10 min* buttons. If it still isn't ticked 15 minutes later, you get one more. You can keep them off the lock screen in Settings.
+- **Evening check-in**: at 20:00, Tend lets you know if routine items are still left or nothing was logged today.
+- **Log**: tap what happened, such as a repeated question, a confused moment or a good afternoon, and add a few words if you like. Tap a note later to fix it or change when it happened.
+- **For the doctor**: counts the last 30 days of notes by type and lists every written note with its date, ready to share before an appointment.
+- **Guide**: short steps for agitation, not being recognised, late-afternoon confusion, getting a break and more, matched to the type of dementia, or to *Not sure yet*. Each type links to your nation's NHS page about it, and a dementia helpline is one tap away at the top.
 - **Support near you**: pick where you live and Tend lists who to call: emergency and urgent numbers, dementia helplines, support for carers, ways to get a break, trusted health information and, for Lewy body or frontotemporal dementia, the charity that specialises in it. Tap to call or open the website. England, Scotland, Wales and Northern Ireland so far; other countries can be added by anyone.
-- **People**: photos and things to talk about, to look through together.
+- **People**: photos of family and friends, with things to talk about, to look through together.
 - **Settings**: theme, reminders and the evening check-in, plus *What's new* and the exact version in *About*.
 
-Everything stays on the phone. There is no account, nothing is uploaded and Google backup is off.
-Tend's only permissions are for reminders.
+Everything stays on the phone. You don't need an account, nothing is uploaded and Google backup is off.
+Tend has no internet access, and its only permissions are the ones reminders need.
 
 Tend's guidance is general caregiving support, not medical advice. If you're worried about someone's health, speak to their doctor, or use *Support near you*.
 
 ## Install
 
-Download the APK from [Releases](https://github.com/RevoltOfTheAtoms/tend/releases) on an Android 8.0+ phone and open it.
-Pick the newest *Tend* version. *Tend dev* is a test build of unfinished work, for checking
-changes before a release; it can break, and installs as a separate app.
-Each release lists SHA-256 checksums and a build provenance attestation:
+On an Android 8.0 or newer phone, open [Releases](https://github.com/RevoltOfTheAtoms/tend/releases),
+download the APK under the newest *Tend* version and open it. *Tend dev* is a test build of
+unfinished work, used to check changes before a release. It can break, and it installs as a
+separate app.
+
+Each release lists SHA-256 checksums and a build provenance attestation. To check a download:
 
 ```bash
 gh attestation verify Tend-v<version>.apk --repo RevoltOfTheAtoms/tend
@@ -68,6 +70,8 @@ gh attestation verify Tend-v<version>.apk --repo RevoltOfTheAtoms/tend
 ## Build
 
 Requires JDK 25 and the Android SDK (platform 37.2).
+`scripts/setup.sh` installs both on Ubuntu or Debian; for other systems see
+[Setting up a machine](RELEASING.md#setting-up-a-machine).
 
 ```bash
 ./gradlew assembleDebug          # runs the unit tests, then builds

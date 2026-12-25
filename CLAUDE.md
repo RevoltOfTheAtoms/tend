@@ -26,6 +26,51 @@ only adds what is specific to AI agents.
 6. Take README screenshots only with `scripts/screenshots.sh`; change the demo profile there, never
    by hand on the emulator, so the maintainer's own test data never appears in one.
 
+## Picking up the work
+
+Start here in a new session, or when taking over from someone:
+
+1. `git fetch && git switch dev`: the latest work is there, not on `main`.
+2. `tendVersion` in `gradle.properties` is the next release, and its `CHANGELOG.md` section says what is
+   in it so far. If there is no `v<tendVersion>` tag, it hasn't been released.
+3. `git log origin/main..origin/dev` lists unreleased commits. Their messages say why each was made.
+4. Look at the open pull requests and issues, then at the parked work below.
+
+Parked work, kept off `dev` on purpose:
+
+- **Save a copy** (branch `save-a-copy`): back up and restore everything, with an optional password. It
+  waits for 0.4.0. Bring it back by reverting `f5b5c29` once 0.3.3 is out.
+
+Keep this list current: add a line when work is parked, and remove it when the work lands or is dropped.
+
+## Skills and plugins
+
+None are required. These suit Tend; use them when the task fits:
+
+| Skill | Use it for |
+|---|---|
+| `adb-mcp:driving`, `adb-mcp:getting-started` | Trying a change on the emulator |
+| `adb-mcp:crash-triage` | Finding the real cause of a crash in logcat |
+| `design:accessibility-review` | Contrast, tap targets, large text and screen readers on a new or changed screen |
+| `design:ux-copy` | Wording in the Guide, reminders, dialogs and errors |
+| `code-review` | Any change bigger than a small fix, before it is pushed |
+| `security-review` | Changes to input cleaning, stored data, permissions or anything that reads a file |
+
+- `code-review` and `security-review` come with Claude Code. *adb-mcp* and *Design* are plugins in the
+  Anthropic plugin directory.
+- The adb-mcp plugin also needs its server program, `adb-mcp`, on the `PATH`; without it the skills
+  load but the tools don't. `scripts/setup.sh cloud` installs it; elsewhere, get it from
+  [its releases](https://github.com/iksnerd/adb-mcp/releases).
+- Advice from a skill never overrides `CONTRIBUTING.md`. Health wording still needs an NHS or charity source.
+
+## Cloud sessions
+
+- If the tools are missing, run `scripts/setup.sh cloud`. Read "Cloud machines" in `RELEASING.md` before
+  treating a failed download or checksum as a problem in the repo.
+- Start from `dev`: a cloud session may open on `main`, which only holds released versions.
+- There is no usable emulator, so say plainly that a change hasn't been seen on a screen, and leave that
+  check to the maintainer.
+
 ## Dependencies
 
 `gradle/verification-metadata.xml` pins every library by SHA-256. After changing versions, regenerate it
@@ -33,6 +78,7 @@ with the command in `RELEASING.md` and review the diff before committing.
 
 ## Build notes
 
-- JDK 25, Gradle 9.9 (wrapper), AGP 9.5, compileSdk 37.2. SDK at `%LOCALAPPDATA%\Android\Sdk`.
+- JDK 25, Gradle 9.9 (wrapper), AGP 9.5, compileSdk 37.2. SDK at `%LOCALAPPDATA%\Android\Sdk`
+  on Windows, or wherever `ANDROID_HOME` points.
 - `assembleDebug` runs the unit tests; `assembleRelease` also runs release lint.
 - Release signing comes only from `TEND_KEYSTORE_*` environment variables (CI secrets).

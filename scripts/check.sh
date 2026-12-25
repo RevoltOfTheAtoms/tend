@@ -74,9 +74,11 @@ else
   echo "gitleaks not installed here; CI runs it on every push"
 fi
 
-if [ -d .github/workflows ] && command -v actionlint >/dev/null 2>&1; then
-  step "Workflow files"
+step "Workflow files"
+if command -v actionlint >/dev/null 2>&1; then
   actionlint
+else
+  echo "actionlint not installed here; CI runs it on every push"
 fi
 
 step "Lint, unit tests, debug build"

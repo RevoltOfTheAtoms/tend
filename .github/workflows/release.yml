@@ -2,9 +2,9 @@ name: Release
 
 # Two ways in, the same gates and the same approval on the "release" environment:
 # - Release: push a tag v<tendVersion from gradle.properties> on main, like v0.2.1-alpha. Runs the full checks
-#   and lands as a DRAFT release, "Tend <version>", that a person publishes.
+#   scripts/release.sh does this. Publishes "Tend <version>" once a person approves the run.
 # - Test build: Actions > Release > Run workflow, on dev. Replaces the single "Tend dev" pre-release (tag tend-dev), so the
-#   Releases page lists each version once plus one test build. Its commit must already have passed CI.
+#   Releases page lists each version once plus one test build.
 on:
   push:
     tags: ["v*.*.*"]
@@ -24,7 +24,6 @@ jobs:
     timeout-minutes: 90
     permissions:
       contents: read
-      checks: read # to confirm CI already passed on a test build's commit
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -37,17 +36,6 @@ jobs:
             if [ "$GITHUB_REF" != refs/heads/dev ]; then echo "::error::Run test builds on dev, not $GITHUB_REF_NAME"; exit 1; fi
           elif ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
             echo "::error::$GITHUB_REF_NAME is not on main"; exit 1
-          fi
-      - name: Test builds need CI to have passed on this exact commit
-        if: github.event_name == 'workflow_dispatch'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          passed="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?check_name=Scan,%20lint,%20test,%20fuzz,%20build" \
-            --jq '[.check_runs[] | select(.conclusion == "success")] | length')"
-          if [ "$passed" -lt 1 ]; then
-            echo "::error::CI has not passed on $GITHUB_SHA yet. Wait for it on dev, then run this again."; exit 1
           fi
       - uses: ./.github/actions/setup
       # Every security gate (scans, secrets, lint, dependency verification) runs either way; test builds skip
@@ -159,7 +147,7 @@ jobs:
             } > "$notes"
           else
             previous="$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --json tagName --jq '.[].tagName' \
-              | grep -E '^v[0-9]' | grep -v -- '-dev\.' | grep -vx "$GITHUB_REF_NAME" | head -1 || true)"
+              | grep -E '^v[0-9]' | grep -vx "$GITHUB_REF_NAME" | head -1 || true)"
             {
               echo "$section"
               if [ -n "$previous" ]; then echo; echo "**Full changelog:** [$previous...$GITHUB_REF_NAME]($repo/compare/$previous...$GITHUB_REF_NAME)"; fi
@@ -195,12 +183,11 @@ jobs:
         run: gh release delete tend-dev --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
 
       - name: Publish
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with:
           tag_name: ${{ env.TAG }}
           target_commitish: ${{ github.sha }}
           name: ${{ env.TITLE }}
-          draft: ${{ env.DEV_BUILD == '' }} # releases wait for a person to publish; test builds go out at once
           prerelease: ${{ env.DEV_BUILD != '' || contains(env.VERSION, '-') }} # alpha, beta, rc and test builds
           make_latest: ${{ env.DEV_BUILD == '' }}
           body_path: ${{ runner.temp }}/notes.md

@@ -11,6 +11,24 @@ Smaller fixes share one "Bug fixes" line, only if the version has some. Changes 
 are left out. The sections under them have the full
 detail, for the release notes.
 
+## [0.3.3-alpha] - 2026-12-25
+
+- For the doctor now lists every written note
+- Editing an old note now keeps its date
+
+### For the doctor
+
+- The screen showed at most 8 written notes and the shared summary at most 15; both now list every
+  note with words in it, newest first, each with its date, time and type.
+- "Last 30 days" now means today and the 29 days before it. It used to reach back 31 days.
+  The count on the Log tab follows the same rule, so the two always match.
+- The list is called *Written notes* (was *Examples*). Notes saved without words still count in
+  *How often* but have nothing to list.
+
+### Log
+
+- Changing the words of a note more than a year old no longer moves its date to a year ago.
+
 ## [0.3.2-alpha] - 2026-12-14
 
 - Large text fits better across the app
@@ -224,6 +242,8 @@ The first alpha.
 - **People**: family and friends with photos and things to talk about.
 - Light and dark themes. Everything stays on the phone.
 
+[0.3.3-alpha]: https://github.com/RevoltOfTheAtoms/tend/compare/v0.3.2-alpha...v0.3.3-alpha
+[0.3.2-alpha]: https://github.com/RevoltOfTheAtoms/tend/compare/v0.3.1-alpha...v0.3.2-alpha
 [0.3.1-alpha]: https://github.com/RevoltOfTheAtoms/tend/compare/v0.3.0-alpha...v0.3.1-alpha
 [0.3.0-alpha]: https://github.com/RevoltOfTheAtoms/tend/compare/v0.2.1-alpha...v0.3.0-alpha
 [0.2.1-alpha]: https://github.com/RevoltOfTheAtoms/tend/compare/v0.2.0-alpha...v0.2.1-alpha

@@ -23,8 +23,12 @@ fun slotFor(minute: Int): Int = when {
 
 fun formatMinute(minute: Int): String = "%02d:%02d".format(minute / 60, minute % 60)
 
-/** A note can be dated up to [Limits.LOG_DAYS_BACK] days back, never in the future. */
-fun clampLogTime(at: Long, now: Long): Long = at.coerceIn(now - Limits.LOG_DAYS_BACK * 86_400_000L, now)
+/**
+ * A note can be dated up to [Limits.LOG_DAYS_BACK] days back, never in the future. An edit that leaves
+ * the time as it was ([kept]) keeps it, so changing an old note's words never moves it in the history.
+ */
+fun clampLogTime(at: Long, now: Long, kept: Long? = null): Long =
+    if (at == kept) at else at.coerceIn(now - Limits.LOG_DAYS_BACK * 86_400_000L, now)
 
 private const val ZERO_WIDTH_JOINER = '\u200D' // keeps emoji sequences like family emoji intact
 
