@@ -33,6 +33,13 @@ class SupportTest {
         REGIONS.forEach { r -> needs.forEach { n -> assertTrue("${r.code} has nothing for a Guide card's ${n.name} lines", r.services.any { it.need == n }) } }
     }
 
+    /** Every UK region links the police form with one website button; there is nothing to call about it. */
+    @Test fun everyUkRegionLinksTheHerbertProtocolOnce() = REGIONS.filter { it.code.startsWith("GB-") }.forEach { r ->
+        val forms = r.services.filter { it.need == Need.MISSING }
+        assertEquals("${r.code} needs one Herbert Protocol page", 1, forms.size)
+        assertTrue("${r.code}: the form is a website", forms.single().url != null && forms.single().phone == null)
+    }
+
     @Test fun typeServicesShowOnlyForTheirType() = REGIONS.forEach { r ->
         r.services.forEach { s -> assertEquals("${s.name}: types go with For this type of dementia", s.need == Need.FOR_TYPE, s.types.isNotEmpty()) }
         assertTrue(r.servicesFor(DementiaType.NOT_SURE).none { it.need == Need.FOR_TYPE })

@@ -40,6 +40,8 @@ import app.tend.ui.about.AboutScreen
 import app.tend.ui.guide.GuideScreen
 import app.tend.ui.log.LogScreen
 import app.tend.ui.log.SummaryScreen
+import app.tend.ui.missing.HerbertScreen
+import app.tend.ui.missing.MissingScreen
 import app.tend.ui.people.PeopleScreen
 import app.tend.ui.settings.SettingsScreen
 import app.tend.ui.support.SupportScreen
@@ -68,6 +70,8 @@ fun TendRoot() {
     var editingProfile by rememberSaveable { mutableStateOf(false) }
     var showAbout by rememberSaveable { mutableStateOf(false) }
     var showSupport by rememberSaveable { mutableStateOf(false) }
+    var showMissing by rememberSaveable { mutableStateOf(false) }
+    var showHerbert by rememberSaveable { mutableStateOf(false) }
     var replayTutorial by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
@@ -80,6 +84,24 @@ fun TendRoot() {
     if (showSupport) {
         BackHandler { showSupport = false }
         SupportScreen(regionCode = profile.region, type = profile.type, onRegionChange = app.profile::setRegion, onBack = { showSupport = false })
+        return
+    }
+
+    // After Support, which both can open and come back from.
+    if (showHerbert) {
+        BackHandler { showHerbert = false }
+        HerbertScreen(regionCode = profile.region, onOpenSupport = { showSupport = true }, onBack = { showHerbert = false })
+        return
+    }
+
+    if (showMissing) {
+        BackHandler { showMissing = false }
+        MissingScreen(
+            regionCode = profile.region,
+            onOpenSupport = { showSupport = true },
+            onOpenHerbert = { showHerbert = true },
+            onBack = { showMissing = false },
+        )
         return
     }
 
@@ -141,7 +163,7 @@ fun TendRoot() {
             when (current) {
                 Tab.Today -> TodayScreen(profile = profile, onEditProfile = { editingProfile = true })
                 Tab.Log -> LogScreen(profile = profile, onOpenSummary = { showSummary = true })
-                Tab.Guide -> GuideScreen(profile = profile, onTypeChange = app.profile::setType, onOpenSupport = { showSupport = true })
+                Tab.Guide -> GuideScreen(profile = profile, onTypeChange = app.profile::setType, onOpenSupport = { showSupport = true }, onOpenMissing = { showMissing = true })
                 Tab.People -> PeopleScreen(profile = profile)
                 Tab.Settings -> SettingsScreen(
                     profile = profile,

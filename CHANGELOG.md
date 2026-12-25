@@ -15,6 +15,16 @@ detail, for the release notes.
 
 - Save a copy of everything, and restore it on any phone
 - Lock a saved copy with a password if you like
+- New in the Guide: what to do if they go missing
+
+### If they go missing
+
+- A card in the Guide for every type of dementia: what to do now, with the emergency number, then how to
+  plan ahead. It takes over from *Getting lost*, which only showed for Alzheimer's.
+- *The Herbert Protocol* explains the police form families fill in ahead of time: what to gather, where to
+  keep it and where to get it. The link follows where they live: Police Scotland, PSNI in Northern Ireland,
+  and Dementia UK for England and Wales, where each force has its own form. It is also in *Support near you*.
+  Tend never keeps or sends the form.
 
 ### Save a copy
 

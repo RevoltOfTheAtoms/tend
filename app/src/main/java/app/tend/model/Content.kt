@@ -139,20 +139,37 @@ val DIAGNOSIS = GuideCard(
     ),
 )
 
+// If they go missing, shown for every type. Checked on 2026-12-25 (search results, see UnitedKingdom.kt):
+// Search home and grounds, then 999 at once, no waiting: https://www.met.police.uk/herbertprotocol
+// Saying you have the form, and police asking for it only then: https://www.northwales.police.uk/notices/af/herbert-protocol/
+// What the form asks for: https://www.dementiauk.org/information-and-support/living-with-dementia/herbert-protocol/
+val MISSING_NOW = listOf(
+    "Check the house, garden and sheds first.",
+    "If they're not there, call emergency services straight away. There's no need to wait.",
+    "Tell the police they have dementia. If you've filled in a Herbert Protocol form, say so.",
+)
+val MISSING_HABITS = listOf(
+    "Keep a recent photo and a description of what they usually wear.",
+    "An ID bracelet or a card in their wallet with your number.",
+    "Walk familiar routes together so the habit stays safe.",
+)
+val HERBERT_GATHER = listOf(
+    "A recent photo",
+    "What they look like, and their phone number",
+    "Medication they need",
+    "Places that matter: old homes, jobs, favourite walks",
+    "Their daily routine, and how they get around",
+    "Where they were found before, if they have gone missing",
+    "What calms them, and how best to talk to them",
+)
+val HERBERT_AFTER = listOf(
+    "Keep it where family and carers can find it quickly.",
+    "Update it when something changes, like a new medication or photo.",
+    "If they go missing, tell the police you have it. They'll say how to send it.",
+)
+
 val TYPE_CARDS: Map<DementiaType, List<GuideCard>> = mapOf(
     ALZHEIMERS to listOf(
-        GuideCard(
-        // Missing person: UK police advice for people with dementia, e.g. https://www.met.police.uk/herbertprotocol
-        // (brief search of home and grounds, then 999 at once, no waiting period).
-            "lost", "Getting lost", "Plan for it before it happens",
-            listOf(
-                "Keep a recent photo and a description of what they usually wear.",
-                "An ID bracelet or a card in their wallet with your number.",
-                "Walk familiar routes together so the habit stays safe.",
-                "If they go missing, check the house, garden and sheds first. If they're not there, call emergency services straight away. There's no need to wait.",
-            ),
-            Need.URGENT,
-        ),
         GuideCard(
             "keys", "Lost things and accusations", "Help look. Don't argue",
             listOf(

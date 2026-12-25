@@ -1,5 +1,7 @@
 package app.tend.ui
 
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.foundation.layout.width
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -124,6 +126,35 @@ fun TickRing(done: Boolean, modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center,
     ) {
         if (done) Icon(Icons.Filled.Check, contentDescription = null, tint = Palette.Paper, modifier = Modifier.size(18.dp))
+    }
+}
+
+/** A numbered list of things to do. */
+@Composable
+fun Steps(steps: List<String>) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        steps.forEachIndexed { i, step ->
+            Row {
+                Text("${i + 1}", style = MaterialTheme.typography.titleMedium, color = Palette.Sage, modifier = Modifier.width(24.dp))
+                Text(step, style = MaterialTheme.typography.bodyLarge)
+            }
+        }
+    }
+}
+
+/** A card that opens another screen. */
+@Composable
+fun LinkCard(icon: String, title: String, summary: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    TendCard(onClick = onClick, modifier = modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconBadge(icon)
+            Spacer(Modifier.width(16.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                Text(summary, style = MaterialTheme.typography.bodyMedium, color = Palette.InkSoft)
+            }
+            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = Palette.Muted)
+        }
     }
 }
 

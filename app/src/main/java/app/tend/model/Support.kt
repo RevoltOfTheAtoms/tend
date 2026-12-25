@@ -8,6 +8,8 @@ enum class Need(val label: String) {
     SPECIALIST("Talk to a dementia specialist"),
     /** Only for the types in [Service.types]; the screen names the type instead of this label. */
     FOR_TYPE("For this type of dementia"),
+    /** The police form to fill in ahead of time; the Guide's If they go missing screen links it too. */
+    MISSING("In case they go missing"),
     YOU("Support for you"),
     BREAKS("Getting a break"),
     READ("Trusted information"),
