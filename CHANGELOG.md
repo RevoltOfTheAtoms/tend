@@ -11,7 +11,7 @@ Smaller fixes share one "Bug fixes" line, only if the version has some. Changes 
 are left out. The sections under them have the full
 detail, for the release notes.
 
-## [0.3.3-alpha] - 2026-12-15
+## [0.3.3-alpha] - 2026-12-25
 
 - For the doctor now lists every written note
 - Editing an old note now keeps its date
