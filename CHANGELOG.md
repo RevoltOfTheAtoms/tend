@@ -41,7 +41,7 @@ detail, for the release notes.
 - Settings, Your data: *Save a copy* writes every note, routine item, tick, person, photo and setting
   to one zip file wherever you choose. *Restore from a copy* checks the whole file first, says when it
   was saved and what it holds, and replaces this phone's data only once you agree.
-- Saving asks whether to lock the copy with a password. A locked copy is a standard
+- Saving asks whether to lock the copy with a password, and says what each choice risks before you pick. A locked copy is a standard
   [age](https://age-encryption.org) file (password mode: scrypt, ChaCha20-Poly1305), written by the
   open-source [kage](https://github.com/android-password-store/kage) library, so age or rage on a
   computer can open it too. Restoring a locked copy asks for the password. A forgotten password can't

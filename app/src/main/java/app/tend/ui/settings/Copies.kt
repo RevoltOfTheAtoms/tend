@@ -231,7 +231,7 @@ private fun LockDialog(onDismiss: () -> Unit, onSave: (String?) -> Unit) {
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(
-                    "With a password, only someone who knows it can open the copy. If it's forgotten, nobody can open it, not even Tend.",
+                    "Unlocked, anyone who gets the file can see everything in it. Locked, nobody can open it without the password, not even Tend.",
                     style = MaterialTheme.typography.bodyLarge,
                 )
                 VSpace(16.dp)
@@ -247,7 +247,7 @@ private fun LockDialog(onDismiss: () -> Unit, onSave: (String?) -> Unit) {
                 if (error == null) onSave(first.text.toString())
             }) { Text("Save locked", color = Palette.Sage) }
         },
-        dismissButton = { TextButton(onClick = { onSave(null) }) { Text("Save without", color = Palette.Ink) } },
+        dismissButton = { TextButton(onClick = { onSave(null) }) { Text("Save unlocked", color = Palette.Ink) } },
         containerColor = Palette.Paper,
     )
 }
