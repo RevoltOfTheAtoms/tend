@@ -82,14 +82,12 @@ else
   echo "actionlint not installed here; CI runs it on every push"
 fi
 
-if [ "$mode" != "notes" ]; then
+if [ "$mode" = "full" ]; then
+  step "Lint, unit tests, debug build, release build (R8, release lint)"
+  ./gradlew --no-daemon lintDebug assembleDebug assembleRelease # one run, so Gradle starts only once
+elif [ "$mode" != "notes" ]; then
   step "Lint, unit tests, debug build"
   ./gradlew --no-daemon lintDebug assembleDebug
-fi
-
-if [ "$mode" = "full" ]; then
-  step "Release build (R8, release lint)"
-  ./gradlew --no-daemon assembleRelease
 fi
 
 printf '\nAll checks passed (%s).\n' "$mode"

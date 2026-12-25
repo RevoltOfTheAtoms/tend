@@ -18,6 +18,8 @@ concurrency:
 jobs:
   fuzz:
     name: ClusterFuzzLite
+    # The fuzzers use the library versions in .clusterfuzzlite/Dockerfile, so Dependabot's Gradle updates can't change them.
+    if: ${{ !startsWith(github.head_ref, 'dependabot/gradle/') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read

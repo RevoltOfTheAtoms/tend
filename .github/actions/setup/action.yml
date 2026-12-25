@@ -15,7 +15,10 @@ runs:
         packages: "platform-tools platforms;android-37.2 build-tools;37.0.0"
 
     # Validates gradle-wrapper.jar against Gradle's published checksums before anything runs.
+    # dev keeps its own cache too, or every run there downloads what main doesn't use yet and repeats unchanged work.
     - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      with:
+        cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/dev' }}
 
     - name: Install gitleaks and actionlint
       shell: bash
