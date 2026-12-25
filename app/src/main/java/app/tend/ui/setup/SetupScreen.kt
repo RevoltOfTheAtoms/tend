@@ -32,7 +32,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -81,6 +80,7 @@ fun SetupScreen(initial: Profile, isEditing: Boolean, onDone: (String, DementiaT
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = limitInput(it, Limits.LOVED_ONE_NAME) },
+                label = { Text("Name") },
                 placeholder = { Text("Mum, Dad, Nan\u2026") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
@@ -92,7 +92,7 @@ fun SetupScreen(initial: Profile, isEditing: Boolean, onDone: (String, DementiaT
                     focusedBorderColor = Palette.Sage,
                     unfocusedBorderColor = Palette.Outline,
                 ),
-                modifier = Modifier.fillMaxWidth().semantics { contentDescription = "What do you call them?" },
+                modifier = Modifier.fillMaxWidth(),
             )
 
             VSpace(32.dp)

@@ -146,12 +146,13 @@ class ScreensTest {
 
     private fun hasRole(role: Role) = SemanticsMatcher.expectValue(SemanticsProperties.Role, role)
 
-    /** Everything that can be tapped needs words for a screen reader. */
+    /** Everything that can be tapped needs words for a screen reader, and a description must not hide what was typed. */
     private fun checkWords(screen: String) {
         compose.onAllNodes(hasClickAction()).fetchSemanticsNodes().forEach { node ->
             val c = node.config
             val words = c.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } +
                 c.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
+            assertTrue("$screen: $words hides what is typed; use a label", SemanticsProperties.EditableText !in c || SemanticsProperties.ContentDescription !in c)
             assertTrue("$screen: something at ${node.boundsInRoot} can be tapped but has no words", words.any { it.isNotBlank() })
         }
     }
