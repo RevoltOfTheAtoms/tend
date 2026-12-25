@@ -36,10 +36,7 @@ Start here in a new session, or when taking over from someone:
 3. `git log origin/main..origin/dev` lists unreleased commits. Their messages say why each was made.
 4. Look at the open pull requests and issues, then at the parked work below.
 
-Parked work, kept off `dev` on purpose:
-
-- **Save a copy** (branch `save-a-copy`): back up and restore everything, with an optional password. It
-  waits for 0.4.0. Bring it back by reverting `f5b5c29` once 0.3.3 is out.
+Parked work, kept off `dev` on purpose: none right now.
 
 Keep this list current: add a line when work is parked, and remove it when the work lands or is dropped.
 

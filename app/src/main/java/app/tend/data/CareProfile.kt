@@ -63,4 +63,13 @@ class CareProfile(context: Context) {
     fun setHideOnLockScreen(on: Boolean) = update { putBoolean("hideOnLockScreen", on) }
     fun setRegion(code: String) = update { putString("region", code) }
     fun clear() = update { clear() }
+
+    /** Replaces every setting with [p], from a restored copy; read() checks each value again. */
+    fun restore(p: Profile) = update {
+        clear()
+        putString("name", cleanLine(p.name, Limits.LOVED_ONE_NAME)); putString("type", p.type.name)
+        putBoolean("onboarded", true); putBoolean("tutorialSeen", p.tutorialSeen); putString("theme", p.theme.name)
+        putBoolean("eveningCheckIn", p.eveningCheckIn); putBoolean("hideOnLockScreen", p.hideOnLockScreen)
+        putString("region", p.region)
+    }
 }
