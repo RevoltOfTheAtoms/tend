@@ -41,7 +41,10 @@ import app.tend.tend
 import app.tend.ui.VSpace
 import app.tend.ui.log.notes
 import app.tend.ui.theme.Palette
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -59,10 +62,12 @@ fun CopyRows() {
     var choosingLock by remember { mutableStateOf(false) }
     var password by remember { mutableStateOf<String?>(null) } // for the copy being saved; never saved to disk
     var wantsLock by rememberSaveable { mutableStateOf(false) } // survives the screen being rebuilt while picking
-    var unlocking by remember { mutableStateOf<Uri?>(null) } // a locked copy waiting for its password
-    var restoring by remember { mutableStateOf<Backup?>(null) }
     fun say(text: String) = Toast.makeText(context, text, Toast.LENGTH_LONG).show()
 
+    /** Leaves no half-written file that could be mistaken for a good copy. Some places can't delete. */
+    fun remove(uri: Uri) = runCatching { DocumentsContract.deleteDocument(context.contentResolver, uri) }
+
+    val restore = rememberRestore()
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         val locked = password
         val lost = wantsLock && locked == null // the screen was rebuilt, so the password is gone
@@ -70,24 +75,14 @@ fun CopyRows() {
         wantsLock = false
         if (uri == null) return@rememberLauncherForActivityResult
         if (lost) {
-            try { DocumentsContract.deleteDocument(context.contentResolver, uri) } catch (e: Exception) { } // some places can't delete
+            remove(uri)
             say("Saving stopped, so the copy isn't left unlocked. Try again.")
             return@rememberLauncherForActivityResult
         }
-        scope.launch {
+        scope.finish {
             runCatching { context.contentResolver.openOutputStream(uri, "wt")!!.use { app.saveCopy(it, locked) } }
                 .onSuccess { say(if (locked != null) "Copy saved and locked with your password." else "Copy saved. Keep it somewhere private: it isn't locked.") }
-                .onFailure { say("The copy couldn't be saved. Try another place.") }
-        }
-    }
-    val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            runCatching {
-                if (context.contentResolver.openInputStream(uri)!!.use(::isLocked)) { unlocking = uri; null } else context.contentResolver.openInputStream(uri)!!.use { app.readCopy(it) }
-            }
-                .onSuccess { if (it != null) restoring = it }
-                .onFailure { say((it as? BackupException)?.message ?: "That file couldn't be opened.") }
+                .onFailure { remove(uri); say("The copy couldn't be saved. Try another place.") }
         }
     }
 
@@ -102,7 +97,7 @@ fun CopyRows() {
         icon = Icons.Outlined.Restore,
         title = "Restore from a copy",
         subtitle = "Replaces what's on this phone",
-        onClick = { open.launch(arrayOf("application/octet-stream", "application/zip")) },
+        onClick = restore,
     )
 
     if (choosingLock) {
@@ -116,6 +111,35 @@ fun CopyRows() {
                 save.launch(if (chosen != null) "Tend copy $day.age" else "Tend copy $day.zip")
             },
         )
+    }
+}
+
+/** Runs [block] to its end even if the family leaves the screen, so a copy is never half saved or half restored. */
+private fun CoroutineScope.finish(block: suspend () -> Unit) = launch { withContext(NonCancellable) { block() } }
+
+/**
+ * "Restore from a copy": pick the file, unlock it if it's locked, then agree to what it holds. Returns what
+ * starts it. [firstRun] is setup on a new phone, where there is nothing to lose yet.
+ */
+@Composable
+fun rememberRestore(firstRun: Boolean = false): () -> Unit {
+    val context = LocalContext.current
+    val app = context.tend
+    val scope = rememberCoroutineScope()
+    var unlocking by remember { mutableStateOf<Uri?>(null) } // a locked copy waiting for its password
+    var restoring by remember { mutableStateOf<Backup?>(null) }
+    fun say(text: String) = Toast.makeText(context, text, Toast.LENGTH_LONG).show()
+
+    val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            runCatching {
+                val locked = context.contentResolver.openInputStream(uri)!!.use(::isLocked)
+                if (locked) { unlocking = uri; null } else context.contentResolver.openInputStream(uri)!!.use { app.readCopy(it) }
+            }
+                .onSuccess { if (it != null) restoring = it }
+                .onFailure { say((it as? BackupException)?.message ?: "That file couldn't be opened.") }
+        }
     }
 
     unlocking?.let { uri ->
@@ -137,24 +161,27 @@ fun CopyRows() {
             title = { Text("Restore this copy?", style = MaterialTheme.typography.titleLarge) },
             text = {
                 Text(
-                    "${copyDescription(backup)}. It replaces all notes, people, photos and settings on this phone.",
+                    "${copyDescription(backup)}. " + if (firstRun) "It brings back the notes, people, photos and settings saved in it."
+                    else "It replaces all notes, people, photos and settings on this phone.",
                     style = MaterialTheme.typography.bodyLarge,
                 )
             },
             confirmButton = {
                 TextButton(onClick = {
                     restoring = null
-                    scope.launch {
+                    scope.finish {
                         runCatching { app.restore(backup) }
                             .onSuccess { say("Copy restored.") }
                             .onFailure { app.discard(backup); say("The copy couldn't be restored. Nothing was changed.") }
                     }
                 }) { Text("Restore", color = Palette.Sage) }
             },
-            dismissButton = { TextButton(onClick = cancel) { Text("Keep this phone's", color = Palette.Ink) } },
+            dismissButton = { TextButton(onClick = cancel) { Text(if (firstRun) "Cancel" else "Keep this phone's", color = Palette.Ink) } },
             containerColor = Palette.Paper,
         )
     }
+
+    return { open.launch(arrayOf("application/octet-stream", "application/zip")) }
 }
 
 /** Asks whether to lock the copy. [onSave] gets the password, or null for a copy without one. */

@@ -37,6 +37,8 @@ detail, for the release notes.
   computer can open it too. Restoring a locked copy asks for the password. A forgotten password can't
   be recovered, and the dialog says so. A copy saved without one is a plain zip, and Tend says so.
 - A copy from a newer Tend is refused with a note to update first, never half-read.
+- Setting up a new phone offers *Restore from a copy* straight away, on the *Who are you looking after?* screen.
+- Saving and restoring finish even if you leave the screen, and a save that fails removes its unfinished file.
 
 ## [0.3.3-alpha] - 2026-12-25
 

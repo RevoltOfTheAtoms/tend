@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -40,6 +41,7 @@ import app.tend.model.DementiaType
 import app.tend.model.Limits
 import app.tend.model.limitInput
 import app.tend.ui.VSpace
+import app.tend.ui.settings.rememberRestore
 import app.tend.ui.theme.Palette
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -127,6 +129,12 @@ fun SetupScreen(initial: Profile, isEditing: Boolean, onDone: (String, DementiaT
                 colors = ButtonDefaults.buttonColors(containerColor = Palette.Sage),
                 modifier = Modifier.fillMaxWidth().height(48.dp),
             ) { Text(if (isEditing) "Save" else "Begin", style = MaterialTheme.typography.labelLarge) }
+            if (!isEditing) {
+                VSpace(8.dp)
+                TextButton(onClick = rememberRestore(firstRun = true), modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    Text("Restore from a copy", style = MaterialTheme.typography.labelLarge, color = Palette.Sage)
+                }
+            }
             VSpace(32.dp)
         }
     }
