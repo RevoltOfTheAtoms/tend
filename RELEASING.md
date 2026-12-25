@@ -122,6 +122,10 @@ Dependency verification fails the build on any library it has not seen. After ch
 git diff gradle/verification-metadata.xml
 ```
 
+Then prove it on an empty cache, as CI does, with `GRADLE_USER_HOME=$(mktemp -d) scripts/check.sh full`. Gradle
+leaves out some `.pom` files that this machine already has, and only a clean one misses them. Compare each file it
+names with its checksum on Maven Central, then add it by hand. Keep the entries already marked as added this way.
+
 Gradle only records the artifacts the current machine downloads. Some ship per operating system
 (for example `aapt2-<version>-linux.jar` / `-osx.jar` / `-windows.jar`), so after regenerating on
 Windows run `act push -j checks` before pushing: it builds on Linux and names anything still missing.
