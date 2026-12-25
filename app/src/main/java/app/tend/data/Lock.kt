@@ -13,7 +13,7 @@ import java.io.OutputStream
 /*
  * A copy locked with a password is a standard age file (age-encryption.org, password mode), written
  * by kage, a maintained open-source age library. Away from Tend, the age or rage tools open it too:
- * `age -d "Tend copy.age" > copy.zip`. A forgotten password can't be recovered.
+ * `age -d "Tend copy.tend" > copy.zip`. A forgotten password can't be recovered.
  */
 
 private val AGE_START = "age-encryption.org/v1\n".toByteArray()

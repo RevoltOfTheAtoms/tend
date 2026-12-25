@@ -39,13 +39,15 @@ detail, for the release notes.
 ### Save a copy
 
 - Settings, Your data: *Save a copy* writes every note, routine item, tick, person, photo and setting
-  to one zip file wherever you choose. *Restore from a copy* checks the whole file first, says when it
+  to one `.tend` file wherever you choose. *Restore from a copy* checks the whole file first, says when it
   was saved and what it holds, and replaces this phone's data only once you agree.
 - Saving asks whether to lock the copy with a password. A locked copy is a standard
   [age](https://age-encryption.org) file (password mode: scrypt, ChaCha20-Poly1305), written by the
   open-source [kage](https://github.com/android-password-store/kage) library, so age or rage on a
   computer can open it too. Restoring a locked copy asks for the password. A forgotten password can't
-  be recovered, and the dialog says so. A copy saved without one is a plain zip, and Tend says so.
+  be recovered, and the dialog says so. A copy saved without one isn't private, and Tend says so.
+- `.tend` is only a name, so families see one kind of file. Inside is an ordinary zip, or an age file when locked,
+  and renaming it to `.zip` or `.age` opens it without Tend. Restoring goes by what is inside, never the name.
 - A copy from a newer Tend is refused with a note to update first, never half-read.
 - Before restoring, Tend says if any photos are missing from a copy or damaged in it.
 - Restoring on a new phone asks for what reminders need there, so timed items remind you straight away.
