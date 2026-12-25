@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -252,7 +253,7 @@ private fun NoteSheet(draft: Draft, onDismiss: () -> Unit, onSave: (note: String
                 onClick = { pickingDate = true },
                 shape = MaterialTheme.shapes.medium,
                 border = BorderStroke(1.dp, Palette.Line),
-                modifier = Modifier.fillMaxWidth().height(48.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) {
                 Icon(Icons.Outlined.Schedule, contentDescription = null, tint = Palette.InkSoft)
                 Spacer(Modifier.width(8.dp))
@@ -264,11 +265,11 @@ private fun NoteSheet(draft: Draft, onDismiss: () -> Unit, onSave: (note: String
                 onClick = { onSave(note, at) },
                 shape = MaterialTheme.shapes.medium,
                 colors = ButtonDefaults.buttonColors(containerColor = Palette.Sage),
-                modifier = Modifier.fillMaxWidth().height(48.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) { Text(if (draft.existing == null) "Save note" else "Save changes") }
             if (draft.existing != null) {
                 VSpace(8.dp)
-                TextButton(onClick = onDelete, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                TextButton(onClick = onDelete, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                     Text("Delete note", color = Palette.Clay)
                 }
             }

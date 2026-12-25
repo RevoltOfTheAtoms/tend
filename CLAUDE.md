@@ -36,6 +36,14 @@ Start here in a new session, or when taking over from someone:
 3. `git log origin/main..origin/dev` lists unreleased commits. Their messages say why each was made.
 4. Look at the open pull requests and issues, then at the parked work below.
 
+Before 0.4.0 is released (remove each line once done):
+
+- Open the Herbert Protocol link for England, Scotland and Northern Ireland and check it matches Tend's words;
+  those sites were blocked when it was written. Then drop the note about it in `model/support/UnitedKingdom.kt`.
+- On a phone: save a locked copy, restore it on a fresh install, turn the phone while it asks, and check that a
+  restored reminder arrives.
+- Run `scripts/screenshots.sh`: it now finds *Support near you* by its words, which hasn't been tried.
+
 Parked work, kept off `dev` on purpose: none right now.
 
 Keep this list current: add a line when work is parked, and remove it when the work lands or is dropped.
@@ -65,8 +73,8 @@ None are required. These suit Tend; use them when the task fits:
 - If the tools are missing, run `scripts/setup.sh cloud`. Read "Cloud machines" in `RELEASING.md` before
   treating a failed download or checksum as a problem in the repo.
 - Start from `dev`: a cloud session may open on `main`, which only holds released versions.
-- There is no usable emulator, so say plainly that a change hasn't been seen on a screen, and leave that
-  check to the maintainer.
+- There is no usable emulator. Look at the pictures `scripts/check.sh` draws in `app/build/screens` ("Seeing the screens
+  without a phone" in `RELEASING.md`); say plainly that a change hasn't been tried on a phone.
 
 ## Dependencies
 

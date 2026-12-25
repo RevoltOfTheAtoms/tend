@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -83,7 +83,7 @@ fun GuideScreen(profile: Profile, onTypeChange: (DementiaType) -> Unit, onOpenSu
                             enabled = true, selected = t == profile.type,
                             borderColor = Palette.Line, selectedBorderColor = Palette.Sage,
                         ),
-                        modifier = Modifier.height(40.dp),
+                        modifier = Modifier.heightIn(min = 40.dp),
                     )
                 }
             }

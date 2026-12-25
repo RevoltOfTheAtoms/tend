@@ -11,6 +11,7 @@ Every change goes through the same gates, on your machine and in CI. Nothing is 
 | actionlint | Broken or unsafe workflow files | `scripts/check.sh`, CI |
 | Android lint | Platform, accessibility and correctness issues | every build |
 | Unit tests | Logic bugs; known hostile input to every sanitizer | every APK build |
+| Screen tests (Robolectric) | Screens that crash or can't be reached, in light, dark and the largest text; a save, delete and restore from start to finish (`app/src/testDebug`) | every APK build |
 | ClusterFuzzLite (Jazzer) | Coverage-guided fuzzing of input cleaning, reading a saved copy and the What's new parser (`.clusterfuzzlite`) | pull requests (5 min), weekly (30 min) |
 | lychee | Dead links in *Support near you* (`model/support`); opens a *Broken support links* issue | pull requests touching it, weekly |
 | Dependency verification | Tampered or swapped libraries (`gradle/verification-metadata.xml`) | every Gradle run |
@@ -75,8 +76,9 @@ the adb-mcp server, the paths in `~/.bashrc`, and Google's mirror of Maven Centr
 - `scripts/release.sh` doesn't work in a Claude Code cloud session: `gh pr` is refused there, and so is
   pushing a tag. Run it on your own computer.
 - The emulator needs hardware virtualisation (`/dev/kvm`), which these machines usually lack. Its software
-  mode took 8 minutes to start and crashed when Tend was installed, so don't spend time on it. Try the
-  change on a phone with a test build instead (see *Test builds*).
+  mode took 8 minutes to start and crashed when Tend was installed, so don't spend time on it. Look at the
+  screens as `ScreensTest` draws them instead (see *Seeing the screens without a phone*), and try the change on
+  a phone with a test build before a release (see *Test builds*).
 
 ## Day to day
 
@@ -129,6 +131,18 @@ Gradle PRs, commits it to the PR, and merges every Dependabot PR into `dev` once
 Tend dev build then tests them like any other change. Until one checksum commit has been
 merged, GitHub holds its checks: press *Approve workflows to run* on the PR. Dependabot stops rebasing a PR
 once another commit is on it; comment `@dependabot recreate` to start it afresh.
+
+## Seeing the screens without a phone
+
+Every `scripts/check.sh` walks through Tend with the demo profile and leaves a picture of each screen in
+`app/build/screens` (`light`, `dark` and `large`, the largest text). `./gradlew testDebugUnitTest --tests '*ScreensTest*'`
+draws just those. Look through them after changing a screen, and add a new screen to the walk. Nothing compares the pictures: the test only fails if a
+screen crashes or can't be reached.
+
+It runs the real app on Robolectric, which is Android's own code running on the computer. It can't show what
+belongs to the phone: the file picker, notifications arriving, the keyboard, or one maker's quirks. Robolectric's
+Android is a library in `gradle/libs.versions.toml`, so its checksum is checked too; a new Robolectric may want
+a different one, and the error names the file.
 
 ## CodeQL is paused
 

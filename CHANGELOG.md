@@ -26,6 +26,10 @@ detail, for the release notes.
   and Dementia UK for England and Wales, where each force has its own form. It is also in *Support near you*.
   Tend never keeps or sends the form.
 
+### Large text
+
+- Buttons grow with the text. *Share summary* cut its words off at the largest size.
+
 ### Save a copy
 
 - Settings, Your data: *Save a copy* writes every note, routine item, tick, person, photo and setting

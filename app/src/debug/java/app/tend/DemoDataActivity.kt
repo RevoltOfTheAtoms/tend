@@ -27,7 +27,7 @@ class DemoDataActivity : Activity() {
     }
 }
 
-private suspend fun loadDemoProfile(app: TendApp) {
+internal suspend fun loadDemoProfile(app: TendApp) {
     app.deleteEverything()
     val dao = app.db.dao()
     val today = LocalDate.now()

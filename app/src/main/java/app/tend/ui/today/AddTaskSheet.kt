@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -124,7 +124,7 @@ fun TaskSheet(
                         label = { Text(label) },
                         shape = MaterialTheme.shapes.small,
                         colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Palette.SageSoft, selectedLabelColor = Palette.Ink),
-                        modifier = Modifier.height(40.dp),
+                        modifier = Modifier.heightIn(min = 40.dp),
                     )
                 }
             }
@@ -133,7 +133,7 @@ fun TaskSheet(
                 onClick = { pickingTime = true },
                 shape = MaterialTheme.shapes.medium,
                 border = BorderStroke(1.dp, Palette.Line),
-                modifier = Modifier.fillMaxWidth().height(48.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) {
                 Icon(Icons.Outlined.Schedule, contentDescription = null, tint = Palette.InkSoft)
                 Spacer(Modifier.width(8.dp))
@@ -148,11 +148,11 @@ fun TaskSheet(
                 enabled = cleanLine(title, Limits.TASK_TITLE).isNotEmpty(),
                 shape = MaterialTheme.shapes.medium,
                 colors = ButtonDefaults.buttonColors(containerColor = Palette.Sage),
-                modifier = Modifier.fillMaxWidth().height(48.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) { Text(if (initial == null) "Add" else "Save changes", style = MaterialTheme.typography.labelLarge) }
             if (onRemove != null) {
                 VSpace(8.dp)
-                TextButton(onClick = onRemove, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                TextButton(onClick = onRemove, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                     Text("Remove from routine", color = Palette.Clay)
                 }
             }

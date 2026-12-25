@@ -15,7 +15,8 @@ to be calm, clear and private: nothing leaves the phone.
 2. Enable the checks once per clone: `git config core.hooksPath .githooks`
 3. Make the change, following the rules below, with unit tests in `app/src/test` for new features
    and bug fixes. Then run `scripts/check.sh` (Git Bash on Windows) until it passes.
-4. Try it on a phone or emulator, in light and dark theme.
+4. If a screen changed, look at its pictures in `app/build/screens` (light, dark and the largest text), which
+   the checks draw. Then try it on a phone or emulator, for what pictures can't show.
 5. Open a pull request into `dev` and fill in the checklist. CI runs the same checks again.
 
 ## Rules for the code
@@ -58,7 +59,7 @@ A tap travels like this: a screen calls its `ViewModel`, which cleans the input 
 `TendDao` in `data/Db.kt`. Room then updates a `Flow`, and the screen redraws. Database changes
 need a new version and a migration in `Db.kt`; Room writes each version's schema to `app/schemas`.
 
-Tests in `app/src/test` mirror these folders. The debug-only `DemoDataActivity` (in `app/src/debug`)
+Tests in `app/src/test` mirror these folders; `app/src/testDebug` has the ones that run the whole app. The debug-only `DemoDataActivity` (in `app/src/debug`)
 loads the demo profile that `scripts/screenshots.sh` uses for README screenshots.
 
 ## What's new
