@@ -11,7 +11,7 @@ Every change goes through the same gates, on your machine and in CI. Nothing is 
 | actionlint | Broken or unsafe workflow files | `scripts/check.sh`, CI |
 | Android lint | Platform, accessibility and correctness issues | every build |
 | Unit tests | Logic bugs; known hostile input to every sanitizer | every APK build |
-| ClusterFuzzLite (Jazzer) | Coverage-guided fuzzing of input cleaning and the What's new parser (`.clusterfuzzlite`) | pull requests (5 min), weekly (30 min) |
+| ClusterFuzzLite (Jazzer) | Coverage-guided fuzzing of input cleaning, reading a saved copy and the What's new parser (`.clusterfuzzlite`) | pull requests (5 min), weekly (30 min) |
 | lychee | Dead links in *Support near you* (`model/support`); opens a *Broken support links* issue | pull requests touching it, weekly |
 | Dependency verification | Tampered or swapped libraries (`gradle/verification-metadata.xml`) | every Gradle run |
 | Gradle wrapper validation | A tampered `gradle-wrapper.jar` | CI |
