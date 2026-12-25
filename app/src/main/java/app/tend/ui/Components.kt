@@ -166,11 +166,11 @@ fun VSpace(h: Dp) = Spacer(Modifier.height(h))
  * over the screen, so an overlay can't trick someone into confirming (tapjacking).
  */
 @Composable
-fun DeleteButton(label: String, onClick: () -> Unit) {
+fun DeleteButton(label: String, color: Color = Palette.Clay, onClick: () -> Unit) {
     val view = LocalView.current
     DisposableEffect(view) {
         view.filterTouchesWhenObscured = true
         onDispose { view.filterTouchesWhenObscured = false }
     }
-    TextButton(onClick = onClick) { Text(label, color = Palette.Clay) }
+    TextButton(onClick = onClick) { Text(label, color = color) }
 }

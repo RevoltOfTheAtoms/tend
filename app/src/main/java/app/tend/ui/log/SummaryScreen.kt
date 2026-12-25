@@ -57,10 +57,10 @@ internal const val DAYS = 30
 
 data class CategoryCount(val key: String, val count: Int)
 
-/** Notes from the last [DAYS] calendar days: today and the 29 before it. Keeps the order given (newest first). */
+/** Notes from the last [DAYS] calendar days: today and the 29 before it, never one still to come. Keeps the order given (newest first). */
 fun summarise(all: List<Observation>, today: LocalDate = LocalDate.now()): Pair<List<Observation>, List<CategoryCount>> {
     val since = today.minusDays(DAYS - 1L)
-    val recent = all.filter { it.date() >= since }
+    val recent = all.filter { it.date() in since..today }
     val counts = recent.groupingBy { it.category }.eachCount().map { CategoryCount(it.key, it.value) }.sortedByDescending { it.count }
     return recent to counts
 }

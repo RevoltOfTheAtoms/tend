@@ -1,6 +1,7 @@
 package app.tend.data
 
 import app.tend.model.DementiaType
+import app.tend.ui.settings.copyDescription
 import org.json.JSONObject
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -75,6 +76,37 @@ class BackupTest {
     }
 
     @Test
+    fun aCopyCutShortSaysWhichPhotosAreGone() {
+        val people = listOf(1, 2).map { Person(it.toLong(), "P$it", "", "", temp.newFile("$it.img").apply { writeBytes(ByteArray(100) { b -> b.toByte() }) }.path) }
+        val whole = ByteArrayOutputStream().also { writeBackup(Backup(Profile(), emptyList(), emptyList(), emptyList(), people), "test", it) }.toByteArray()
+        assertEquals(0, read(whole).missingPhotos)
+
+        val cutAt = String(whole, Charsets.ISO_8859_1).indexOf("photos/1.img") - 10 // inside its header, where Java just stops reading
+        val cut = read(whole.copyOf(cutAt))
+        assertEquals("both people are still there", 2, cut.people.size)
+        assertEquals(1, cut.missingPhotos)
+        assertTrue("1 photo is missing or damaged in it" in copyDescription(cut))
+    }
+
+    @Test
+    fun idsThatWouldUseUpTheDatabaseAreDropped() {
+        val rows = """[{"id": ${Long.MAX_VALUE}, "title": "x", "name": "x", "category": "sleep", "at": 5}]"""
+        val back = read(zip("tend.json" to """{"format":1,"tasks":$rows,"notes":$rows,"people":$rows}""".toByteArray()))
+        assertTrue(back.tasks.isEmpty() && back.notes.isEmpty() && back.people.isEmpty())
+    }
+
+    @Test
+    fun aPhotoThatCantBeWrittenLeavesNothingBehind() {
+        val bytes = zip("photos/0.img" to ByteArray(10), "photos/1.img" to ByteArray(10))
+        try {
+            readBackup(ByteArrayInputStream(bytes)) { if (made == 0) newPhoto() else File(photos, "no/such/folder.img") }
+            fail("should be refused")
+        } catch (e: BackupException) {
+            assertTrue(photos.listFiles().isNullOrEmpty())
+        }
+    }
+
+    @Test
     fun hostileValuesAreCleanedOrDropped() {
         val data = JSONObject("""{
             "format": 1,
@@ -104,6 +136,7 @@ class BackupTest {
         val kept = File(back.people[0].photoPath!!)
         assertEquals("a photo only ever lands in a new file of ours", photos.canonicalFile, kept.canonicalFile.parentFile)
         assertNull(back.people[1].photoPath)
+        assertEquals(1, back.missingPhotos)
         assertEquals("an unused photo is removed again", listOf(kept.name), photos.list()!!.toList())
         assertTrue("nothing written outside", temp.root.parentFile!!.listFiles()!!.none { it.name == "outside.img" })
     }

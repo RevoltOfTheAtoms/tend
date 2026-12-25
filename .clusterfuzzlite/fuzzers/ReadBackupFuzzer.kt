@@ -33,10 +33,10 @@ object ReadBackupFuzzer {
         var made = 0
         try {
             val copy = readBackup(file.inputStream()) { File(photos, "${made++}.img") }
-            copy.tasks.forEach { check(it.id > 0 && it.title.isNotEmpty() && it.slot in 0 until Limits.SLOTS) { "bad routine item" } }
+            copy.tasks.forEach { check(it.id in 1..Int.MAX_VALUE && it.title.isNotEmpty() && it.slot in 0 until Limits.SLOTS) { "bad routine item" } }
             copy.done.forEach { d -> check(copy.tasks.any { it.id == d.taskId }) { "tick without its item" } }
-            copy.notes.forEach { check(it.id > 0 && it.note.codePointCount(0, it.note.length) <= Limits.NOTE) { "bad note" } }
-            copy.people.forEach { check(it.id > 0 && it.name.isNotEmpty()) { "bad person" } }
+            copy.notes.forEach { check(it.id in 1..Int.MAX_VALUE && it.note.codePointCount(0, it.note.length) <= Limits.NOTE) { "bad note" } }
+            copy.people.forEach { check(it.id in 1..Int.MAX_VALUE && it.name.isNotEmpty()) { "bad person" } }
             val used = copy.people.mapNotNull { it.photoPath }.toSet()
             check(photos.listFiles()!!.map { it.absolutePath }.toSet() == used) { "photos on the phone aren't the ones in use" }
 

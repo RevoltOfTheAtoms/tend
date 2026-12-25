@@ -6,6 +6,7 @@ import app.tend.model.cleanLine
 import app.tend.model.cleanText
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
@@ -35,6 +36,8 @@ data class Backup(
     /** photoPath here is the photo's entry name in the zip, or null. */
     val people: List<Person>,
     val exportedAt: Long = 0,
+    /** Photos named in the copy that it doesn't hold or that can't be shown, so the family hears about it first. */
+    val missingPhotos: Int = 0,
 )
 
 class BackupException(message: String) : Exception(message)
@@ -82,11 +85,11 @@ fun readBackup(input: InputStream, newPhotoFile: () -> File): Backup {
                 val entry = zip.nextEntry ?: break
                 if (++count > MAX_ENTRIES) throw BackupException("This file has too many parts to be a Tend copy.")
                 when {
-                    entry.name == DATA_ENTRY -> data = String(zip.readCapped(MAX_DATA_BYTES))
+                    entry.name == DATA_ENTRY -> data = String(ByteArrayOutputStream().also { zip.copyCapped(it, MAX_DATA_BYTES) }.toByteArray())
                     entry.name.startsWith(PHOTO_PREFIX) && entry.name !in photos -> {
                         val file = newPhotoFile()
-                        file.writeBytes(zip.readCapped(MAX_PHOTO_BYTES))
-                        photos[entry.name] = file
+                        photos[entry.name] = file // before writing, so a half-written photo is cleared up too
+                        file.outputStream().use { zip.copyCapped(it, MAX_PHOTO_BYTES) }
                     }
                 }
             }
@@ -97,34 +100,44 @@ fun readBackup(input: InputStream, newPhotoFile: () -> File): Backup {
         if (format < 1) throw BackupException("This isn't a copy saved by Tend.")
         val tasks = json.objects("tasks").mapNotNull(::taskFrom).distinctBy { it.id }
         val taskIds = tasks.map { it.id }.toSet()
+        val people = json.objects("people").mapNotNull { o -> personFrom(o, photos)?.let { it to !o.isNull("photo") } }.distinctBy { it.first.id }
         return Backup(
             profile = profileFrom(json.optJSONObject("profile") ?: JSONObject()),
             tasks = tasks,
             done = json.objects("done").mapNotNull { doneFrom(it, taskIds) }.distinct(),
             notes = json.objects("notes").mapNotNull(::noteFrom).distinctBy { it.id },
-            people = json.objects("people").mapNotNull { personFrom(it, photos) }.distinctBy { it.id },
+            people = people.map { it.first },
             exportedAt = json.optLong("exportedAt", 0),
+            missingPhotos = people.count { (person, hadPhoto) -> hadPhoto && person.photoPath == null },
         ).also { kept -> (photos.values - kept.people.mapNotNull { it.photoPath }.map(::File).toSet()).forEach { it.delete() } }
-    } catch (e: Exception) {
+    } catch (e: Throwable) { // running out of memory on a huge file isn't an Exception, but the photos still have to go
         photos.values.forEach { it.delete() }
-        throw e as? BackupException ?: BackupException("This file couldn't be read as a Tend copy.")
+        throw when (e) {
+            is BackupException -> e
+            is Exception, is VirtualMachineError -> BackupException("This file couldn't be read as a Tend copy.")
+            else -> e
+        }
     }
 }
 
-/** The current entry's bytes, refusing more than [max] whatever size the zip claims. */
-private fun ZipInputStream.readCapped(max: Long): ByteArray {
-    val out = java.io.ByteArrayOutputStream()
+/** Copies the current entry to [out], refusing more than [max] bytes whatever size the zip claims. */
+private fun ZipInputStream.copyCapped(out: OutputStream, max: Long) {
     val buffer = ByteArray(64 * 1024)
+    var total = 0L
     while (true) {
         val read = read(buffer)
-        if (read < 0) return out.toByteArray()
-        if (out.size() + read > max) throw BackupException("Part of this file is too large to be a Tend copy.")
+        if (read < 0) return
+        total += read
+        if (total > max) throw BackupException("Part of this file is too large to be a Tend copy.")
         out.write(buffer, 0, read)
     }
 }
 
 private fun JSONObject.objects(key: String): List<JSONObject> =
     optJSONArray(key)?.let { array -> (0 until array.length()).mapNotNull { array.optJSONObject(it) } }.orEmpty()
+
+/** A row's id, or null for one Tend never gives out: after the largest number SQLite has, nothing new could be added. */
+private fun JSONObject.rowId(): Long? = optLong("id", 0).takeIf { it in 1..Int.MAX_VALUE }
 
 private fun JSONObject.text(key: String): String = optString(key, "").takeIf { has(key) && !isNull(key) }.orEmpty()
 
@@ -150,12 +163,12 @@ private fun RoutineTask.toJson() = JSONObject()
     .put("id", id).put("title", title).put("icon", icon).put("slot", slot).put("minute", minute ?: JSONObject.NULL)
 
 private fun taskFrom(o: JSONObject): RoutineTask? = RoutineTask(
-    id = o.optLong("id", 0),
+    id = o.rowId() ?: return null,
     title = o.text("title"),
     icon = cleanLine(o.text("icon"), 24), // an icon this version lacks shows as a flower
     slot = o.optInt("slot", 0),
     minute = if (o.isNull("minute")) null else o.optInt("minute", -1),
-).sanitized().takeIf { it.id > 0 }
+).sanitized()
 
 private fun doneFrom(o: JSONObject, taskIds: Set<Long>): RoutineDone? {
     val task = o.optLong("task", 0)
@@ -167,9 +180,9 @@ private fun Observation.toJson() = JSONObject().put("id", id).put("category", ca
 
 /** Keeps a category this version doesn't know: the Log hides it, and a newer Tend can still show it. */
 private fun noteFrom(o: JSONObject): Observation? {
-    val id = o.optLong("id", 0)
+    val id = o.rowId() ?: return null
     val category = cleanLine(o.text("category"), 40)
-    if (id <= 0 || category.isEmpty() || !o.has("at")) return null
+    if (category.isEmpty() || !o.has("at")) return null
     return Observation(id = id, category = category, note = cleanText(o.text("note"), Limits.NOTE), at = o.optLong("at"))
 }
 
@@ -177,8 +190,7 @@ private fun Person.toJson(photo: String?) = JSONObject()
     .put("id", id).put("name", name).put("relation", relation).put("story", story).put("photo", photo ?: JSONObject.NULL)
 
 private fun personFrom(o: JSONObject, photos: Map<String, File>): Person? {
-    val id = o.optLong("id", 0)
-    if (id <= 0) return null
+    val id = o.rowId() ?: return null
     val photo = if (o.isNull("photo")) null else photos[o.text("photo")]
     return Person(id = id, name = o.text("name"), relation = o.text("relation"), story = o.text("story"), photoPath = null)
         .sanitized(File("/")).copy(photoPath = photo?.absolutePath)

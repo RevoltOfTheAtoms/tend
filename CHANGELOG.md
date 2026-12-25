@@ -37,6 +37,9 @@ detail, for the release notes.
   computer can open it too. Restoring a locked copy asks for the password. A forgotten password can't
   be recovered, and the dialog says so. A copy saved without one is a plain zip, and Tend says so.
 - A copy from a newer Tend is refused with a note to update first, never half-read.
+- Before restoring, Tend says if any photos are missing from a copy or damaged in it.
+- Restoring on a new phone asks for what reminders need there, so timed items remind you straight away.
+- A copy being opened is kept apart from Tend's own data, and anything unfinished is cleared the next time Tend starts.
 - Settings shows when a copy was last saved, and suggests a new one after three months. It never sends a
   notification about it.
 - Reading a copy is fuzzed like Tend's other input, with broken files and with real-looking copies full of odd values.

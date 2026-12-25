@@ -33,14 +33,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
 import app.tend.data.Backup
 import app.tend.data.BackupException
 import app.tend.data.MIN_PASSWORD
 import app.tend.data.isLocked
+import app.tend.TendApp
 import app.tend.tend
+import app.tend.ui.DeleteButton
 import app.tend.ui.VSpace
 import app.tend.ui.log.notes
 import app.tend.ui.theme.Palette
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
@@ -117,47 +123,79 @@ fun CopyRows(lastCopyAt: Long) {
 /** Runs [block] to its end even if the family leaves the screen, so a copy is never half saved or half restored. */
 private fun CoroutineScope.finish(block: suspend () -> Unit) = launch { withContext(NonCancellable) { block() } }
 
+/** The copy being restored. Kept here, not on the screen, so turning the phone doesn't lose it. */
+class RestoreViewModel(private val app: TendApp) : ViewModel() {
+    /** A locked copy waiting for its password. */
+    var locked by mutableStateOf<Uri?>(null); private set
+    var opening by mutableStateOf(false); private set
+    var problem by mutableStateOf<String?>(null)
+    /** Read and checked, waiting for a yes. */
+    var ready by mutableStateOf<Backup?>(null); private set
+
+    fun open(uri: Uri) = viewModelScope.launch {
+        read(uri, null) { say(it) }
+    }
+
+    fun unlock(password: String) = viewModelScope.launch {
+        opening = true
+        locked?.let { uri -> read(uri, password) { problem = it } }
+        opening = false
+    }
+
+    private suspend fun read(uri: Uri, password: String?, failed: (String) -> Unit) {
+        try {
+            if (password == null && app.contentResolver.openInputStream(uri)!!.use(::isLocked)) {
+                problem = null
+                locked = uri
+                return
+            }
+            val copy = app.contentResolver.openInputStream(uri)!!.use { app.readCopy(it, password) }
+            ready?.let(app::discard)
+            ready = copy
+            locked = null
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) { // opening a locked copy takes 64 MB, which a small phone may not have
+            failed((e as? BackupException)?.message ?: "That file couldn't be opened.")
+        }
+    }
+
+    fun cancel() {
+        locked = null
+        ready?.let(app::discard)
+        ready = null
+    }
+
+    fun restore() {
+        val copy = ready ?: return
+        ready = null
+        viewModelScope.finish {
+            runCatching { app.restore(copy) }
+                .onSuccess { say("Copy restored.") }
+                .onFailure { app.discard(copy); say("The copy couldn't be restored. Nothing was changed.") }
+        }
+    }
+
+    override fun onCleared() { ready?.let(app::discard) }
+
+    private fun say(text: String) = Toast.makeText(app, text, Toast.LENGTH_LONG).show()
+}
+
 /**
  * "Restore from a copy": pick the file, unlock it if it's locked, then agree to what it holds. Returns what
  * starts it. [firstRun] is setup on a new phone, where there is nothing to lose yet.
  */
 @Composable
 fun rememberRestore(firstRun: Boolean = false): () -> Unit {
-    val context = LocalContext.current
-    val app = context.tend
-    val scope = rememberCoroutineScope()
-    var unlocking by remember { mutableStateOf<Uri?>(null) } // a locked copy waiting for its password
-    var restoring by remember { mutableStateOf<Backup?>(null) }
-    fun say(text: String) = Toast.makeText(context, text, Toast.LENGTH_LONG).show()
+    val app = LocalContext.current.tend
+    val vm = viewModel { RestoreViewModel(app) }
+    val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) vm.open(uri) }
 
-    val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            runCatching {
-                val locked = context.contentResolver.openInputStream(uri)!!.use(::isLocked)
-                if (locked) { unlocking = uri; null } else context.contentResolver.openInputStream(uri)!!.use { app.readCopy(it) }
-            }
-                .onSuccess { if (it != null) restoring = it }
-                .onFailure { say((it as? BackupException)?.message ?: "That file couldn't be opened.") }
-        }
-    }
+    if (vm.locked != null) UnlockDialog(vm)
 
-    unlocking?.let { uri ->
-        UnlockDialog(
-            onDismiss = { unlocking = null },
-            unlock = { typed ->
-                runCatching { context.contentResolver.openInputStream(uri)!!.use { app.readCopy(it, typed) } }.fold(
-                    onSuccess = { unlocking = null; restoring = it; null },
-                    onFailure = { (it as? BackupException)?.message ?: "That file couldn't be opened." },
-                )
-            },
-        )
-    }
-
-    restoring?.let { backup ->
-        val cancel = { restoring = null; scope.launch { app.discard(backup) }; Unit }
+    vm.ready?.let { backup ->
         AlertDialog(
-            onDismissRequest = cancel,
+            onDismissRequest = vm::cancel,
             title = { Text("Restore this copy?", style = MaterialTheme.typography.titleLarge) },
             text = {
                 Text(
@@ -166,22 +204,14 @@ fun rememberRestore(firstRun: Boolean = false): () -> Unit {
                     style = MaterialTheme.typography.bodyLarge,
                 )
             },
-            confirmButton = {
-                TextButton(onClick = {
-                    restoring = null
-                    scope.finish {
-                        runCatching { app.restore(backup) }
-                            .onSuccess { say("Copy restored.") }
-                            .onFailure { app.discard(backup); say("The copy couldn't be restored. Nothing was changed.") }
-                    }
-                }) { Text("Restore", color = Palette.Sage) }
-            },
-            dismissButton = { TextButton(onClick = cancel) { Text(if (firstRun) "Cancel" else "Keep this phone's", color = Palette.Ink) } },
+            confirmButton = { DeleteButton("Restore", color = Palette.Sage, onClick = vm::restore) },
+            dismissButton = { TextButton(onClick = vm::cancel) { Text(if (firstRun) "Cancel" else "Keep this phone's", color = Palette.Ink) } },
             containerColor = Palette.Paper,
         )
     }
 
-    return { open.launch(arrayOf("application/octet-stream", "application/zip")) }
+    // Any type: phones and cloud drives disagree about what a copy is, and Tend checks the file itself.
+    return { open.launch(arrayOf("*/*")) }
 }
 
 /** Asks whether to lock the copy. [onSave] gets the password, or null for a copy without one. */
@@ -220,31 +250,26 @@ private fun LockDialog(onDismiss: () -> Unit, onSave: (String?) -> Unit) {
 
 /** Asks for a locked copy's password. [unlock] returns what went wrong, or null once it opened. */
 @Composable
-private fun UnlockDialog(onDismiss: () -> Unit, unlock: suspend (String) -> String?) {
-    val scope = rememberCoroutineScope()
+private fun UnlockDialog(vm: RestoreViewModel) {
     val typed = rememberTextFieldState()
-    var error by remember { mutableStateOf<String?>(null) }
-    var busy by remember { mutableStateOf(false) }
-    LaunchedEffect(typed.text) { error = null }
+    LaunchedEffect(typed.text) { vm.problem = null }
     AlertDialog(
-        onDismissRequest = { if (!busy) onDismiss() },
+        onDismissRequest = { if (!vm.opening) vm.cancel() },
         title = { Text("Locked copy", style = MaterialTheme.typography.titleLarge) },
         text = {
             Column {
                 Text("Enter the password it was saved with.", style = MaterialTheme.typography.bodyLarge)
                 VSpace(16.dp)
                 PasswordField(typed, "Password")
-                error?.let { VSpace(8.dp); Text(it, color = Palette.Clay, style = MaterialTheme.typography.bodyMedium) }
+                vm.problem?.let { VSpace(8.dp); Text(it, color = Palette.Clay, style = MaterialTheme.typography.bodyMedium) }
             }
         },
         confirmButton = {
             TextButton(onClick = {
-                if (busy || typed.text.isEmpty()) return@TextButton
-                busy = true
-                scope.launch { error = unlock(typed.text.toString()); busy = false }
-            }) { Text(if (busy) "Opening…" else "Open", color = Palette.Sage) }
+                if (!vm.opening && typed.text.isNotEmpty()) vm.unlock(typed.text.toString())
+            }) { Text(if (vm.opening) "Opening…" else "Open", color = Palette.Sage) }
         },
-        dismissButton = { TextButton(onClick = { if (!busy) onDismiss() }) { Text("Cancel", color = Palette.Ink) } },
+        dismissButton = { TextButton(onClick = { if (!vm.opening) vm.cancel() }) { Text("Cancel", color = Palette.Ink) } },
         containerColor = Palette.Paper,
     )
 }
@@ -283,5 +308,10 @@ fun copyDescription(backup: Backup, zone: ZoneId = ZoneId.systemDefault()): Stri
     val saved = backup.exportedAt.takeIf { it > 0 }
         ?.let { "Saved " + day(it, zone) } ?: "This copy"
     val people = if (backup.people.size == 1) "1 person" else "${backup.people.size} people"
-    return "$saved: ${notes(backup.notes.size)}, $people"
+    val missing = when (backup.missingPhotos) {
+        0 -> ""
+        1 -> ". 1 photo is missing or damaged in it"
+        else -> ". ${backup.missingPhotos} photos are missing or damaged in it"
+    }
+    return "$saved: ${notes(backup.notes.size)}, $people$missing"
 }

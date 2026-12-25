@@ -47,6 +47,12 @@ class SummaryTest {
     }
 
     @Test
+    fun aNoteDatedInTheFutureIsLeftOut() {
+        val future = System.currentTimeMillis() + 400L * 24 * 60 * 60 * 1000
+        assertTrue(summarise(listOf(Observation(1, "sleep", "", future))).first.isEmpty())
+    }
+
+    @Test
     fun oddStoredRowsNeverBreakTheSummary() {
         val notes = listOf(Long.MIN_VALUE, Long.MAX_VALUE, 0L, now).flatMap { at ->
             listOf("sleep", "unknown", "", "\u202E").map { Observation(at, it, "\uD800\u0000", at) }

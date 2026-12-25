@@ -80,11 +80,16 @@ fun HerbertScreen(regionCode: String, onOpenSupport: () -> Unit, onBack: () -> U
         }
         item {
             InfoCard("Get the form") {
-                if (form == null) {
-                    ChooseRegionLine(onOpenSupport)
-                } else {
-                    Text(form.about, style = MaterialTheme.typography.bodyLarge)
-                    ServiceActions(form, webLabel = form.org)
+                when {
+                    regionCode.isEmpty() -> ChooseRegionLine(onOpenSupport)
+                    form == null -> Text(
+                        "This form is used by police in the UK. Where you live, ask your local police if they have something like it.",
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    else -> {
+                        Text(form.about, style = MaterialTheme.typography.bodyLarge)
+                        ServiceActions(form, webLabel = form.org)
+                    }
                 }
             }
         }

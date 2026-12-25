@@ -31,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -151,6 +152,10 @@ fun TodayScreen(profile: Profile, onEditProfile: () -> Unit) {
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         if (needsNotifications) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
         else askOnTime = !canRemindOnTime(context)
+    }
+    val restoredReminders by context.tend.askForReminders.collectAsStateWithLifecycle()
+    LaunchedEffect(restoredReminders) {
+        if (restoredReminders) { context.tend.askForReminders.value = false; wantReminders() }
     }
 
     LazyColumn(contentPadding = PaddingValues(bottom = 32.dp)) {
