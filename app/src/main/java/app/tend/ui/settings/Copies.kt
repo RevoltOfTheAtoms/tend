@@ -268,9 +268,15 @@ fun lockProblem(first: String, again: String): String? = when {
 
 private fun day(at: Long, zone: ZoneId): String = Instant.ofEpochMilli(at).atZone(zone).format(DateTimeFormatter.ofPattern("d MMMM yyyy"))
 
-/** What Settings says under Save a copy. A date in the future can't be right, so it counts as never saved. */
-fun lastSaved(at: Long, now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault()): String =
-    if (at in 1..now) "Last saved ${day(at, zone)}" else "Everything in Tend, to a file you choose"
+/**
+ * What Settings says under Save a copy, with a gentle nudge once the last one is three months old. A date in the
+ * future can't be right, so it counts as never saved.
+ */
+fun lastSaved(at: Long, now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault()): String {
+    if (at !in 1..now) return "Everything in Tend, to a file you choose"
+    val old = Instant.ofEpochMilli(at).atZone(zone).plusMonths(3) <= Instant.ofEpochMilli(now).atZone(zone)
+    return "Last saved ${day(at, zone)}" + if (old) ". It may be time for a new one." else ""
+}
 
 /** "Saved 3 December 2026: 42 notes, 3 people", for the restore question. */
 fun copyDescription(backup: Backup, zone: ZoneId = ZoneId.systemDefault()): String {

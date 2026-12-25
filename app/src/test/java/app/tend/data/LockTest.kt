@@ -122,4 +122,12 @@ class LockTest {
         assertEquals("not saved yet", never, lastSaved(0, now = saved, zone = ZoneOffset.UTC))
         assertEquals("a date still to come", never, lastSaved(saved + 1, now = saved, zone = ZoneOffset.UTC))
     }
+
+    @Test
+    fun aCopyThreeMonthsOldGetsAGentleNudge() {
+        val saved = 1_765_000_000_000 // 6 December 2025, 05:46 UTC
+        val threeMonthsOn = saved + 90L * 24 * 60 * 60 * 1000 // 6 March 2026, 05:46 UTC
+        assertEquals("Last saved 6 December 2025", lastSaved(saved, now = threeMonthsOn - 1, zone = ZoneOffset.UTC))
+        assertEquals("Last saved 6 December 2025. It may be time for a new one.", lastSaved(saved, now = threeMonthsOn, zone = ZoneOffset.UTC))
+    }
 }
