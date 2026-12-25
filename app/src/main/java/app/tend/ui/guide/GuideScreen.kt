@@ -81,7 +81,7 @@ fun GuideScreen(profile: Profile, onTypeChange: (DementiaType) -> Unit, onOpenSu
                         ),
                         border = FilterChipDefaults.filterChipBorder(
                             enabled = true, selected = t == profile.type,
-                            borderColor = Palette.Line, selectedBorderColor = Palette.Sage,
+                            borderColor = Palette.Outline, selectedBorderColor = Palette.Sage,
                         ),
                         modifier = Modifier.heightIn(min = 40.dp),
                     )

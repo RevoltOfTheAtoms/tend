@@ -37,6 +37,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.tend.data.Observation
@@ -98,7 +100,7 @@ fun SummaryScreen(profile: Profile, onBack: () -> Unit) {
         Column(Modifier.statusBarsPadding().navigationBarsPadding()) {
             Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back") }
-                Text("For the doctor", style = MaterialTheme.typography.titleLarge)
+                Text("For the doctor", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
             }
 
             LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(16.dp)) {

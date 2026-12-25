@@ -24,7 +24,8 @@ to be calm, clear and private: nothing leaves the phone.
 These keep Tend private, safe and readable. They apply to everyone, people and AI agents alike.
 
 - **Match what's there.** Screens live in `ui/<feature>`. Colours only through `Palette`, text
-  styles through `MaterialTheme.typography`, icons through `iconFor`.
+  styles through `MaterialTheme.typography`, icons through `iconFor`. `Palette.Outline` goes round what people
+  tap or type in, `Palette.Line` round cards.
 - **Clean every input.** Each new text field uses `limitInput(...)` as people type, and
   `cleanLine` or `cleanText` when it's saved (all in `model/Input.kt`). Each new stored field is
   cleaned again when it's read, in `data/Sanitize.kt`. New cleaning logic gets unit tests with

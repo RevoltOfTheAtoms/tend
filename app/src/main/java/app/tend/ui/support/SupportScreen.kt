@@ -38,6 +38,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.tend.model.DementiaType
 import app.tend.model.ELSEWHERE
@@ -69,7 +71,7 @@ fun SupportScreen(regionCode: String, type: DementiaType, onRegionChange: (Strin
         Column(Modifier.statusBarsPadding().navigationBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back") }
-                Text(if (picking) "Where do you live?" else "Support near you", style = MaterialTheme.typography.titleLarge)
+                Text(if (picking) "Where do you live?" else "Support near you", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
             }
 
             LazyColumn(Modifier.widthIn(max = 640.dp), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp)) {
@@ -198,7 +200,7 @@ fun SupportLine(service: Service) {
 /** Shown in the Guide before a region is chosen. */
 @Composable
 fun ChooseRegionLine(onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClick = onClick), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onClick), verticalAlignment = Alignment.CenterVertically) {
         Text("Choose where you live for local support", style = MaterialTheme.typography.titleSmall, color = Palette.Sage)
     }
 }

@@ -14,9 +14,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -40,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
@@ -86,18 +90,19 @@ fun TaskSheet(
         sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
         containerColor = Palette.Paper,
     ) {
-        Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 32.dp).imePadding()) {
+        Column(Modifier.imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 32.dp)) {
             Text(if (initial == null) "Add to routine" else "Edit routine", style = MaterialTheme.typography.titleLarge)
             VSpace(20.dp)
             OutlinedTextField(
                 value = title,
                 onValueChange = { title = limitInput(it, Limits.TASK_TITLE) },
+                label = { Text("What to do") },
                 placeholder = { Text("Phone call with Sam") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
                 shape = MaterialTheme.shapes.medium,
-                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Palette.Sage, unfocusedBorderColor = Palette.Line),
+                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Palette.Sage, unfocusedBorderColor = Palette.Outline),
                 modifier = Modifier.fillMaxWidth(),
             )
             VSpace(20.dp)
@@ -105,10 +110,10 @@ fun TaskSheet(
                 ROUTINE_ICONS.forEach { (key, name) ->
                     val selected = key == icon
                     Box(
-                        Modifier.size(44.dp).clip(CircleShape)
+                        Modifier.size(48.dp).clip(CircleShape)
                             .background(if (selected) Palette.SageSoft else Palette.Cream)
                             .border(1.5.dp, if (selected) Palette.Sage else Palette.Cream, CircleShape)
-                            .clickable { icon = key },
+                            .selectable(selected, role = Role.RadioButton) { icon = key },
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(iconFor(key), contentDescription = name, tint = if (selected) Palette.Sage else Palette.InkSoft, modifier = Modifier.size(20.dp))
@@ -116,7 +121,7 @@ fun TaskSheet(
                 }
             }
             VSpace(20.dp)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SLOTS.forEachIndexed { i, (label, _) ->
                     FilterChip(
                         selected = slot == i,
@@ -132,7 +137,7 @@ fun TaskSheet(
             OutlinedButton(
                 onClick = { pickingTime = true },
                 shape = MaterialTheme.shapes.medium,
-                border = BorderStroke(1.dp, Palette.Line),
+                border = BorderStroke(1.dp, Palette.Outline),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) {
                 Icon(Icons.Outlined.Schedule, contentDescription = null, tint = Palette.InkSoft)

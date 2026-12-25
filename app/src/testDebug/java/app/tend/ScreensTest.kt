@@ -3,9 +3,16 @@ package app.tend
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
@@ -18,6 +25,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import app.tend.data.ThemeMode
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -37,7 +45,8 @@ class ScreensTest {
 
     @Test fun light() = walk("light", ThemeMode.LIGHT)
     @Test fun dark() = walk("dark", ThemeMode.DARK)
-    @Test @Config(fontScale = 2f) fun largeText() = walk("large", ThemeMode.LIGHT)
+    /** The largest text on a small phone, where the panels for adding things have to scroll. */
+    @Test @Config(fontScale = 2f, qualifiers = "w360dp-h640dp-xhdpi") fun largeText() = walk("large", ThemeMode.LIGHT)
 
     private fun walk(folder: String, theme: ThemeMode) {
         val app = compose.activity.tend
@@ -46,6 +55,17 @@ class ScreensTest {
             val file = File("build/screens/$folder/$name.png").apply { parentFile!!.mkdirs() }
             val picture = compose.onRoot().captureToImage().asAndroidBitmap()
             file.outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            checkWords(name)
+        }
+        /** Pictures a dialog or sheet, a window of its own that captureToImage misses here. */
+        fun shotOnTop(name: String) {
+            compose.waitForIdle()
+            compose.runOnUiThread {
+                val window = ShadowDialog.getLatestDialog().window!!.decorView
+                val picture = Bitmap.createBitmap(window.width, window.height, Bitmap.Config.ARGB_8888).also { window.draw(Canvas(it)) }
+                File("build/screens/$folder/$name.png").outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            }
+            checkWords(name)
         }
         fun waitFor(text: String) = compose.waitUntil(10_000) { compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }
         fun shows(match: SemanticsMatcher) = compose.onAllNodes(match).fetchSemanticsNodes().isNotEmpty()
@@ -65,6 +85,8 @@ class ScreensTest {
 
         app.profile.setTheme(theme)
         shot("01-tour")
+        val scrollsDown = hasAnyAncestor(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
+        compose.onNodeWithText("Tend is a private notebook", substring = true).assert(scrollsDown)
         tap("Skip")
         shot("02-setup")
 
@@ -72,6 +94,7 @@ class ScreensTest {
         app.profile.setTheme(theme)
         waitFor("Morning medication")
         shot("03-today")
+        compose.onNodeWithText("Morning medication").assert(hasRole(Role.Checkbox))
         tap("Log")
         waitFor("3 notes in the last 30 days")
         shot("04-log")
@@ -95,12 +118,41 @@ class ScreensTest {
         shot("11-settings")
         scrollTo("Delete everything")
         shot("12-your-data")
+        scrollTo("Evening check-in")
+        compose.onNodeWithText("Evening check-in").assert(hasRole(Role.Switch)).assertIsOn()
         tap("Save a copy")
         waitFor("Lock this copy?")
-        compose.runOnUiThread { // a dialog is a window of its own, which captureToImage misses here
-            val dialog = ShadowDialog.getLatestDialog().window!!.decorView
-            val picture = Bitmap.createBitmap(dialog.width, dialog.height, Bitmap.Config.ARGB_8888).also { dialog.draw(Canvas(it)) }
-            File("build/screens/$folder/13-lock-copy.png").outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        shotOnTop("13-lock-copy")
+        back()
+
+        tap("Today")
+        tap("Add to routine")
+        waitFor("What to do")
+        shotOnTop("14-add-routine")
+        compose.onNodeWithText("Add").performScrollTo().assertIsDisplayed()
+        back()
+        tap("Log")
+        tap("Forgot something")
+        waitFor("Save note")
+        shotOnTop("15-add-note")
+        compose.onNodeWithText("Save note").performScrollTo().assertIsDisplayed()
+        back()
+        tap("People")
+        tap("Add someone")
+        waitFor("Add a photo")
+        shotOnTop("16-add-person")
+        compose.onNodeWithText("Save").performScrollTo().assertIsDisplayed()
+    }
+
+    private fun hasRole(role: Role) = SemanticsMatcher.expectValue(SemanticsProperties.Role, role)
+
+    /** Everything that can be tapped needs words for a screen reader. */
+    private fun checkWords(screen: String) {
+        compose.onAllNodes(hasClickAction()).fetchSemanticsNodes().forEach { node ->
+            val c = node.config
+            val words = c.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } +
+                c.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
+            assertTrue("$screen: something at ${node.boundsInRoot} can be tapped but has no words", words.any { it.isNotBlank() })
         }
     }
 }

@@ -139,9 +139,10 @@ once another commit is on it; comment `@dependabot recreate` to start it afresh.
 ## Seeing the screens without a phone
 
 Every `scripts/check.sh` walks through Tend with the demo profile and leaves a picture of each screen in
-`app/build/screens` (`light`, `dark` and `large`, the largest text). `./gradlew testDebugUnitTest --tests '*ScreensTest*'`
+`app/build/screens` (`light`, `dark` and `large`, the largest text on a small phone). `./gradlew testDebugUnitTest --tests '*ScreensTest*'`
 draws just those. Look through them after changing a screen, and add a new screen to the walk. Nothing compares the pictures: the test only fails if a
-screen crashes or can't be reached.
+screen crashes or can't be reached, if something you can tap has no words for a screen reader, or if a panel's button
+can't be scrolled to. `ContrastTest` checks that the colours in `Palette` are easy to see.
 
 It runs the real app on Robolectric, which is Android's own code running on the computer. It can't show what
 belongs to the phone: the file picker, notifications arriving, the keyboard, or one maker's quirks. Robolectric's

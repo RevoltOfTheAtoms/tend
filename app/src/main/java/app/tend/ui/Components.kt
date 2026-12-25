@@ -33,7 +33,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -53,6 +56,7 @@ fun TendCard(
     color: Color = Palette.Paper,
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
+    longClickLabel: String? = null,
     padding: Dp = 20.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -67,7 +71,7 @@ fun TendCard(
         .background(color)
         .border(1.dp, Palette.Line, shape)
     if (onClick != null || onLongClick != null) {
-        m = m.combinedClickable(onClick = { onClick?.invoke() }, onLongClick = onLongClick)
+        m = m.combinedClickable(role = Role.Button, onLongClickLabel = longClickLabel, onClick = { onClick?.invoke() }, onLongClick = onLongClick)
     }
     Column(m.padding(padding), content = content)
 }
@@ -122,7 +126,7 @@ fun TickRing(done: Boolean, modifier: Modifier = Modifier) {
     val fill = if (done) Palette.Sage else Color.Transparent
     Box(
         modifier.size(28.dp).clip(CircleShape).background(fill)
-            .border(1.5.dp, if (done) Palette.Sage else Palette.InkSoft.copy(alpha = 0.3f), CircleShape),
+            .border(1.5.dp, if (done) Palette.Sage else Palette.Outline, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         if (done) Icon(Icons.Filled.Check, contentDescription = null, tint = Palette.Paper, modifier = Modifier.size(18.dp))
@@ -157,6 +161,15 @@ fun LinkCard(icon: String, title: String, summary: String, onClick: () -> Unit, 
         }
     }
 }
+
+/** What went wrong in a dialog, read out as soon as it appears. */
+@Composable
+fun ErrorText(text: String) = Text(
+    text,
+    style = MaterialTheme.typography.bodyMedium,
+    color = Palette.Clay,
+    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+)
 
 @Composable
 fun VSpace(h: Dp) = Spacer(Modifier.height(h))

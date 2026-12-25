@@ -32,6 +32,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
@@ -60,6 +63,7 @@ fun SetupScreen(initial: Profile, isEditing: Boolean, onDone: (String, DementiaT
             Text(
                 if (isEditing) "About them" else "Who are you looking after?",
                 style = MaterialTheme.typography.headlineMedium,
+                modifier = Modifier.semantics { heading() },
             )
             VSpace(8.dp)
             Text(
@@ -86,9 +90,9 @@ fun SetupScreen(initial: Profile, isEditing: Boolean, onDone: (String, DementiaT
                     focusedContainerColor = Palette.Paper,
                     unfocusedContainerColor = Palette.Paper,
                     focusedBorderColor = Palette.Sage,
-                    unfocusedBorderColor = Palette.Line,
+                    unfocusedBorderColor = Palette.Outline,
                 ),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().semantics { contentDescription = "What do you call them?" },
             )
 
             VSpace(32.dp)
@@ -114,7 +118,7 @@ fun SetupScreen(initial: Profile, isEditing: Boolean, onDone: (String, DementiaT
                         ),
                         border = FilterChipDefaults.filterChipBorder(
                             enabled = true, selected = t == type,
-                            borderColor = Palette.Line, selectedBorderColor = Palette.Sage,
+                            borderColor = Palette.Outline, selectedBorderColor = Palette.Sage,
                         ),
                         modifier = Modifier.heightIn(min = 48.dp),
                     )

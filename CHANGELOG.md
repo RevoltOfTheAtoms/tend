@@ -16,6 +16,7 @@ detail, for the release notes.
 - Save a copy of everything, and restore it on any phone
 - Lock a saved copy with a password if you like
 - New in the Guide: what to do if they go missing
+- Easier to see and use, also with large text or TalkBack
 
 ### If they go missing
 
@@ -26,9 +27,14 @@ detail, for the release notes.
   and Dementia UK for England and Wales, where each force has its own form. It is also in *Support near you*.
   Tend never keeps or sends the form.
 
-### Large text
+### Easier to see and use
 
-- Buttons grow with the text. *Share summary* cut its words off at the largest size.
+- Text boxes, choices, outlined buttons and the empty circles on Today have an outline you can see. It was too faint
+  before. Red words are slightly darker.
+- Large text: buttons grow with their words (*Share summary* cut them off), and the tour, the password questions and
+  the panels for adding a note, a routine item or a person scroll, so *Save* is always in reach on a small phone.
+- Screen readers now say which settings are on, which icon is chosen, what press and hold does, and what went wrong
+  with a password. Text boxes keep their name once something is typed, and a person's name is read once, not twice.
 
 ### Save a copy
 

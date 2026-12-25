@@ -1,5 +1,9 @@
 package app.tend.ui.people
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import app.tend.ui.DeleteButton
 import android.content.ContentResolver
 import android.net.Uri
@@ -219,12 +223,13 @@ fun PeopleScreen(profile: Profile) {
     editing?.let { p -> PersonEditor(p, onDismiss = { editing = null }, onSave = { updated, photo -> vm.save(updated, photo); editing = null }) }
 }
 
+/** Their photo or first letter. Screen readers skip it, as the name is always written beside it. */
 @Composable
 private fun Avatar(p: Person, modifier: Modifier) {
     if (p.photoPath != null) {
-        AsyncImage(model = File(p.photoPath), contentDescription = p.name, contentScale = ContentScale.Crop, modifier = modifier)
+        AsyncImage(model = File(p.photoPath), contentDescription = null, contentScale = ContentScale.Crop, modifier = modifier)
     } else {
-        Box(modifier.background(tintFor(p.name)), contentAlignment = Alignment.Center) {
+        Box(modifier.background(tintFor(p.name)).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
             Text(p.name.takeCodePoints(1).uppercase(), style = MaterialTheme.typography.headlineMedium, color = InitialInk)
         }
     }
@@ -256,7 +261,7 @@ private fun PersonDetail(person: Person, onBack: () -> Unit, onEdit: () -> Unit,
                 }
             }
             Column(Modifier.padding(24.dp)) {
-                Text(person.name, style = MaterialTheme.typography.headlineMedium)
+                Text(person.name, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
                 if (person.relation.isNotBlank()) Text(person.relation, style = MaterialTheme.typography.titleLarge, color = Palette.Sage)
                 if (person.story.isNotBlank()) {
                     VSpace(24.dp)
@@ -286,14 +291,14 @@ private fun PersonEditor(initial: Person, onDismiss: () -> Unit, onSave: (Person
     var story by remember { mutableStateOf(initial.story) }
     var photo by remember { mutableStateOf<Uri?>(null) }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { if (it != null) photo = it }
-    val fieldColors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Palette.Sage, unfocusedBorderColor = Palette.Line)
+    val fieldColors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Palette.Sage, unfocusedBorderColor = Palette.Outline)
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)), containerColor = Palette.Paper) {
-        Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 32.dp).imePadding(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(if (initial.id == 0L) "Add someone" else "Edit ${initial.name}", style = MaterialTheme.typography.titleLarge)
             Row(
                 Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium)
-                    .clickable { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                    .clickable(role = Role.Button) { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 val shown = photo ?: initial.photoPath?.let { File(it) }

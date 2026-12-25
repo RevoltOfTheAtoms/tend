@@ -284,6 +284,7 @@ private fun TaskRow(task: RoutineTask, done: Boolean, onToggle: () -> Unit, onLo
     TendCard(
         onClick = onToggle,
         onLongClick = onLongPress,
+        longClickLabel = "Change",
         padding = 12.dp,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
             .semantics { role = Role.Checkbox; stateDescription = if (done) "Done" else "Not done" },

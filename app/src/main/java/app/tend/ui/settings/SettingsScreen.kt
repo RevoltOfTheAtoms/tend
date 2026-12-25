@@ -1,5 +1,7 @@
 package app.tend.ui.settings
 
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import app.tend.ui.DeleteButton
 import android.os.Build
 import androidx.compose.foundation.clickable
@@ -127,7 +129,7 @@ fun SettingsScreen(
                             ),
                             border = FilterChipDefaults.filterChipBorder(
                                 enabled = true, selected = mode == profile.theme,
-                                borderColor = Palette.Line, selectedBorderColor = Palette.Sage,
+                                borderColor = Palette.Outline, selectedBorderColor = Palette.Sage,
                             ),
                             modifier = Modifier.heightIn(min = 40.dp),
                         )
@@ -151,7 +153,7 @@ fun SettingsScreen(
                     title = "Evening check-in",
                     subtitle = "${formatMinute(CHECK_IN_MINUTE)} \u00B7 items left, nothing logged",
                     onClick = { onEveningCheckInChange(!profile.eveningCheckIn) },
-                    trailing = { Switch(checked = profile.eveningCheckIn, onCheckedChange = null) },
+                    checked = profile.eveningCheckIn,
                 )
                 HorizontalDivider(color = Palette.Line, modifier = Modifier.padding(start = 56.dp))
                 SettingsRow(
@@ -159,7 +161,7 @@ fun SettingsScreen(
                     title = "Hide on lock screen",
                     subtitle = if (profile.hideOnLockScreen) "Reminders still sound. Unlock to see them" else "Reminders show on the lock screen",
                     onClick = { onHideOnLockScreenChange(!profile.hideOnLockScreen) },
-                    trailing = { Switch(checked = profile.hideOnLockScreen, onCheckedChange = null) },
+                    checked = profile.hideOnLockScreen,
                 )
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     HorizontalDivider(color = Palette.Line, modifier = Modifier.padding(start = 56.dp))
@@ -238,10 +240,12 @@ internal fun SettingsRow(
     onClick: () -> Unit,
     tint: Color = Palette.InkSoft,
     chevron: Boolean = true,
-    trailing: (@Composable () -> Unit)? = null,
+    checked: Boolean? = null,
 ) {
+    val tap = if (checked == null) Modifier.clickable(role = Role.Button, onClick = onClick)
+        else Modifier.toggleable(checked, role = Role.Switch) { onClick() }
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
+        Modifier.fillMaxWidth().heightIn(min = 64.dp).then(tap).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
@@ -250,6 +254,6 @@ internal fun SettingsRow(
             Text(title, style = MaterialTheme.typography.titleMedium, color = if (tint == Palette.Clay) Palette.Clay else Palette.Ink)
             Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Palette.InkSoft)
         }
-        if (trailing != null) trailing() else if (chevron) Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = Palette.Muted)
+        if (checked != null) Switch(checked = checked, onCheckedChange = null) else if (chevron) Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = Palette.Muted)
     }
 }

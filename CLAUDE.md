@@ -42,9 +42,12 @@ Before 0.4.0 is released (remove each line once done):
   those sites were blocked when it was written. Then drop the note about it in `model/support/UnitedKingdom.kt`.
 - On a phone: save a locked copy, restore it on a fresh install, turn the phone while it asks, and check that a
   restored reminder arrives.
+- With TalkBack on, add a routine item, change it with press and hold, and switch *Evening check-in* off and on.
 - Run `scripts/screenshots.sh`: it now finds *Support near you* by its words, which hasn't been tried.
 
-Parked work, kept off `dev` on purpose: none right now.
+Parked for 0.4.1, nothing written yet: a Guide page for going into hospital. Like the Herbert Protocol page, it says
+what to pack and tell staff and links to the form, *This is me* (Alzheimer's Society) or *Getting to know me*
+(Alzheimer Scotland). Read those pages and Dementia UK's hospital advice before writing any of it.
 
 Keep this list current: add a line when work is parked, and remove it when the work lands or is dropped.
 

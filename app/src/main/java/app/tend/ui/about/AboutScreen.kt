@@ -164,7 +164,7 @@ fun AboutScreen(onBack: () -> Unit) {
         Column(Modifier.statusBarsPadding().navigationBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back") }
-                Text("About Tend", style = MaterialTheme.typography.titleLarge)
+                Text("About Tend", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
             }
 
             LazyColumn(Modifier.widthIn(max = 640.dp), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp)) {

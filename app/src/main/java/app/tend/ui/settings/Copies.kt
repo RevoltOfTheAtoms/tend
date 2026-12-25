@@ -8,10 +8,12 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.maxLengthTrim
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.SaveAlt
@@ -43,6 +45,7 @@ import app.tend.data.isLocked
 import app.tend.TendApp
 import app.tend.tend
 import app.tend.ui.DeleteButton
+import app.tend.ui.ErrorText
 import app.tend.ui.VSpace
 import app.tend.ui.log.notes
 import app.tend.ui.theme.Palette
@@ -225,7 +228,7 @@ private fun LockDialog(onDismiss: () -> Unit, onSave: (String?) -> Unit) {
         onDismissRequest = onDismiss,
         title = { Text("Lock this copy?", style = MaterialTheme.typography.titleLarge) },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(
                     "With a password, only someone who knows it can open the copy. If it's forgotten, nobody can open it, not even Tend.",
                     style = MaterialTheme.typography.bodyLarge,
@@ -234,7 +237,7 @@ private fun LockDialog(onDismiss: () -> Unit, onSave: (String?) -> Unit) {
                 PasswordField(first, "Password")
                 VSpace(8.dp)
                 PasswordField(again, "Password again")
-                error?.let { VSpace(8.dp); Text(it, color = Palette.Clay, style = MaterialTheme.typography.bodyMedium) }
+                error?.let { VSpace(8.dp); ErrorText(it) }
             }
         },
         confirmButton = {
@@ -257,11 +260,11 @@ private fun UnlockDialog(vm: RestoreViewModel) {
         onDismissRequest = { if (!vm.opening) vm.cancel() },
         title = { Text("Locked copy", style = MaterialTheme.typography.titleLarge) },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text("Enter the password it was saved with.", style = MaterialTheme.typography.bodyLarge)
                 VSpace(16.dp)
                 PasswordField(typed, "Password")
-                vm.problem?.let { VSpace(8.dp); Text(it, color = Palette.Clay, style = MaterialTheme.typography.bodyMedium) }
+                vm.problem?.let { VSpace(8.dp); ErrorText(it) }
             }
         },
         confirmButton = {
@@ -280,7 +283,7 @@ private fun PasswordField(state: TextFieldState, label: String) = OutlinedSecure
     label = { Text(label) },
     inputTransformation = InputTransformation.maxLengthTrim(128),
     shape = MaterialTheme.shapes.medium,
-    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Palette.Sage, unfocusedBorderColor = Palette.Line),
+    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Palette.Sage, unfocusedBorderColor = Palette.Outline),
     modifier = Modifier.fillMaxWidth(),
 )
 

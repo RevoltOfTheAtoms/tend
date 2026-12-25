@@ -1,5 +1,7 @@
 package app.tend.ui.log
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import app.tend.ui.DeleteButton
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.material.icons.outlined.Schedule
@@ -204,7 +206,7 @@ fun LogScreen(profile: Profile, onOpenSummary: () -> Unit) {
 @Composable
 fun ObservationRow(o: Observation, onClick: (() -> Unit)? = null, onLongPress: (() -> Unit)? = null) {
     val c = category(o.category)
-    TendCard(onClick = onClick, onLongClick = onLongPress, padding = 16.dp, modifier = Modifier.fillMaxWidth()) {
+    TendCard(onClick = onClick, onLongClick = onLongPress, longClickLabel = "Delete", padding = 16.dp, modifier = Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.Top) {
             IconBadge(c.key, size = 36.dp)
             Spacer(Modifier.width(16.dp))
@@ -231,7 +233,7 @@ private fun NoteSheet(draft: Draft, onDismiss: () -> Unit, onSave: (note: String
         sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
         containerColor = Palette.Paper,
     ) {
-        Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 32.dp).imePadding()) {
+        Column(Modifier.imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 32.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconBadge(c.key)
                 Spacer(Modifier.width(16.dp))
@@ -241,18 +243,18 @@ private fun NoteSheet(draft: Draft, onDismiss: () -> Unit, onSave: (note: String
             OutlinedTextField(
                 value = note,
                 onValueChange = { note = limitInput(it, Limits.NOTE, multiline = true) },
-                placeholder = { Text("What happened? (optional)") },
+                label = { Text("What happened? (optional)") },
                 minLines = 3,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 shape = MaterialTheme.shapes.medium,
-                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Palette.Sage, unfocusedBorderColor = Palette.Line),
+                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Palette.Sage, unfocusedBorderColor = Palette.Outline),
                 modifier = Modifier.fillMaxWidth(),
             )
             VSpace(16.dp)
             OutlinedButton(
                 onClick = { pickingDate = true },
                 shape = MaterialTheme.shapes.medium,
-                border = BorderStroke(1.dp, Palette.Line),
+                border = BorderStroke(1.dp, Palette.Outline),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) {
                 Icon(Icons.Outlined.Schedule, contentDescription = null, tint = Palette.InkSoft)
