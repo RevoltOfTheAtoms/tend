@@ -72,6 +72,8 @@ the adb-mcp server, the paths in `~/.bashrc`, and Google's mirror of Maven Centr
   then says it could not find a library that exists, or that a checksum is missing. Don't
   regenerate `gradle/verification-metadata.xml` to get past that. With the mirror, every download is
   still checked against Tend's checksums.
+- `scripts/release.sh` doesn't work in a Claude Code cloud session: `gh pr` is refused there, and so is
+  pushing a tag. Run it on your own computer.
 - The emulator needs hardware virtualisation (`/dev/kvm`), which these machines usually lack. Its software
   mode took 8 minutes to start and crashed when Tend was installed, so don't spend time on it. Try the
   change on a phone with a test build instead (see *Test builds*).
