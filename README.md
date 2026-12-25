@@ -70,6 +70,8 @@ gh attestation verify Tend-v<version>.apk --repo RevoltOfTheAtoms/tend
 ## Build
 
 Requires JDK 25 and the Android SDK (platform 37.2).
+`scripts/setup.sh` installs both on Ubuntu or Debian; for other systems see
+[Setting up a machine](RELEASING.md#setting-up-a-machine).
 
 ```bash
 ./gradlew assembleDebug          # runs the unit tests, then builds

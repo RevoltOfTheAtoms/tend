@@ -35,6 +35,47 @@ On `dev`, `tendVersion` is the next release (for example `0.2.1-alpha`) and its 
 collects what's new as it lands, with `unreleased` in place of the date. The pre-push hook refuses
 a direct push to `main`.
 
+## Setting up a machine
+
+On Ubuntu or Debian (x86_64), WSL included:
+
+```bash
+scripts/setup.sh          # JDK, Android SDK, gitleaks, actionlint and the pre-push checks
+scripts/check.sh          # builds and tests Tend, to prove it works
+```
+
+On Windows and macOS, install these yourself, set `JAVA_HOME` and `ANDROID_HOME`, and run
+`git config core.hooksPath .githooks` once per clone:
+
+| Tool | Needed for |
+|---|---|
+| JDK 25 | every build |
+| Android SDK: `platform-tools`, `platforms;android-37.2`, `build-tools;37.0.0` | every build |
+| [gitleaks](https://github.com/gitleaks/gitleaks) and [actionlint](https://github.com/rhysd/actionlint) | the scans in `scripts/check.sh`, which skips them when they're missing |
+
+The Gradle wrapper downloads Gradle itself. `.github/actions/setup/action.yml` sets the versions of
+everything above; `scripts/setup.sh` reads them from there, so change them only in that file.
+
+Some jobs need a little more: an emulator or phone to try a change, the [GitHub CLI](https://cli.github.com)
+for `scripts/release.sh`, and Docker with [act](https://github.com/nektos/act) to run CI locally.
+`scripts/screenshots.sh` needs Windows (it uses PowerShell) and a 720x1600 emulator.
+
+### Cloud machines
+
+`scripts/setup.sh cloud` also sets up a cloud machine, such as a Claude Code cloud session. It adds act,
+the adb-mcp server, the paths in `~/.bashrc`, and Google's mirror of Maven Central for Gradle.
+
+- Allow the host `dl.google.com`. The Android SDK and Google's libraries come only from there.
+- To prepare every new Claude Code session, use this as the environment's setup script:
+  `if [ -f tend/scripts/setup.sh ]; then bash tend/scripts/setup.sh cloud; fi`
+- Maven Central limits shared cloud addresses, answering 429 or a false 404. Without the mirror, Gradle
+  then says it could not find a library that exists, or that a checksum is missing. Don't
+  regenerate `gradle/verification-metadata.xml` to get past that. With the mirror, every download is
+  still checked against Tend's checksums.
+- The emulator needs hardware virtualisation (`/dev/kvm`), which these machines usually lack. Its software
+  mode took 8 minutes to start and crashed when Tend was installed, so don't spend time on it. Try the
+  change on a phone with a test build instead (see *Test builds*).
+
 ## Day to day
 
 ```bash
