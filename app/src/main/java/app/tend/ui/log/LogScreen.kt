@@ -135,7 +135,8 @@ fun LogScreen(profile: Profile, onOpenSummary: () -> Unit) {
     var deleting by remember { mutableStateOf<Observation?>(null) }
     // At the largest text size two tiles a row break words ("somethin-g"), so use one.
     val oneColumn = LocalDensity.current.fontScale >= 1.9f
-    val recentCount = observations.count { it.date() >= LocalDate.now().minusDays(30) }
+    // Counted by For the doctor's own rule, so this card and the screen it opens always agree.
+    val recentCount = summarise(observations).first.size
 
     LazyVerticalGrid(
         columns = GridCells.Fixed(if (oneColumn) 1 else 2),
@@ -153,7 +154,7 @@ fun LogScreen(profile: Profile, onOpenSummary: () -> Unit) {
                     Column(Modifier.weight(1f)) {
                         Text("For the doctor", style = MaterialTheme.typography.titleMedium)
                         Text(
-                            if (recentCount == 0) "Every note lands here, ready to share" else "${notes(recentCount)} in the last 30 days",
+                            if (recentCount == 0) "Every note lands here, ready to share" else "${notes(recentCount)} in the last $DAYS days",
                             style = MaterialTheme.typography.bodyMedium,
                             color = Palette.InkSoft,
                         )

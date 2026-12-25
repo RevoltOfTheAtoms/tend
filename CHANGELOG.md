@@ -21,6 +21,7 @@ detail, for the release notes.
 - The screen showed at most 8 written notes and the shared summary at most 15; both now list every
   note with words in it, newest first, each with its date, time and type.
 - "Last 30 days" now means today and the 29 days before it. It used to reach back 31 days.
+  The count on the Log tab follows the same rule, so the two always match.
 - The list is called *Written notes* (was *Examples*). Notes saved without words still count in
   *How often* but have nothing to list.
 

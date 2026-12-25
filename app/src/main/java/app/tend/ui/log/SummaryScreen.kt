@@ -52,7 +52,8 @@ import app.tend.ui.theme.Palette
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
-private const val DAYS = 30
+/** How far back For the doctor looks, and the card on the Log tab that opens it. */
+internal const val DAYS = 30
 
 data class CategoryCount(val key: String, val count: Int)
 
