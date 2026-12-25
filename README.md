@@ -19,15 +19,15 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/today.png" width="18%" alt="Today: the day's routine, with times, and a progress ring">
+  <img src="site/img/today.png" width="18%" alt="Today: the day's routine, with times, and a progress ring">
   &nbsp;
-  <img src="docs/screenshots/log.png" width="18%" alt="Log: one-tap notes on what happened">
+  <img src="site/img/log.png" width="18%" alt="Log: one-tap notes on what happened">
   &nbsp;
-  <img src="docs/screenshots/guide.png" width="18%" alt="Guide: advice for hard moments">
+  <img src="site/img/guide.png" width="18%" alt="Guide: advice for hard moments">
   &nbsp;
-  <img src="docs/screenshots/people.png" width="18%" alt="People: family and friends to look through together, with things to talk about">
+  <img src="site/img/people.png" width="18%" alt="People: family and friends to look through together, with things to talk about">
   &nbsp;
-  <img src="docs/screenshots/support.png" width="18%" alt="Support near you: emergency, NHS 111 and dementia helplines for England">
+  <img src="site/img/support.png" width="18%" alt="Support near you: emergency, NHS 111 and dementia helplines for England">
 </p>
 
 Tend is for the family, not the person with dementia. It keeps the day's routine, what you notice,

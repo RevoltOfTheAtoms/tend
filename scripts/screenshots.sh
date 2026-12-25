@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Retakes the README screenshots from the agreed demo profile (app/src/debug/.../DemoDataActivity.kt),
+# Retakes the README and website screenshots from the agreed demo profile (app/src/debug/.../DemoDataActivity.kt),
 # so nothing typed in while testing ever reaches GitHub. Your own Tend data is backed up first and put back after.
 # Needs: a 720x1600 emulator with the debug build installed. Usage: scripts/screenshots.sh [serial]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 S="${1:-emulator-5554}"; A() { adb -s "$S" "$@"; }
-out=docs/screenshots
+out=site/img
 backup="${TMPDIR:-/tmp}/tend-data-$(date +%s).tar"
 
 A shell run-as app.tend true || { echo "Install the debug build first."; exit 1; }

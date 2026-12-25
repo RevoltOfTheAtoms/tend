@@ -21,12 +21,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -37,8 +34,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.tend.data.Observation
@@ -46,6 +41,7 @@ import app.tend.data.Profile
 import app.tend.model.DIAGNOSIS
 import app.tend.model.DementiaType
 import app.tend.model.category
+import app.tend.ui.BackBar
 import app.tend.ui.IconBadge
 import app.tend.ui.iconFor
 import app.tend.ui.SectionLabel
@@ -98,10 +94,7 @@ fun SummaryScreen(profile: Profile, onBack: () -> Unit) {
 
     Surface(color = Palette.Cream, modifier = Modifier.fillMaxSize()) {
         Column(Modifier.statusBarsPadding().navigationBarsPadding()) {
-            Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back") }
-                Text("For the doctor", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
-            }
+            BackBar("For the doctor", onBack)
 
             LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(16.dp)) {
                 item {
@@ -187,7 +180,6 @@ fun SummaryScreen(profile: Profile, onBack: () -> Unit) {
                 },
                 enabled = recent.isNotEmpty(),
                 shape = MaterialTheme.shapes.medium,
-                colors = ButtonDefaults.buttonColors(containerColor = Palette.Sage),
                 modifier = Modifier.fillMaxWidth().padding(16.dp).heightIn(min = 48.dp),
             ) {
                 Icon(Icons.Outlined.Share, contentDescription = null)

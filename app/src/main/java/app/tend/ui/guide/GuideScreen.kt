@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -17,8 +16,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -43,6 +40,7 @@ import app.tend.model.Service
 import app.tend.model.region
 import app.tend.model.URGENT
 import app.tend.model.typeCards
+import app.tend.ui.ChoiceChip
 import app.tend.ui.IconBadge
 import app.tend.ui.LinkCard
 import app.tend.ui.ScreenHeader
@@ -69,22 +67,7 @@ fun GuideScreen(profile: Profile, onTypeChange: (DementiaType) -> Unit, onOpenSu
         item {
             LazyRow(contentPadding = PaddingValues(horizontal = 24.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(DementiaType.entries) { t ->
-                    FilterChip(
-                        selected = t == profile.type,
-                        onClick = { onTypeChange(t) },
-                        label = { Text(t.label) },
-                        shape = MaterialTheme.shapes.medium,
-                        colors = FilterChipDefaults.filterChipColors(
-                            containerColor = Palette.Paper,
-                            selectedContainerColor = Palette.Sage,
-                            selectedLabelColor = Palette.Paper,
-                        ),
-                        border = FilterChipDefaults.filterChipBorder(
-                            enabled = true, selected = t == profile.type,
-                            borderColor = Palette.Outline, selectedBorderColor = Palette.Sage,
-                        ),
-                        modifier = Modifier.heightIn(min = 40.dp),
-                    )
+                    ChoiceChip(t.label, t == profile.type, { onTypeChange(t) })
                 }
             }
         }

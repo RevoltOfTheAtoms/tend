@@ -24,7 +24,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -129,7 +128,6 @@ fun TutorialScreen(name: String, onDone: () -> Unit) {
             Button(
                 onClick = { if (last) onDone() else scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } },
                 shape = MaterialTheme.shapes.medium,
-                colors = ButtonDefaults.buttonColors(containerColor = Palette.Sage),
                 modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 24.dp).heightIn(min = 48.dp),
             ) { Text(if (last) "Get started" else "Next", style = MaterialTheme.typography.labelLarge) }
         }

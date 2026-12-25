@@ -3,7 +3,6 @@ package app.tend.ui.log
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import app.tend.ui.DeleteButton
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -35,13 +34,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.SheetValue
@@ -247,14 +244,12 @@ private fun NoteSheet(draft: Draft, onDismiss: () -> Unit, onSave: (note: String
                 minLines = 3,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 shape = MaterialTheme.shapes.medium,
-                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Palette.Sage, unfocusedBorderColor = Palette.Outline),
                 modifier = Modifier.fillMaxWidth(),
             )
             VSpace(16.dp)
             OutlinedButton(
                 onClick = { pickingDate = true },
                 shape = MaterialTheme.shapes.medium,
-                border = BorderStroke(1.dp, Palette.Outline),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) {
                 Icon(Icons.Outlined.Schedule, contentDescription = null, tint = Palette.InkSoft)
@@ -266,7 +261,6 @@ private fun NoteSheet(draft: Draft, onDismiss: () -> Unit, onSave: (note: String
             Button(
                 onClick = { onSave(note, at) },
                 shape = MaterialTheme.shapes.medium,
-                colors = ButtonDefaults.buttonColors(containerColor = Palette.Sage),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) { Text(if (draft.existing == null) "Save note" else "Save changes") }
             if (draft.existing != null) {

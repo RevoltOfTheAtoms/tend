@@ -1,5 +1,7 @@
 package app.tend.ui
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.foundation.layout.width
 import androidx.compose.animation.core.CubicBezierEasing
@@ -21,7 +23,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -32,12 +37,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.tend.ui.theme.Palette
@@ -105,6 +112,38 @@ fun ScreenHeader(
         trailing?.invoke()
     }
 }
+
+/** The top of a screen opened from another one: a back arrow and its title. */
+@Composable
+fun BackBar(title: String, onBack: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back") }
+        Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+    }
+}
+
+/** One of a few choices; the chosen one fills with sage. */
+@Composable
+fun ChoiceChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    shape: Shape = MaterialTheme.shapes.medium,
+    style: TextStyle = MaterialTheme.typography.labelLarge,
+) = FilterChip(
+    selected = selected,
+    onClick = onClick,
+    label = { Text(label, style = style) },
+    shape = shape,
+    colors = FilterChipDefaults.filterChipColors(
+        containerColor = Palette.Paper,
+        selectedContainerColor = Palette.Sage,
+        selectedLabelColor = Palette.Paper,
+    ),
+    border = FilterChipDefaults.filterChipBorder(enabled = true, selected = selected, selectedBorderColor = Palette.Sage),
+    modifier = modifier.heightIn(min = 40.dp),
+)
 
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier, inset: Dp = 24.dp, icon: String? = null) {

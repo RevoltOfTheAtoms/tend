@@ -13,10 +13,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -33,6 +29,7 @@ import app.tend.model.MISSING_HABITS
 import app.tend.model.MISSING_NOW
 import app.tend.model.Need
 import app.tend.model.region
+import app.tend.ui.BackBar
 import app.tend.ui.LinkCard
 import app.tend.ui.SectionLabel
 import app.tend.ui.Steps
@@ -118,10 +115,7 @@ fun HerbertScreen(regionCode: String, onOpenSupport: () -> Unit, onBack: () -> U
 private fun Page(title: String, onBack: () -> Unit, content: LazyListScope.() -> Unit) {
     Surface(color = Palette.Cream, modifier = Modifier.fillMaxSize()) {
         Column(Modifier.statusBarsPadding().navigationBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back") }
-                Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
-            }
+            BackBar(title, onBack)
             LazyColumn(Modifier.widthIn(max = 640.dp), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp), content = content)
         }
     }

@@ -14,9 +14,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -41,6 +38,7 @@ import app.tend.data.Profile
 import app.tend.model.DementiaType
 import app.tend.model.Limits
 import app.tend.model.limitInput
+import app.tend.ui.ChoiceChip
 import app.tend.ui.VSpace
 import app.tend.ui.settings.rememberRestore
 import app.tend.ui.theme.Palette
@@ -89,8 +87,6 @@ fun SetupScreen(initial: Profile, isEditing: Boolean, onDone: (String, DementiaT
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedContainerColor = Palette.Paper,
                     unfocusedContainerColor = Palette.Paper,
-                    focusedBorderColor = Palette.Sage,
-                    unfocusedBorderColor = Palette.Outline,
                 ),
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -106,22 +102,7 @@ fun SetupScreen(initial: Profile, isEditing: Boolean, onDone: (String, DementiaT
             VSpace(16.dp)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 DementiaType.entries.forEach { t ->
-                    FilterChip(
-                        selected = t == type,
-                        onClick = { type = t },
-                        label = { Text(t.label, style = MaterialTheme.typography.bodyLarge) },
-                        shape = MaterialTheme.shapes.medium,
-                        colors = FilterChipDefaults.filterChipColors(
-                            containerColor = Palette.Paper,
-                            selectedContainerColor = Palette.Sage,
-                            selectedLabelColor = Palette.Paper,
-                        ),
-                        border = FilterChipDefaults.filterChipBorder(
-                            enabled = true, selected = t == type,
-                            borderColor = Palette.Outline, selectedBorderColor = Palette.Sage,
-                        ),
-                        modifier = Modifier.heightIn(min = 48.dp),
-                    )
+                    ChoiceChip(t.label, t == type, { type = t }, Modifier.heightIn(min = 48.dp), style = MaterialTheme.typography.bodyLarge)
                 }
             }
 
@@ -129,7 +110,6 @@ fun SetupScreen(initial: Profile, isEditing: Boolean, onDone: (String, DementiaT
             Button(
                 onClick = { onDone(name, type) },
                 shape = MaterialTheme.shapes.medium,
-                colors = ButtonDefaults.buttonColors(containerColor = Palette.Sage),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) { Text(if (isEditing) "Save" else "Begin", style = MaterialTheme.typography.labelLarge) }
             if (!isEditing) {
