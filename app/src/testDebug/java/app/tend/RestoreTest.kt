@@ -53,7 +53,7 @@ class RestoreTest {
     private fun pick(file: ByteArray): RestoreViewModel {
         waitFor("Who are you looking after?")
         compose.onNodeWithText("Restore from a copy").assertExists()
-        val uri = Uri.parse("content://files/copy.tend")
+        val uri = Uri.parse("content://files/copy.tendlocked")
         shadowOf(app.contentResolver).registerInputStreamSupplier(uri) { file.inputStream() }
         val vm = ViewModelProvider(compose.activity)[RestoreViewModel::class.java]
         compose.runOnUiThread { vm.open(uri) }

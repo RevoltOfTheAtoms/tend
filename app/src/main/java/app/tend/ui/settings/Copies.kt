@@ -117,7 +117,8 @@ fun CopyRows(lastCopyAt: Long) {
                 password = chosen
                 wantsLock = chosen != null
                 val day = LocalDate.now()
-                save.launch("Tend copy $day.tend") // only a name: restoring goes by what is inside
+                // Only a name, so families can tell them apart: restoring goes by what is inside.
+                save.launch(if (chosen != null) "Tend copy $day.tendlocked" else "Tend copy $day.zip")
             },
         )
     }
