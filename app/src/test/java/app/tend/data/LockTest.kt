@@ -1,5 +1,6 @@
 package app.tend.data
 
+import app.tend.ui.settings.lastSaved
 import app.tend.ui.settings.lockProblem
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -11,6 +12,7 @@ import org.junit.Test
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.security.MessageDigest
+import java.time.ZoneOffset
 
 class LockTest {
     private val secret = "A copy of Mum's notes".repeat(5_000).toByteArray()
@@ -110,5 +112,14 @@ class LockTest {
         assertEquals("Use at least 8 characters.", lockProblem("short", "short"))
         assertEquals("The two passwords don't match.", lockProblem("long enough", "long enougj"))
         assertNull(lockProblem("long enough", "long enough"))
+    }
+
+    @Test
+    fun settingsSaysWhenACopyWasLastSaved() {
+        val saved = 1_765_000_000_000 // 6 December 2025, 05:46 UTC
+        val never = "Everything in Tend, to a file you choose"
+        assertEquals("Last saved 6 December 2025", lastSaved(saved, now = saved, zone = ZoneOffset.UTC))
+        assertEquals("not saved yet", never, lastSaved(0, now = saved, zone = ZoneOffset.UTC))
+        assertEquals("a date still to come", never, lastSaved(saved + 1, now = saved, zone = ZoneOffset.UTC))
     }
 }

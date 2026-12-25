@@ -188,7 +188,7 @@ fun SettingsScreen(
         item { SectionLabel("Your data", inset = 8.dp) }
         item {
             TendCard(padding = 0.dp, modifier = Modifier.fillMaxWidth()) {
-                CopyRows()
+                CopyRows(profile.lastCopyAt)
                 HorizontalDivider(color = Palette.Line, modifier = Modifier.padding(start = 56.dp))
                 SettingsRow(
                     icon = Icons.Outlined.DeleteForever,

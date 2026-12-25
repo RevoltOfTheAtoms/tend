@@ -16,6 +16,8 @@ data class Profile(
     val hideOnLockScreen: Boolean = false,
     /** A [app.tend.model.Region] code, [ELSEWHERE], or blank until the family picks one. */
     val region: String = "",
+    /** When a copy was last saved from this phone, or the date of the one restored to it. 0 until then; not part of a copy. */
+    val lastCopyAt: Long = 0,
 ) {
     val displayName: String get() = name.ifBlank { "them" }
 }

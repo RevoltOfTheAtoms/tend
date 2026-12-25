@@ -107,6 +107,7 @@ class TendApp : Application() {
             NotificationManagerCompat.from(this@TendApp).cancelAll() // their Done buttons would point at replaced items
         }
         profile.restore(backup.profile)
+        profile.setLastCopyAt(backup.exportedAt)
     }
 }
 

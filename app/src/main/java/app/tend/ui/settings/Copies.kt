@@ -55,7 +55,7 @@ import java.time.format.DateTimeFormatter
  * a place for, locked with a password if they choose one (data/Lock.kt).
  */
 @Composable
-fun CopyRows() {
+fun CopyRows(lastCopyAt: Long) {
     val context = LocalContext.current
     val app = context.tend
     val scope = rememberCoroutineScope()
@@ -81,7 +81,7 @@ fun CopyRows() {
         }
         scope.finish {
             runCatching { context.contentResolver.openOutputStream(uri, "wt")!!.use { app.saveCopy(it, locked) } }
-                .onSuccess { say(if (locked != null) "Copy saved and locked with your password." else "Copy saved. Keep it somewhere private: it isn't locked.") }
+                .onSuccess { app.profile.setLastCopyAt(System.currentTimeMillis()); say(if (locked != null) "Copy saved and locked with your password." else "Copy saved. Keep it somewhere private: it isn't locked.") }
                 .onFailure { remove(uri); say("The copy couldn't be saved. Try another place.") }
         }
     }
@@ -89,7 +89,7 @@ fun CopyRows() {
     SettingsRow(
         icon = Icons.Outlined.SaveAlt,
         title = "Save a copy",
-        subtitle = "Everything in Tend, to a file you choose",
+        subtitle = lastSaved(lastCopyAt),
         onClick = { choosingLock = true },
     )
     HorizontalDivider(color = Palette.Line, modifier = Modifier.padding(start = 56.dp))
@@ -266,10 +266,16 @@ fun lockProblem(first: String, again: String): String? = when {
     else -> null
 }
 
+private fun day(at: Long, zone: ZoneId): String = Instant.ofEpochMilli(at).atZone(zone).format(DateTimeFormatter.ofPattern("d MMMM yyyy"))
+
+/** What Settings says under Save a copy. A date in the future can't be right, so it counts as never saved. */
+fun lastSaved(at: Long, now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault()): String =
+    if (at in 1..now) "Last saved ${day(at, zone)}" else "Everything in Tend, to a file you choose"
+
 /** "Saved 3 December 2026: 42 notes, 3 people", for the restore question. */
 fun copyDescription(backup: Backup, zone: ZoneId = ZoneId.systemDefault()): String {
     val saved = backup.exportedAt.takeIf { it > 0 }
-        ?.let { "Saved " + Instant.ofEpochMilli(it).atZone(zone).format(DateTimeFormatter.ofPattern("d MMMM yyyy")) } ?: "This copy"
+        ?.let { "Saved " + day(it, zone) } ?: "This copy"
     val people = if (backup.people.size == 1) "1 person" else "${backup.people.size} people"
     return "$saved: ${notes(backup.notes.size)}, $people"
 }

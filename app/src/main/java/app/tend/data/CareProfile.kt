@@ -25,6 +25,7 @@ class CareProfile(context: Context) {
         eveningCheckIn = prefs.getBoolean("eveningCheckIn", true),
         hideOnLockScreen = prefs.getBoolean("hideOnLockScreen", false),
         region = prefs.getString("region", "").orEmpty().takeIf { it == ELSEWHERE || region(it) != null }.orEmpty(),
+        lastCopyAt = prefs.getLong("lastCopyAt", 0),
     )
 
     private inline fun <reified E : Enum<E>> enumOr(name: String?, default: E): E =
@@ -45,6 +46,7 @@ class CareProfile(context: Context) {
     fun setEveningCheckIn(on: Boolean) = update { putBoolean("eveningCheckIn", on) }
     fun setHideOnLockScreen(on: Boolean) = update { putBoolean("hideOnLockScreen", on) }
     fun setRegion(code: String) = update { putString("region", code) }
+    fun setLastCopyAt(at: Long) = update { putLong("lastCopyAt", at) }
     fun clear() = update { clear() }
 
     /** Replaces every setting with [p], from a restored copy; read() checks each value again. */
