@@ -2,6 +2,7 @@
 # The one routine every change goes through, locally (pre-push hook) and in CI.
 #   scripts/check.sh          quick: source scan, secrets, lint, unit tests, debug build
 #   scripts/check.sh full     everything in quick, plus the release build
+#   scripts/check.sh notes    only the scans; the pre-push hook uses it when nothing but notes changed
 # Fuzzing runs in CI with ClusterFuzzLite (.clusterfuzzlite, .github/workflows/cflite.yml).
 set -euo pipefail
 export LC_ALL=C.UTF-8 # grep -P only understands \x{...} code points in a UTF-8 locale
@@ -81,8 +82,10 @@ else
   echo "actionlint not installed here; CI runs it on every push"
 fi
 
-step "Lint, unit tests, debug build"
-./gradlew --no-daemon lintDebug assembleDebug
+if [ "$mode" != "notes" ]; then
+  step "Lint, unit tests, debug build"
+  ./gradlew --no-daemon lintDebug assembleDebug
+fi
 
 if [ "$mode" = "full" ]; then
   step "Release build (R8, release lint)"

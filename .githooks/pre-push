@@ -2,11 +2,17 @@
 # Runs the quick checks before anything leaves this machine. Enable once per clone:
 #   git config core.hooksPath .githooks
 # Work goes to dev; main only changes through a pull request from dev.
+# When only notes changed (.md files), it skips building and testing the app, which they are not part of.
+# CHANGELOG.md is not a note: the app shows it as What's new.
 # A pushed tag must be v<tendVersion>; test builds need no tag (see RELEASING.md).
-while read -r local_ref _ remote_ref _; do
+mode=notes
+while read -r local_ref local_sha remote_ref remote_sha; do
   if [ "$remote_ref" = refs/heads/main ]; then
     echo "main only changes through a pull request from dev. Push to dev instead."; exit 1
   fi
-  case "$local_ref" in refs/tags/v*) export RELEASE_TAG="${local_ref#refs/tags/}" ;; esac
+  case "$local_ref" in refs/tags/v*) export RELEASE_TAG="${local_ref#refs/tags/}"; mode=quick ;; esac
+  # A new branch has nothing to compare with, so the diff fails and everything runs.
+  changed="$(git diff --name-only --no-renames "$remote_sha" "$local_sha" 2>/dev/null)" || mode=quick
+  if grep -qvE '\.md$' <<<"$changed" || grep -qx 'CHANGELOG.md' <<<"$changed"; then mode=quick; fi
 done
-exec "$(git rev-parse --show-toplevel)/scripts/check.sh" quick
+exec "$(git rev-parse --show-toplevel)/scripts/check.sh" "$mode"

@@ -88,6 +88,9 @@ scripts/check.sh                      # quick: scans, lint, unit tests, debug bu
 scripts/check.sh full                 # adds the release build
 ```
 
+The hook skips building and testing the app when only `.md` files changed, except `CHANGELOG.md`, which the app shows.
+The scans always run, and CI still runs everything.
+
 On Windows run these from Git Bash. To run the fuzzers locally (Docker, from WSL), use OSS-Fuzz's helper
 from a clone of google/oss-fuzz: `python infra/helper.py build_fuzzers --external <path to tend>` then
 `python infra/helper.py run_fuzzer --external <path to tend> CleanInputFuzzer`. A crash it finds is
