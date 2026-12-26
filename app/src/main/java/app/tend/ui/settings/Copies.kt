@@ -30,6 +30,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -38,7 +39,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -57,7 +60,11 @@ import app.tend.ui.theme.Palette
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.Instant
@@ -130,45 +137,87 @@ fun CopyRows(lastCopyAt: Long) {
 /** Runs [block] to its end even if the family leaves the screen, so a copy is never half saved or half restored. */
 private fun CoroutineScope.finish(block: suspend () -> Unit) = launch { withContext(NonCancellable) { block() } }
 
-/** The copy being restored. Kept here, not on the screen, so turning the phone doesn't lose it. */
-class RestoreViewModel(private val app: TendApp) : ViewModel() {
+/**
+ * The copy being restored, one at a time. Kept here, not on the screen, so turning the phone doesn't lose it. [saved]
+ * remembers a locked copy even if Android closes Tend while the family looks up its password.
+ */
+class RestoreViewModel(private val app: TendApp, private val saved: SavedStateHandle) : ViewModel() {
     /** A locked copy waiting for its password. */
-    var locked by mutableStateOf<Uri?>(null); private set
+    var locked by mutableStateOf(saved.get<Uri>(LOCKED)); private set
     var opening by mutableStateOf(false); private set
     var problem by mutableStateOf<String?>(null)
     /** Read and checked, waiting for a yes. */
     var ready by mutableStateOf<Backup?>(null); private set
+    /** Goes up with each restore. */
+    var restored by mutableIntStateOf(0); private set
+    private var reading: Job? = null
 
-    fun open(uri: Uri) = viewModelScope.launch {
-        read(uri, null) { say(it) }
-    }
-
-    fun unlock(password: String) = viewModelScope.launch {
-        opening = true
-        locked?.let { uri -> read(uri, password) { problem = it } }
-        opening = false
-    }
-
-    private suspend fun read(uri: Uri, password: String?, failed: (String) -> Unit) {
+    /** Opens a file the family picked in Tend, locked or not. */
+    fun open(uri: Uri) = start {
         try {
-            if (password == null && withContext(Dispatchers.IO) { app.contentResolver.openInputStream(uri)!!.use(::isLocked) }) {
-                problem = null
-                locked = uri
-                return
-            }
-            val copy = withContext(Dispatchers.IO) { app.contentResolver.openInputStream(uri)!!.use { app.readCopy(it, password) } }
-            ready?.let(app::discard)
-            ready = copy
-            locked = null
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Throwable) { // opening a locked copy takes 64 MB, which a small phone may not have
-            failed((e as? BackupException)?.message ?: "That file couldn't be opened.")
+            if (startsLocked(uri)) askPassword(uri) else read(uri, null)
+        } catch (e: Throwable) {
+            say(whyNot(e))
         }
     }
 
+    /** Opens a file tapped in another app. Only a locked copy: that takes a password before any of it is unpacked. */
+    fun openTapped(uri: Uri) = start {
+        try {
+            if (startsLocked(uri)) askPassword(uri)
+            else say("Tend can only open locked copies this way. For any other copy, use Restore from a copy in Tend.")
+        } catch (e: Throwable) {
+            say(whyNot(e))
+        }
+    }
+
+    fun unlock(password: String) {
+        val uri = locked ?: return
+        reading = viewModelScope.launch {
+            opening = true
+            try {
+                read(uri, password)
+            } catch (e: Throwable) { // opening a locked copy takes 64 MB, which a small phone may not have
+                problem = whyNot(e)
+            }
+            opening = false
+        }
+    }
+
+    /** Opening another copy drops the one before, so a slow file can't take over a question about a newer one. */
+    private fun start(block: suspend () -> Unit) {
+        cancel()
+        reading = viewModelScope.launch { block() }
+    }
+
+    private suspend fun startsLocked(uri: Uri) = withContext(Dispatchers.IO) { app.contentResolver.openInputStream(uri)!!.use(::isLocked) }
+
+    private fun askPassword(uri: Uri?) {
+        problem = null
+        locked = uri
+        saved[LOCKED] = uri
+    }
+
+    private suspend fun read(uri: Uri, password: String?) {
+        // Runs to its end even when cancelled, so that its photos are always handed over and can be removed.
+        val copy = withContext(NonCancellable) {
+            withContext(Dispatchers.IO) { app.contentResolver.openInputStream(uri)!!.use { app.readCopy(it, password) } }
+        }
+        if (!currentCoroutineContext().isActive) app.discard(copy)
+        currentCoroutineContext().ensureActive()
+        ready = copy
+        askPassword(null)
+    }
+
+    private fun whyNot(e: Throwable): String {
+        if (e is CancellationException) throw e
+        return (e as? BackupException)?.message ?: "That file couldn't be opened."
+    }
+
     fun cancel() {
-        locked = null
+        reading?.cancel()
+        opening = false
+        askPassword(null)
         ready?.let(app::discard)
         ready = null
     }
@@ -178,7 +227,7 @@ class RestoreViewModel(private val app: TendApp) : ViewModel() {
         ready = null
         viewModelScope.finish {
             runCatching { app.restore(copy) }
-                .onSuccess { say("Copy restored.") }
+                .onSuccess { restored++; say("Copy restored.") }
                 .onFailure { app.discard(copy); say("The copy couldn't be restored. Nothing was changed.") }
         }
     }
@@ -186,10 +235,12 @@ class RestoreViewModel(private val app: TendApp) : ViewModel() {
     override fun onCleared() { ready?.let(app::discard) }
 
     private fun say(text: String) = Toast.makeText(app, text, Toast.LENGTH_LONG).show()
+
+    private companion object { const val LOCKED = "locked" }
 }
 
 /** Makes the one [RestoreViewModel] that MainActivity and the screens share. */
-fun restoreFactory(app: TendApp) = viewModelFactory { initializer { RestoreViewModel(app) } }
+fun restoreFactory(app: TendApp) = viewModelFactory { initializer { RestoreViewModel(app, createSavedStateHandle()) } }
 
 @Composable
 private fun restoreViewModel(): RestoreViewModel = viewModel(factory = restoreFactory(LocalContext.current.tend))

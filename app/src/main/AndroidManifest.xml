@@ -20,13 +20,15 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
             <!-- Tapping a locked copy (.tendlocked) in a file app. Android knows no type for it, and file apps often
-                 hide the name, so Tend is offered for any file of unknown type and checks what is inside. -->
+                 hide the name, so Tend is offered for any file of unknown type and checks what is inside. singleTask
+                 keeps one Tend open, so an older window can't save over what was restored. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />

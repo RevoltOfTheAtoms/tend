@@ -29,7 +29,7 @@ detail, for the release notes.
 
 - The password boxes have an eye to show or hide what you typed. Passwords start hidden.
 - Tapping a `.tendlocked` file in a file app opens Tend, which asks for the password and then whether to restore, the same
-  as *Restore from a copy*. File apps differ, so if yours doesn't offer Tend, use *Restore from a copy*.
+  as *Restore from a copy*. File apps differ, so if yours doesn't offer Tend, use *Restore from a copy*. Copies saved without a password open only that way.
 - Opening a copy stops with a clear message before it could fill the phone.
 - A routine item restored from a newer Tend, with an icon this version doesn't know, can be changed.
 
