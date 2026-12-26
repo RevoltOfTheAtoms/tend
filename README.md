@@ -30,8 +30,8 @@
   <img src="site/img/support.png" width="18%" alt="Support near you: emergency, NHS 111 and dementia helplines for England">
 </p>
 
-Tend is for the family, not the person with dementia. It keeps the day's routine, what you notice,
-advice for hard moments and the people in their life together on your Android phone.
+Tend is for the family doing the caring. Keep up with the day's routine, write down what you notice,
+and find advice when things get hard, all on your Android phone.
 
 > [!NOTE]
 > Tend is in alpha. It works day to day, but screens and stored data may still change

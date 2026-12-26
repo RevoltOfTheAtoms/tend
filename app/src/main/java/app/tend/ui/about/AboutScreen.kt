@@ -174,8 +174,8 @@ fun AboutScreen(onBack: () -> Unit) {
                             modifier = Modifier.semantics { heading() },
                         )
                         Text(
-                            "Tend is for you and your family, not the person with dementia. Use it to keep up with the day's routine, " +
-                                "write down what you notice and find advice when things get hard.",
+                            "Tend is for the family doing the caring. Keep up with the day's routine, write down what you notice, " +
+                                "and find advice when things get hard.",
                             style = MaterialTheme.typography.bodyLarge,
                             color = Palette.InkSoft,
                         )
