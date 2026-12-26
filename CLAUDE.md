@@ -71,6 +71,12 @@ Parked for a later minor version, nothing written yet:
   missing*; it never shows the person's name. Android's prompt opens by itself. With no phone lock, the switch explains
   that and offers the phone's settings. Rename *Hide on lock screen* to *Hide reminders on lock screen* alongside it.
 
+To consider once other people test Tend dev, not agreed yet:
+
+- A second website page at `/tend/dev/`, built from `dev` with `scripts/site.py`: labelled as a test version, linking to
+  the Tend dev download and hidden from search engines. The `github-pages` environment only lets `main` publish, which
+  protects the real page, so work out how to keep that before letting `dev` in.
+
 Keep this list current: add a line when work is parked, and remove it when the work lands or is dropped.
 
 ## Skills and plugins
