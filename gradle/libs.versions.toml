@@ -24,7 +24,7 @@ room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
 room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 junit = { module = "junit:junit", version = "4.13.2" }
 # Android has org.json built in, but only as stubs in JVM unit tests; this is the real one, for tests only.
-org-json = { module = "org.json:json", version = "20250517" }
+org-json = { module = "org.json:json", version = "20260719" }
 # Draws Tend's real screens in tests, without an emulator. Tests only, never in the app.
 compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
 robolectric = { module = "org.robolectric:robolectric", version = "4.18.1" }
