@@ -50,9 +50,9 @@ data class GuideCard(val icon: String, val title: String, val summary: String, v
 // Stroke: https://www.nhs.uk/conditions/stroke/symptoms/ (any one FAST sign: call 999 straight away).
 // Sudden confusion: https://www.nhs.uk/symptoms/confusion/ says A&E or 999 when it comes on suddenly.
 val URGENT = GuideCard(
-    "sudden", "Sudden change", "Worse over hours or days is not normal progression",
+    "sudden", "Sudden change", "If they get worse over hours or days, get help today",
     listOf(
-        "A sudden drop in confusion, sleepiness or behaviour can be an infection (often a urine infection), dehydration, a medication side effect or delirium. Get medical help today: call the urgent number below, or emergency services if they're very unwell or hard to wake.",
+        "Sudden confusion, sleepiness or a change in behaviour can be an infection (often a urine infection), dehydration, a medication side effect or delirium. Get medical help today: call the urgent number below, or emergency services if they're very unwell or hard to wake.",
         "Face drooping, an arm that won't lift, or slurred speech can be a stroke. Call emergency services straight away.",
         "Note the time it started. The doctor will ask.",
     ),
@@ -63,7 +63,7 @@ val FOUNDATIONS = listOf(
     GuideCard(
         "repeat", "The same question again", "Answer as if it's the first time",
         listOf(
-            "Keep the answer short and warm. Saying \"you already asked\" adds worry, not memory.",
+            "Keep the answer short and warm. Hearing \"you already asked\" can worry them, and it won't help them remember.",
             "Write the answer somewhere they'll see it: a whiteboard or a note by their chair.",
             "Often the question hides a feeling. \"When is Sam coming?\" can mean \"I feel alone\".",
         ),
@@ -83,7 +83,7 @@ val FOUNDATIONS = listOf(
         listOf(
             "Avoid \"Don't you know who I am?\". It's a test they can't pass.",
             "Greet them with your name: \"Hi Mum, it's Sam.\"",
-            "Look through the People cards together. Faces with stories often land better than names.",
+            "Look through the People cards together. A face and a story can help more than a name.",
         ),
     ),
     GuideCard(
@@ -97,12 +97,12 @@ val FOUNDATIONS = listOf(
         ),
     ),
     GuideCard(
-        "words", "Talking so it lands", "One idea at a time, at eye level",
+        "words", "Talking with them", "One idea at a time, at eye level",
         listOf(
             "Face them, use their name, and keep sentences short.",
             "Offer two choices, not open questions: \"Tea or juice?\"",
             "Give them time to answer. Silence is fine.",
-            "Join their reality rather than correcting it, if no harm is done.",
+            "If they believe something that isn't so, go along with it unless it could do harm.",
         ),
     ),
     // https://www.nhs.uk/social-care-and-support/support-and-benefits-for-carers/carer-breaks-and-respite-care/
@@ -139,20 +139,37 @@ val DIAGNOSIS = GuideCard(
     ),
 )
 
+// If they go missing, shown for every type. Checked on 2026-12-25 (search results, see UnitedKingdom.kt):
+// Search home and grounds, then 999 at once, no waiting: https://www.met.police.uk/herbertprotocol
+// Saying you have the form, and police asking for it only then: https://www.northwales.police.uk/notices/af/herbert-protocol/
+// What the form asks for: https://www.dementiauk.org/information-and-support/living-with-dementia/herbert-protocol/
+val MISSING_NOW = listOf(
+    "Check the house, garden and sheds first.",
+    "If they're not there, call emergency services straight away. There's no need to wait.",
+    "Tell the police they have dementia. If you've filled in a Herbert Protocol form, say so.",
+)
+val MISSING_HABITS = listOf(
+    "Keep a recent photo and a description of what they usually wear.",
+    "An ID bracelet or a card in their wallet with your number.",
+    "Walk their usual routes together.",
+)
+val HERBERT_GATHER = listOf(
+    "A recent photo",
+    "What they look like, and their phone number",
+    "Medication they need",
+    "Places that matter: old homes, jobs, favourite walks",
+    "Their daily routine, and how they get around",
+    "Where they were found before, if they have gone missing",
+    "What calms them, and how best to talk to them",
+)
+val HERBERT_AFTER = listOf(
+    "Keep it where family and carers can find it quickly.",
+    "Update it when something changes, like a new medication or photo.",
+    "If they go missing, tell the police you have it. They'll say how to send it.",
+)
+
 val TYPE_CARDS: Map<DementiaType, List<GuideCard>> = mapOf(
     ALZHEIMERS to listOf(
-        GuideCard(
-        // Missing person: UK police advice for people with dementia, e.g. https://www.met.police.uk/herbertprotocol
-        // (brief search of home and grounds, then 999 at once, no waiting period).
-            "lost", "Getting lost", "Plan for it before it happens",
-            listOf(
-                "Keep a recent photo and a description of what they usually wear.",
-                "An ID bracelet or a card in their wallet with your number.",
-                "Walk familiar routes together so the habit stays safe.",
-                "If they go missing, check the house, garden and sheds first. If they're not there, call emergency services straight away. There's no need to wait.",
-            ),
-            Need.URGENT,
-        ),
         GuideCard(
             "keys", "Lost things and accusations", "Help look. Don't argue",
             listOf(
@@ -203,7 +220,7 @@ val TYPE_CARDS: Map<DementiaType, List<GuideCard>> = mapOf(
         GuideCard(
         // Tell the GP even if unhurt: https://www.alzheimers.org.uk/blog/why-person-dementia-more-likely-have-fall-and-what-can-you-do-help
         // Acting out dreams: https://www.nhs.uk/conditions/dementia-with-lewy-bodies/symptoms/
-            "fall", "Falls and stiffness", "Make the home forgiving",
+            "fall", "Falls and stiffness", "Make the home safer",
             listOf(
                 "Clear clutter and loose rugs, add night lights and grab rails.",
                 "Tell the doctor about every fall, even small ones.",

@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -14,9 +14,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -32,6 +29,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
@@ -39,7 +38,9 @@ import app.tend.data.Profile
 import app.tend.model.DementiaType
 import app.tend.model.Limits
 import app.tend.model.limitInput
+import app.tend.ui.ChoiceChip
 import app.tend.ui.VSpace
+import app.tend.ui.settings.rememberRestore
 import app.tend.ui.theme.Palette
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -59,10 +60,11 @@ fun SetupScreen(initial: Profile, isEditing: Boolean, onDone: (String, DementiaT
             Text(
                 if (isEditing) "About them" else "Who are you looking after?",
                 style = MaterialTheme.typography.headlineMedium,
+                modifier = Modifier.semantics { heading() },
             )
             VSpace(8.dp)
             Text(
-                "A calm place for the family to keep routines, notes and support in one spot.",
+                "A place for the family to keep the daily routine, notes and who to call.",
                 style = MaterialTheme.typography.bodyLarge,
                 color = Palette.InkSoft,
             )
@@ -76,6 +78,7 @@ fun SetupScreen(initial: Profile, isEditing: Boolean, onDone: (String, DementiaT
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = limitInput(it, Limits.LOVED_ONE_NAME) },
+                label = { Text("Name") },
                 placeholder = { Text("Mum, Dad, Nan\u2026") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
@@ -84,8 +87,6 @@ fun SetupScreen(initial: Profile, isEditing: Boolean, onDone: (String, DementiaT
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedContainerColor = Palette.Paper,
                     unfocusedContainerColor = Palette.Paper,
-                    focusedBorderColor = Palette.Sage,
-                    unfocusedBorderColor = Palette.Line,
                 ),
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -101,22 +102,7 @@ fun SetupScreen(initial: Profile, isEditing: Boolean, onDone: (String, DementiaT
             VSpace(16.dp)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 DementiaType.entries.forEach { t ->
-                    FilterChip(
-                        selected = t == type,
-                        onClick = { type = t },
-                        label = { Text(t.label, style = MaterialTheme.typography.bodyLarge) },
-                        shape = MaterialTheme.shapes.medium,
-                        colors = FilterChipDefaults.filterChipColors(
-                            containerColor = Palette.Paper,
-                            selectedContainerColor = Palette.Sage,
-                            selectedLabelColor = Palette.Paper,
-                        ),
-                        border = FilterChipDefaults.filterChipBorder(
-                            enabled = true, selected = t == type,
-                            borderColor = Palette.Line, selectedBorderColor = Palette.Sage,
-                        ),
-                        modifier = Modifier.height(48.dp),
-                    )
+                    ChoiceChip(t.label, t == type, { type = t }, Modifier.heightIn(min = 48.dp), style = MaterialTheme.typography.bodyLarge)
                 }
             }
 
@@ -124,9 +110,14 @@ fun SetupScreen(initial: Profile, isEditing: Boolean, onDone: (String, DementiaT
             Button(
                 onClick = { onDone(name, type) },
                 shape = MaterialTheme.shapes.medium,
-                colors = ButtonDefaults.buttonColors(containerColor = Palette.Sage),
-                modifier = Modifier.fillMaxWidth().height(48.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) { Text(if (isEditing) "Save" else "Begin", style = MaterialTheme.typography.labelLarge) }
+            if (!isEditing) {
+                VSpace(8.dp)
+                TextButton(onClick = rememberRestore(firstRun = true), modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    Text("Restore from a copy", style = MaterialTheme.typography.labelLarge, color = Palette.Sage)
+                }
+            }
             VSpace(32.dp)
         }
     }

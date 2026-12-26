@@ -11,7 +11,8 @@ Every change goes through the same gates, on your machine and in CI. Nothing is 
 | actionlint | Broken or unsafe workflow files | `scripts/check.sh`, CI |
 | Android lint | Platform, accessibility and correctness issues | every build |
 | Unit tests | Logic bugs; known hostile input to every sanitizer | every APK build |
-| ClusterFuzzLite (Jazzer) | Coverage-guided fuzzing of input cleaning and the What's new parser (`.clusterfuzzlite`) | pull requests (5 min), weekly (30 min) |
+| Screen tests (Robolectric) | Screens that crash or can't be reached, in light, dark and the largest text; a save, delete and restore from start to finish (`app/src/testDebug`) | every APK build |
+| ClusterFuzzLite (Jazzer) | Coverage-guided fuzzing of input cleaning, reading a saved copy and the What's new parser (`.clusterfuzzlite`) | pull requests (5 min), weekly (30 min) |
 | lychee | Dead links in *Support near you* (`model/support`); opens a *Broken support links* issue | pull requests touching it, weekly |
 | Dependency verification | Tampered or swapped libraries (`gradle/verification-metadata.xml`) | every Gradle run |
 | Gradle wrapper validation | A tampered `gradle-wrapper.jar` | CI |
@@ -63,7 +64,7 @@ for `scripts/release.sh`, and Docker with [act](https://github.com/nektos/act) t
 ### Cloud machines
 
 `scripts/setup.sh cloud` also sets up a cloud machine, such as a Claude Code cloud session. It adds act,
-the adb-mcp server, the paths in `~/.bashrc`, and Google's mirror of Maven Central for Gradle.
+the adb-mcp server, the humanizer skill, the paths in `~/.bashrc`, and Google's mirror of Maven Central for Gradle.
 
 - Allow the host `dl.google.com`. The Android SDK and Google's libraries come only from there.
 - To prepare every new Claude Code session, use this as the environment's setup script:
@@ -72,9 +73,12 @@ the adb-mcp server, the paths in `~/.bashrc`, and Google's mirror of Maven Centr
   then says it could not find a library that exists, or that a checksum is missing. Don't
   regenerate `gradle/verification-metadata.xml` to get past that. With the mirror, every download is
   still checked against Tend's checksums.
+- `scripts/release.sh` doesn't work in a Claude Code cloud session: `gh pr` is refused there, and so is
+  pushing a tag. Run it on your own computer.
 - The emulator needs hardware virtualisation (`/dev/kvm`), which these machines usually lack. Its software
-  mode took 8 minutes to start and crashed when Tend was installed, so don't spend time on it. Try the
-  change on a phone with a test build instead (see *Test builds*).
+  mode took 8 minutes to start and crashed when Tend was installed, so don't spend time on it. Look at the
+  screens as `ScreensTest` draws them instead (see *Seeing the screens without a phone*), and try the change on
+  a phone with a test build before a release (see *Test builds*).
 
 ## Day to day
 
@@ -83,6 +87,9 @@ git config core.hooksPath .githooks   # once per clone: runs the quick checks be
 scripts/check.sh                      # quick: scans, lint, unit tests, debug build (~30s warm)
 scripts/check.sh full                 # adds the release build
 ```
+
+The hook skips building and testing the app when only `.md` files changed, except `CHANGELOG.md`, which the app shows.
+The scans always run, and CI still runs everything.
 
 On Windows run these from Git Bash. To run the fuzzers locally (Docker, from WSL), use OSS-Fuzz's helper
 from a clone of google/oss-fuzz: `python infra/helper.py build_fuzzers --external <path to tend>` then
@@ -118,6 +125,10 @@ Dependency verification fails the build on any library it has not seen. After ch
 git diff gradle/verification-metadata.xml
 ```
 
+Then prove it on an empty cache, as CI does, with `GRADLE_USER_HOME=$(mktemp -d) scripts/check.sh full`. Gradle
+leaves out some `.pom` files that this machine already has, and only a clean one misses them. Compare each file it
+names with its checksum on Maven Central, then add it by hand. Keep the entries already marked as added this way.
+
 Gradle only records the artifacts the current machine downloads. Some ship per operating system
 (for example `aapt2-<version>-linux.jar` / `-osx.jar` / `-windows.jar`), so after regenerating on
 Windows run `act push -j checks` before pushing: it builds on Linux and names anything still missing.
@@ -127,6 +138,19 @@ Gradle PRs, commits it to the PR, and merges every Dependabot PR into `dev` once
 Tend dev build then tests them like any other change. Until one checksum commit has been
 merged, GitHub holds its checks: press *Approve workflows to run* on the PR. Dependabot stops rebasing a PR
 once another commit is on it; comment `@dependabot recreate` to start it afresh.
+
+## Seeing the screens without a phone
+
+Every `scripts/check.sh` walks through Tend with the demo profile and leaves a picture of each screen in
+`app/build/screens` (`light`, `dark` and `large`, the largest text on a small phone). `./gradlew testDebugUnitTest --tests '*ScreensTest*'`
+draws just those. Look through them after changing a screen, and add a new screen to the walk. Nothing compares the pictures: the test only fails if a
+screen crashes or can't be reached, if something you can tap has no words for a screen reader, or if a panel's button
+can't be scrolled to. `ContrastTest` checks that the colours in `Palette` are easy to see.
+
+It runs the real app on Robolectric, which is Android's own code running on the computer. It can't show what
+belongs to the phone: the file picker, notifications arriving, the keyboard, or one maker's quirks. Robolectric's
+Android is a library in `gradle/libs.versions.toml`, so its checksum is checked too; a new Robolectric may want
+a different one, and the error names the file.
 
 ## CodeQL is paused
 
@@ -156,7 +180,7 @@ Once a CodeQL release supports Kotlin 2.5 and Dependabot has bumped `github/code
    - Settings, Rules: a tag ruleset on `refs/tags/v*` blocking deletion and updates, so a published
      version always points at the code it was built from.
    - Settings, Pages: set Source to *GitHub Actions*, then in Settings, Environments limit
-     `github-pages` to `main`. The *Website* workflow publishes `site/` whenever a release changes it.
+     `github-pages` to `main`. The *Website* workflow fills `site/` in from `README.md` and publishes it with each release.
 2. Bug sweep on `dev`, before anything else. Install a Tend dev build (see *Test builds* below)
    and go through every screen in light and dark theme: setup, Today, Log, Guide, People,
    Settings, About and the tour. Then retest whatever changed since the last release, plus the

@@ -22,7 +22,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.tend.R
 
-/** Warm paper ramp: surfaces stay near-neutral, sage is the only accent. */
+/**
+ * Warm paper ramp: surfaces stay near-neutral, sage is the only accent. [line] is a faint edge for cards and
+ * dividers; [outline] marks what people tap or type in, so it has to be easy to see. ContrastTest checks them.
+ */
 @Immutable
 data class TendColors(
     val cream: Color,
@@ -36,21 +39,24 @@ data class TendColors(
     val clay: Color,
     val claySoft: Color,
     val line: Color,
+    val outline: Color,
 )
 
-private val Light = TendColors(
+internal val Light = TendColors(
     cream = Color(0xFFF7F4EE), paper = Color(0xFFFDFBF7), raised = Color(0xFFEFE9DF),
     ink = Color(0xFF1F1B16), inkSoft = Color(0xFF5E554A), muted = Color(0xFF6E6558),
     sage = Color(0xFF356857), sageSoft = Color(0xFFE4EDE7),
-    clay = Color(0xFFB5532F), claySoft = Color(0xFFF6E7DD), line = Color(0x141F1B16),
+    clay = Color(0xFFA84B29), claySoft = Color(0xFFF6E7DD), line = Color(0x141F1B16),
+    outline = Color(0xFF857C6D),
 )
 
 // "paper" stays the colour of text on a sage fill, so in dark it is the dark card tone.
-private val Dark = TendColors(
+internal val Dark = TendColors(
     cream = Color(0xFF161513), paper = Color(0xFF1C1A18), raised = Color(0xFF262421),
     ink = Color(0xFFEFE9DE), inkSoft = Color(0xFFAAA398), muted = Color(0xFF9A9388),
     sage = Color(0xFF8CC2AD), sageSoft = Color(0xFF243530),
     clay = Color(0xFFE59672), claySoft = Color(0xFF3A2820), line = Color(0x14EFE9DE),
+    outline = Color(0xFF7A746A),
 )
 
 private val LocalTendColors = staticCompositionLocalOf { Light }
@@ -68,6 +74,7 @@ object Palette {
     val Clay: Color @Composable @ReadOnlyComposable get() = LocalTendColors.current.clay
     val ClaySoft: Color @Composable @ReadOnlyComposable get() = LocalTendColors.current.claySoft
     val Line: Color @Composable @ReadOnlyComposable get() = LocalTendColors.current.line
+    val Outline: Color @Composable @ReadOnlyComposable get() = LocalTendColors.current.outline
 }
 
 private fun scheme(c: TendColors, dark: Boolean) = (if (dark) darkColorScheme() else lightColorScheme()).copy(
@@ -88,8 +95,8 @@ private fun scheme(c: TendColors, dark: Boolean) = (if (dark) darkColorScheme() 
     surfaceContainer = c.paper,
     surfaceContainerHigh = c.paper,
     surfaceContainerHighest = c.raised,
-    outline = c.line,
-    outlineVariant = c.line,
+    outline = c.outline,
+    outlineVariant = c.outline, // outlined buttons and chips use this one
     error = c.clay,
     errorContainer = c.claySoft,
 )

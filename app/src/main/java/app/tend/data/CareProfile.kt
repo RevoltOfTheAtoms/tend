@@ -11,23 +11,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-enum class ThemeMode(val label: String) { SYSTEM("Match phone"), LIGHT("Light"), DARK("Dark") }
-
-data class Profile(
-    val name: String = "",
-    val type: DementiaType = DementiaType.NOT_SURE,
-    val onboarded: Boolean = false,
-    val tutorialSeen: Boolean = false,
-    val theme: ThemeMode = ThemeMode.SYSTEM,
-    val eveningCheckIn: Boolean = true,
-    /** Keep reminders off the lock screen entirely; they still sound. */
-    val hideOnLockScreen: Boolean = false,
-    /** A [app.tend.model.Region] code, [ELSEWHERE], or blank until the family picks one. */
-    val region: String = "",
-) {
-    val displayName: String get() = name.ifBlank { "them" }
-}
-
 class CareProfile(context: Context) {
     private val prefs = context.getSharedPreferences("profile", Context.MODE_PRIVATE)
     private val _profile = MutableStateFlow(read())
@@ -42,6 +25,7 @@ class CareProfile(context: Context) {
         eveningCheckIn = prefs.getBoolean("eveningCheckIn", true),
         hideOnLockScreen = prefs.getBoolean("hideOnLockScreen", false),
         region = prefs.getString("region", "").orEmpty().takeIf { it == ELSEWHERE || region(it) != null }.orEmpty(),
+        lastCopyAt = prefs.getLong("lastCopyAt", 0),
     )
 
     private inline fun <reified E : Enum<E>> enumOr(name: String?, default: E): E =
@@ -62,5 +46,15 @@ class CareProfile(context: Context) {
     fun setEveningCheckIn(on: Boolean) = update { putBoolean("eveningCheckIn", on) }
     fun setHideOnLockScreen(on: Boolean) = update { putBoolean("hideOnLockScreen", on) }
     fun setRegion(code: String) = update { putString("region", code) }
+    fun setLastCopyAt(at: Long) = update { putLong("lastCopyAt", at) }
     fun clear() = update { clear() }
+
+    /** Replaces every setting with [p], from a restored copy; read() checks each value again. */
+    fun restore(p: Profile) = update {
+        clear()
+        putString("name", cleanLine(p.name, Limits.LOVED_ONE_NAME)); putString("type", p.type.name)
+        putBoolean("onboarded", true); putBoolean("tutorialSeen", p.tutorialSeen); putString("theme", p.theme.name)
+        putBoolean("eveningCheckIn", p.eveningCheckIn); putBoolean("hideOnLockScreen", p.hideOnLockScreen)
+        putString("region", p.region)
+    }
 }

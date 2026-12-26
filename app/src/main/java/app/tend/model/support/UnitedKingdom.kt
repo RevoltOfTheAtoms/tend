@@ -7,6 +7,7 @@ import app.tend.model.DementiaType.MIXED
 import app.tend.model.DementiaType.VASCULAR
 import app.tend.model.Need.BREAKS
 import app.tend.model.Need.FOR_TYPE
+import app.tend.model.Need.MISSING
 import app.tend.model.Need.READ
 import app.tend.model.Need.SPECIALIST
 import app.tend.model.Need.URGENT
@@ -14,7 +15,8 @@ import app.tend.model.Need.YOU
 import app.tend.model.Region
 import app.tend.model.Service
 
-// Checked against each organisation's own site on 2026-12-14.
+// Checked against each organisation's own site on 2026-12-14. The Herbert Protocol pages were added on 2026-12-25 from search
+// results only: open each one in a browser before the next release.
 
 // 999, 111, 116 and 0800/0808 numbers are free from UK landlines and mobiles; 03 numbers cost the same as a normal call.
 private const val FREE = "Free to call"
@@ -49,6 +51,14 @@ private val rareDementiaSupport = Service(
     url = "https://www.raredementiasupport.org/frontotemporal-dementia/", types = setOf(FRONTOTEMPORAL),
 )
 
+// The Herbert Protocol. Scotland and Northern Ireland have one police force each, so one page. In England and Wales every
+// force has its own form and no national page lists them, so both use Dementia UK's page, which says how to find yours.
+private const val HERBERT = "The Herbert Protocol"
+private val herbertDementiaUk = Service(
+    MISSING, HERBERT, "What the form is, and how to get it from your local police force",
+    url = "https://www.dementiauk.org/information-and-support/living-with-dementia/herbert-protocol/", org = "Dementia UK",
+)
+
 private const val UK = "United Kingdom"
 
 val UNITED_KINGDOM = listOf(
@@ -63,6 +73,7 @@ val UNITED_KINGDOM = listOf(
             dementiaUk, alzheimersSociety,
             Service(YOU, "Age UK Advice Line", "Help with care, money and everyday life", "0800 678 1602", "https://www.ageuk.org.uk/services/age-uk-advice-line/", cost = FREE),
             lewyBodySociety, rareDementiaSupport,
+            herbertDementiaUk,
             carersUk, samaritans,
             Service(BREAKS, "NHS: Carers' breaks and respite care", "Ways to take a break, and how to get help paying for it", url = "https://www.nhs.uk/social-care-and-support/support-and-benefits-for-carers/carer-breaks-and-respite-care/"),
             Service(
@@ -90,6 +101,10 @@ val UNITED_KINGDOM = listOf(
             dementiaUk,
             Service(YOU, "Age Scotland Helpline", "Help with care, money and everyday life", "0800 12 44 222", "https://www.agescotland.org.uk/how-we-help/helpline", cost = FREE),
             lewyBodySociety, rareDementiaSupport,
+            Service(
+                MISSING, HERBERT, "The form, and how to use it", org = "Police Scotland",
+                url = "https://www.scotland.police.uk/what-s-happening/missing-persons/the-herbert-protocol/",
+            ),
             carersUk, samaritans,
             Service(BREAKS, "Care Information Scotland: Short breaks", "Ways to take a break from caring, and your rights to one", url = "https://www.careinfoscotland.scot/topics/support-for-carers/short-breaks-from-caring/"),
             Service(
@@ -113,6 +128,7 @@ val UNITED_KINGDOM = listOf(
             dementiaUk, alzheimersSociety,
             Service(YOU, "Age Cymru Advice", "Help with care, money and everyday life, in Welsh or English", "0300 303 44 98", "https://www.agecymru.wales/information-advice/", cost = NORMAL_RATE),
             lewyBodySociety, rareDementiaSupport,
+            herbertDementiaUk,
             carersUk, samaritans,
             Service(BREAKS, "Carers Wales: Taking a break", "Ways to take a break from caring in Wales, and who can help", url = "https://www.carersuk.org/wales/help-and-advice/your-health-and-wellbeing/taking-a-break/"),
             Service(
@@ -139,6 +155,10 @@ val UNITED_KINGDOM = listOf(
             dementiaUk, alzheimersSociety,
             Service(YOU, "Age NI Advice", "Help with care, money and everyday life", "0808 808 7575", "https://www.ageni.org/services/advice-advocacy/", cost = FREE),
             lewyBodySociety, rareDementiaSupport,
+            Service(
+                MISSING, HERBERT, "The form, and how to use it", org = "PSNI",
+                url = "https://www.psni.police.uk/safety-and-support/advice-and-information/missing-persons/herbert-protocol",
+            ),
             carersUk, samaritans,
             Service(BREAKS, "nidirect: Support for carers", "Day care, help at home and short stays, so you can take a break", url = "https://www.nidirect.gov.uk/articles/support-services-carers"),
             Service(

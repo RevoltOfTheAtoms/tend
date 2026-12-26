@@ -18,14 +18,23 @@ androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-ru
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
 compose-ui = { module = "androidx.compose.ui:ui" }
 compose-material3 = { module = "androidx.compose.material3:material3" }
-compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
-compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
 compose-icons-extended = { module = "androidx.compose.material:material-icons-extended", version.ref = "iconsCore" }
 room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
 room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 junit = { module = "junit:junit", version = "4.13.2" }
+# Android has org.json built in, but only as stubs in JVM unit tests; this is the real one, for tests only.
+org-json = { module = "org.json:json", version = "20250517" }
+# Draws Tend's real screens in tests, without an emulator. Tests only, never in the app.
+compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
+robolectric = { module = "org.robolectric:robolectric", version = "4.18.1" }
+# The Android that Robolectric runs on. Listed here so Gradle fetches it and checks its checksum like any other library.
+robolectric-android = "org.robolectric:android-all-instrumented:16-robolectric-13921718-2-i7"
 coil-compose ={ module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
+# age encryption (age-encryption.org) for copies locked with a password; brings Bouncy Castle.
+kage = { module = "com.github.android-password-store:kage", version = "0.8.0" }
+# kage 0.8.0 asks for 1.86; keep it on the same patched release as the build tools below.
+kage-bcprov = "org.bouncycastle:bcprov-jdk15to18:1.87"
 # Patched versions of libraries that AGP and Room bring into the build tools (never the APK).
 # Applied as constraints in build.gradle.kts and app/build.gradle.kts; drop each once upstream catches up.
 patch-guava = "com.google.guava:guava:33.8.0-jre"

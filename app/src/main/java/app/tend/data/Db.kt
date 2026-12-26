@@ -4,10 +4,8 @@ import android.content.Context
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Delete
-import androidx.room.Entity
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
-import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -24,31 +22,6 @@ val ADD_TASK_TIME = object : Migration(1, 2) {
         db.execSQL("ALTER TABLE RoutineTask ADD COLUMN minute INTEGER")
     }
 }
-
-@Entity
-data class RoutineTask(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val title: String,
-    val icon: String,
-    val slot: Int,
-    /** Optional time of day in minutes after midnight, for reminders later. */
-    val minute: Int? = null,
-)
-
-@Entity(primaryKeys = ["taskId", "day"])
-data class RoutineDone(val taskId: Long, val day: String)
-
-@Entity
-data class Observation(@PrimaryKey(autoGenerate = true) val id: Long = 0, val category: String, val note: String, val at: Long)
-
-@Entity
-data class Person(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val name: String,
-    val relation: String,
-    val story: String,
-    val photoPath: String?,
-)
 
 @Dao
 interface TendDao {
@@ -102,6 +75,15 @@ interface TendDao {
 
     @Delete
     suspend fun delete(person: Person)
+
+    // For saving and restoring a copy (data/Backup.kt): every row as stored, and a way to empty each table.
+    @Query("SELECT * FROM RoutineDone") suspend fun allDone(): List<RoutineDone>
+    @Query("SELECT * FROM Observation ORDER BY at") suspend fun allObservations(): List<Observation>
+    @Query("SELECT * FROM Person") suspend fun allPeople(): List<Person>
+    @Query("DELETE FROM RoutineDone") suspend fun clearDone()
+    @Query("DELETE FROM RoutineTask") suspend fun clearTasks()
+    @Query("DELETE FROM Observation") suspend fun clearObservations()
+    @Query("DELETE FROM Person") suspend fun clearPeople()
 }
 
 @Database(entities = [RoutineTask::class, RoutineDone::class, Observation::class, Person::class], version = 2, exportSchema = true)

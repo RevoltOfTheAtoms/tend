@@ -97,6 +97,12 @@ private fun remindAgain(context: Context, taskId: Long, day: LocalDate, minutes:
     broadcast(context, ACTION_AGAIN, taskId.toInt()) { putExtra(EXTRA_TASK, taskId); putExtra(EXTRA_DAY, day.toString()) },
 )
 
+/** Drops repeats and snoozes still to come for [tasks], before their ids can mean something else. */
+fun forgetRepeats(context: Context, tasks: List<RoutineTask>) {
+    val alarms = context.getSystemService(AlarmManager::class.java)
+    tasks.forEach { alarms.cancel(broadcast(context, ACTION_AGAIN, it.id.toInt())) }
+}
+
 private val scheduling = Mutex()
 
 /**

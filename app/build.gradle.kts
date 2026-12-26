@@ -69,6 +69,7 @@ android {
     }
 
     buildFeatures { compose = true; buildConfig = true }
+    testOptions.unitTests.isIncludeAndroidResources = true // the screen tests need the app's own icons and theme
 
     lint {
         warningsAsErrors = true
@@ -92,6 +93,20 @@ tasks.configureEach {
 // and migrations can be tested against the old versions.
 ksp { arg("room.schemaLocation", "$projectDir/schemas") }
 
+// Robolectric would download its Android itself, past Gradle's checksums, so it gets a folder with the checked one.
+val robolectricAndroid = configurations.create("robolectricAndroid") { isTransitive = false }
+val robolectricFolder = tasks.register<Sync>("robolectricFolder") {
+    from(robolectricAndroid)
+    into(layout.buildDirectory.dir("robolectric"))
+}
+tasks.withType<Test>().configureEach {
+    dependsOn(robolectricFolder)
+    outputs.dir(layout.buildDirectory.dir("screens")) // the pictures ScreensTest draws
+    systemProperty("robolectric.offline", "true")
+    systemProperty("robolectric.dependency.dir", layout.buildDirectory.dir("robolectric").get().asFile.path)
+    systemProperty("robolectric.graphicsMode", "NATIVE")
+}
+
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
@@ -101,15 +116,20 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)
     implementation(libs.compose.icons.extended)
-    implementation(libs.compose.ui.tooling.preview)
-    debugImplementation(libs.compose.ui.tooling)
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
     implementation(libs.coil.compose)
+    implementation(libs.kage)
     testImplementation(libs.junit)
+    testImplementation(libs.org.json)
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.ui.test.junit4)
+    testImplementation(libs.robolectric)
+    robolectricAndroid(libs.robolectric.android)
     // Same patched build-tool versions as the root buildscript, for the lint runner and Room's KSP processor.
     constraints {
+        implementation(libs.kage.bcprov)
         libs.bundles.build.tool.patches.get().forEach {
             ksp(it)
             add("androidLintTool", it)

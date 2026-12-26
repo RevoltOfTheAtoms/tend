@@ -1,5 +1,9 @@
 package app.tend.ui
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.foundation.layout.width
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -19,7 +23,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -30,9 +37,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.tend.ui.theme.Palette
@@ -51,6 +63,7 @@ fun TendCard(
     color: Color = Palette.Paper,
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
+    longClickLabel: String? = null,
     padding: Dp = 20.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -65,7 +78,7 @@ fun TendCard(
         .background(color)
         .border(1.dp, Palette.Line, shape)
     if (onClick != null || onLongClick != null) {
-        m = m.combinedClickable(onClick = { onClick?.invoke() }, onLongClick = onLongClick)
+        m = m.combinedClickable(role = Role.Button, onLongClickLabel = longClickLabel, onClick = { onClick?.invoke() }, onLongClick = onLongClick)
     }
     Column(m.padding(padding), content = content)
 }
@@ -100,6 +113,38 @@ fun ScreenHeader(
     }
 }
 
+/** The top of a screen opened from another one: a back arrow and its title. */
+@Composable
+fun BackBar(title: String, onBack: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back") }
+        Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+    }
+}
+
+/** One of a few choices; the chosen one fills with sage. */
+@Composable
+fun ChoiceChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    shape: Shape = MaterialTheme.shapes.medium,
+    style: TextStyle = MaterialTheme.typography.labelLarge,
+) = FilterChip(
+    selected = selected,
+    onClick = onClick,
+    label = { Text(label, style = style) },
+    shape = shape,
+    colors = FilterChipDefaults.filterChipColors(
+        containerColor = Palette.Paper,
+        selectedContainerColor = Palette.Sage,
+        selectedLabelColor = Palette.Paper,
+    ),
+    border = FilterChipDefaults.filterChipBorder(enabled = true, selected = selected, selectedBorderColor = Palette.Sage),
+    modifier = modifier.heightIn(min = 40.dp),
+)
+
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier, inset: Dp = 24.dp, icon: String? = null) {
     Row(
@@ -120,12 +165,50 @@ fun TickRing(done: Boolean, modifier: Modifier = Modifier) {
     val fill = if (done) Palette.Sage else Color.Transparent
     Box(
         modifier.size(28.dp).clip(CircleShape).background(fill)
-            .border(1.5.dp, if (done) Palette.Sage else Palette.InkSoft.copy(alpha = 0.3f), CircleShape),
+            .border(1.5.dp, if (done) Palette.Sage else Palette.Outline, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         if (done) Icon(Icons.Filled.Check, contentDescription = null, tint = Palette.Paper, modifier = Modifier.size(18.dp))
     }
 }
+
+/** A numbered list of things to do. */
+@Composable
+fun Steps(steps: List<String>) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        steps.forEachIndexed { i, step ->
+            Row {
+                Text("${i + 1}", style = MaterialTheme.typography.titleMedium, color = Palette.Sage, modifier = Modifier.width(24.dp))
+                Text(step, style = MaterialTheme.typography.bodyLarge)
+            }
+        }
+    }
+}
+
+/** A card that opens another screen. */
+@Composable
+fun LinkCard(icon: String, title: String, summary: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    TendCard(onClick = onClick, modifier = modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconBadge(icon)
+            Spacer(Modifier.width(16.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                Text(summary, style = MaterialTheme.typography.bodyMedium, color = Palette.InkSoft)
+            }
+            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = Palette.Muted)
+        }
+    }
+}
+
+/** What went wrong in a dialog, read out as soon as it appears. */
+@Composable
+fun ErrorText(text: String) = Text(
+    text,
+    style = MaterialTheme.typography.bodyMedium,
+    color = Palette.Clay,
+    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+)
 
 @Composable
 fun VSpace(h: Dp) = Spacer(Modifier.height(h))
@@ -135,11 +218,11 @@ fun VSpace(h: Dp) = Spacer(Modifier.height(h))
  * over the screen, so an overlay can't trick someone into confirming (tapjacking).
  */
 @Composable
-fun DeleteButton(label: String, onClick: () -> Unit) {
+fun DeleteButton(label: String, color: Color = Palette.Clay, onClick: () -> Unit) {
     val view = LocalView.current
     DisposableEffect(view) {
         view.filterTouchesWhenObscured = true
         onDispose { view.filterTouchesWhenObscured = false }
     }
-    TextButton(onClick = onClick) { Text(label, color = Palette.Clay) }
+    TextButton(onClick = onClick) { Text(label, color = color) }
 }

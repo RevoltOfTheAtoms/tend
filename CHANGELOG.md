@@ -11,6 +11,60 @@ Smaller fixes share one "Bug fixes" line, only if the version has some. Changes 
 are left out. The sections under them have the full
 detail, for the release notes.
 
+## [0.4.0-alpha] - 2026-12-26
+
+- Save a copy of everything, and restore it on any phone
+- Lock a saved copy with a password if you like
+- New in the Guide: what to do if they go missing
+- Easier to see and use, also with large text or TalkBack
+
+### If they go missing
+
+- A card in the Guide for every type of dementia: what to do now, with the emergency number, then how to
+  plan ahead. It takes over from *Getting lost*, which only showed for Alzheimer's.
+- *The Herbert Protocol* explains the police form families fill in ahead of time: what to gather, where to
+  keep it and where to get it. The link follows where they live: Police Scotland, PSNI in Northern Ireland,
+  and Dementia UK for England and Wales, where each force has its own form. It is also in *Support near you*.
+  Tend never keeps or sends the form.
+
+### Easier to see and use
+
+- Text boxes, choices, outlined buttons and the empty circles on Today have an outline you can see. It was too faint
+  before. Red words are slightly darker.
+- Large text: buttons grow with their words (*Share summary* cut them off), and the tour, the password questions and
+  the panels for adding a note, a routine item or a person scroll, so *Save* is always in reach on a small phone.
+- Screen readers now say which settings are on, which icon is chosen, what press and hold does, and what went wrong
+  with a password. Text boxes keep their name once something is typed, and a person's name is read once, not twice.
+
+### Clearer words
+
+- *Sudden change* in the Guide said "a sudden drop in confusion" where it meant sudden confusion. It now says so.
+- *About Tend* is rewritten, and now mentions *If they go missing* and saving a copy before changing phones.
+- Its card in the Guide now says to get help today. A few other lines in the Guide, setup and Settings are plainer.
+
+### Save a copy
+
+- Settings, Your data: *Save a copy* writes every note, routine item, tick, person, photo and setting
+  to one zip file wherever you choose. *Restore from a copy* checks the whole file first, says when it
+  was saved and what it holds, and replaces this phone's data only once you agree.
+- Saving asks whether to lock the copy with a password, and says what each choice risks before you pick. A locked copy is a standard
+  [age](https://age-encryption.org) file (password mode: scrypt, ChaCha20-Poly1305), written by the
+  open-source [kage](https://github.com/android-password-store/kage) library, so age or rage on a
+  computer can open it too. Restoring a locked copy asks for the password. A forgotten password can't
+  be recovered, and the dialog says so. A copy saved without one is a plain zip, and Tend says so.
+- A locked copy's name ends in `.tendlocked`, so it's easy to find and to tell from a `.zip`. Only the name is
+  Tend's own: rename it to `.age` for other tools. Restoring goes by what is inside, never the name.
+- A copy from a newer Tend is refused with a note to update first, never half-read.
+- Before restoring, Tend says if any photos are missing from a copy or damaged in it.
+- Restoring on a new phone asks for what reminders need there, so timed items remind you straight away.
+- A copy being opened is kept apart from Tend's own data, and anything unfinished is cleared the next time Tend starts.
+- Settings shows when a copy was last saved, and suggests a new one after three months. It never sends a
+  notification about it.
+- Reading a copy is fuzzed like Tend's other input, with broken files and with real-looking copies full of odd values.
+- Setting up a new phone offers *Restore from a copy* straight away, on the *Who are you looking after?* screen.
+- Saving and restoring finish even if you leave the screen, and a save that fails removes its unfinished file.
+- Saving over an older copy leaves the older one alone until the new one is ready to take its place.
+
 ## [0.3.3-alpha] - 2026-12-25
 
 - For the doctor now lists every written note
@@ -242,6 +296,7 @@ The first alpha.
 - **People**: family and friends with photos and things to talk about.
 - Light and dark themes. Everything stays on the phone.
 
+[0.4.0-alpha]: https://github.com/RevoltOfTheAtoms/tend/compare/v0.3.3-alpha...dev
 [0.3.3-alpha]: https://github.com/RevoltOfTheAtoms/tend/compare/v0.3.2-alpha...v0.3.3-alpha
 [0.3.2-alpha]: https://github.com/RevoltOfTheAtoms/tend/compare/v0.3.1-alpha...v0.3.2-alpha
 [0.3.1-alpha]: https://github.com/RevoltOfTheAtoms/tend/compare/v0.3.0-alpha...v0.3.1-alpha

@@ -19,19 +19,19 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/today.png" width="18%" alt="Today: the day's routine, with times, and a progress ring">
+  <img src="site/img/today.png" width="18%" alt="Today: the day's routine, with times, and a progress ring">
   &nbsp;
-  <img src="docs/screenshots/log.png" width="18%" alt="Log: one-tap notes on what happened">
+  <img src="site/img/log.png" width="18%" alt="Log: one-tap notes on what happened">
   &nbsp;
-  <img src="docs/screenshots/guide.png" width="18%" alt="Guide: advice for hard moments">
+  <img src="site/img/guide.png" width="18%" alt="Guide: advice for hard moments">
   &nbsp;
-  <img src="docs/screenshots/people.png" width="18%" alt="People: family and friends to look through together, with things to talk about">
+  <img src="site/img/people.png" width="18%" alt="People: family and friends to look through together, with things to talk about">
   &nbsp;
-  <img src="docs/screenshots/support.png" width="18%" alt="Support near you: emergency, NHS 111 and dementia helplines for England">
+  <img src="site/img/support.png" width="18%" alt="Support near you: emergency, NHS 111 and dementia helplines for England">
 </p>
 
-Tend is for the family, not the person with dementia. It keeps the day's routine, what you notice,
-advice for hard moments and the people in their life together on your Android phone.
+Tend is for the family doing the caring. Keep up with the day's routine, write down what you notice,
+and find advice when things get hard, all on your Android phone.
 
 > [!NOTE]
 > Tend is in alpha. It works day to day, but screens and stored data may still change
@@ -39,17 +39,25 @@ advice for hard moments and the people in their life together on your Android ph
 
 ## What it does
 
-- **Today**: a daily routine of medication, meals, drinks and fresh air. Tick items off as they're done, and the list starts fresh each morning. Press and hold an item to change it or give it a time.
-- **Reminders**: each item sends a notification at its time, even when Tend is closed, with *Done* and *Snooze 10 min* buttons. If it still isn't ticked 15 minutes later, you get one more. You can keep them off the lock screen in Settings.
+- **Today**: a daily routine of medication, meals, drinks and fresh air. Tick items off as they're done, and the list starts fresh each morning.
+  Press and hold an item to change it or give it a time.
+- **Reminders**: each item sends a notification at its time, even when Tend is closed, with *Done* and *Snooze 10 min* buttons. If it still isn't ticked 15 minutes later, you get one more.
+  You can keep them off the lock screen in Settings.
 - **Evening check-in**: at 20:00, Tend lets you know if routine items are still left or nothing was logged today.
-- **Log**: tap what happened, such as a repeated question, a confused moment or a good afternoon, and add a few words if you like. Tap a note later to fix it or change when it happened.
+- **Log**: tap what happened, such as a repeated question, a confused moment or a good afternoon, and add a few words if you like.
+  Tap a note later to fix it or change when it happened.
 - **For the doctor**: counts the last 30 days of notes by type and lists every written note with its date, ready to share before an appointment.
-- **Guide**: short steps for agitation, not being recognised, late-afternoon confusion, getting a break and more, matched to the type of dementia, or to *Not sure yet*. Each type links to your nation's NHS page about it, and a dementia helpline is one tap away at the top.
-- **Support near you**: pick where you live and Tend lists who to call: emergency and urgent numbers, dementia helplines, support for carers, ways to get a break, trusted health information and, for Lewy body or frontotemporal dementia, the charity that specialises in it. Tap to call or open the website. England, Scotland, Wales and Northern Ireland so far; other countries can be added by anyone.
+- **Guide**: short steps for agitation, not being recognised, late-afternoon confusion and getting a break, matched to the type of dementia. It also covers what to do if they go missing.
+  Not sure of the type yet? There's a choice for that. Each type links to your nation's NHS page about it, and a dementia helpline is one tap away at the top. *If they go missing* covers what to do first and explains the Herbert Protocol, the form the police use, with a link to get it.
+- **Support near you**: pick where you live to see who to call: emergency numbers, dementia helplines and support for carers. It covers England, Scotland, Wales and Northern Ireland so far.
+  It also lists ways to get a break, trusted health information and, for Lewy body or frontotemporal dementia, the charity that specialises in it. Tap to call or open the website. Anyone can add another country.
 - **People**: photos of family and friends, with things to talk about, to look through together.
-- **Settings**: theme, reminders and the evening check-in, plus *What's new* and the exact version in *About*.
+- **Save a copy**: everything in Tend in one file you keep, locked with a password if you like, to restore on this phone or a new one.
+
+*Settings* has the theme, reminders and the evening check-in, plus *What's new* and the exact version in *About*.
 
 Everything stays on the phone. You don't need an account, nothing is uploaded and Google backup is off.
+A copy only exists if you save one, and it goes where you choose.
 Tend has no internet access, and its only permissions are the ones reminders need.
 
 Tend's guidance is general caregiving support, not medical advice. If you're worried about someone's health, speak to their doctor, or use *Support near you*.
@@ -84,7 +92,11 @@ CI pipeline, security gates and release process.
 ## Privacy and security
 
 Every text field is sanitised as you type, when it's saved and when it's read back. All input
-handling is fuzzed by ClusterFuzzLite. See [SECURITY.md](SECURITY.md) to report a vulnerability.
+handling is fuzzed by ClusterFuzzLite. A saved copy can be locked with a password: it is then a standard
+[age](https://age-encryption.org) file, written by the open-source kage library, and a forgotten
+password can't be recovered. Its name ends in `.tendlocked`; rename it to `.age` to open it with other age
+tools. Without a password it is a plain zip file, so keep it somewhere private. Restoring checks every value
+in a copy like any other input. See [SECURITY.md](SECURITY.md) to report a vulnerability.
 
 ## Feedback and contributing
 

@@ -1,5 +1,9 @@
 package app.tend.ui.people
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import app.tend.ui.DeleteButton
 import android.content.ContentResolver
 import android.net.Uri
@@ -18,7 +22,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -40,14 +44,12 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.SheetValue
@@ -219,12 +221,13 @@ fun PeopleScreen(profile: Profile) {
     editing?.let { p -> PersonEditor(p, onDismiss = { editing = null }, onSave = { updated, photo -> vm.save(updated, photo); editing = null }) }
 }
 
+/** Their photo or first letter. Screen readers skip it, as the name is always written beside it. */
 @Composable
 private fun Avatar(p: Person, modifier: Modifier) {
     if (p.photoPath != null) {
-        AsyncImage(model = File(p.photoPath), contentDescription = p.name, contentScale = ContentScale.Crop, modifier = modifier)
+        AsyncImage(model = File(p.photoPath), contentDescription = null, contentScale = ContentScale.Crop, modifier = modifier)
     } else {
-        Box(modifier.background(tintFor(p.name)), contentAlignment = Alignment.Center) {
+        Box(modifier.background(tintFor(p.name)).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
             Text(p.name.takeCodePoints(1).uppercase(), style = MaterialTheme.typography.headlineMedium, color = InitialInk)
         }
     }
@@ -256,7 +259,7 @@ private fun PersonDetail(person: Person, onBack: () -> Unit, onEdit: () -> Unit,
                 }
             }
             Column(Modifier.padding(24.dp)) {
-                Text(person.name, style = MaterialTheme.typography.headlineMedium)
+                Text(person.name, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
                 if (person.relation.isNotBlank()) Text(person.relation, style = MaterialTheme.typography.titleLarge, color = Palette.Sage)
                 if (person.story.isNotBlank()) {
                     VSpace(24.dp)
@@ -286,14 +289,13 @@ private fun PersonEditor(initial: Person, onDismiss: () -> Unit, onSave: (Person
     var story by remember { mutableStateOf(initial.story) }
     var photo by remember { mutableStateOf<Uri?>(null) }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { if (it != null) photo = it }
-    val fieldColors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Palette.Sage, unfocusedBorderColor = Palette.Line)
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)), containerColor = Palette.Paper) {
-        Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 32.dp).imePadding(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(if (initial.id == 0L) "Add someone" else "Edit ${initial.name}", style = MaterialTheme.typography.titleLarge)
             Row(
                 Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium)
-                    .clickable { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                    .clickable(role = Role.Button) { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 val shown = photo ?: initial.photoPath?.let { File(it) }
@@ -307,26 +309,25 @@ private fun PersonEditor(initial: Person, onDismiss: () -> Unit, onSave: (Person
             OutlinedTextField(
                 value = name, onValueChange = { name = limitInput(it, Limits.PERSON_NAME) }, label = { Text("Name") }, singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
-                shape = MaterialTheme.shapes.medium, colors = fieldColors, modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
                 value = relation, onValueChange = { relation = limitInput(it, Limits.RELATION) }, label = { Text("Who they are") },
                 placeholder = { Text("Granddaughter, neighbour\u2026") }, singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                shape = MaterialTheme.shapes.medium, colors = fieldColors, modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
                 value = story, onValueChange = { story = limitInput(it, Limits.STORY, multiline = true) }, label = { Text("Things to talk about") },
                 placeholder = { Text("Loves gardening. Visited Cornwall together in 1998\u2026") }, minLines = 3,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                shape = MaterialTheme.shapes.medium, colors = fieldColors, modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth(),
             )
             Button(
                 onClick = { onSave(initial.copy(name = name, relation = relation, story = story), photo) },
                 enabled = cleanLine(name, Limits.PERSON_NAME).isNotEmpty(),
                 shape = MaterialTheme.shapes.medium,
-                colors = ButtonDefaults.buttonColors(containerColor = Palette.Sage),
-                modifier = Modifier.fillMaxWidth().height(48.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) { Text("Save") }
         }
     }

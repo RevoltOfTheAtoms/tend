@@ -1,7 +1,8 @@
 package app.tend.ui.log
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import app.tend.ui.DeleteButton
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -32,13 +34,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.SheetValue
@@ -203,7 +203,7 @@ fun LogScreen(profile: Profile, onOpenSummary: () -> Unit) {
 @Composable
 fun ObservationRow(o: Observation, onClick: (() -> Unit)? = null, onLongPress: (() -> Unit)? = null) {
     val c = category(o.category)
-    TendCard(onClick = onClick, onLongClick = onLongPress, padding = 16.dp, modifier = Modifier.fillMaxWidth()) {
+    TendCard(onClick = onClick, onLongClick = onLongPress, longClickLabel = "Delete", padding = 16.dp, modifier = Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.Top) {
             IconBadge(c.key, size = 36.dp)
             Spacer(Modifier.width(16.dp))
@@ -230,7 +230,7 @@ private fun NoteSheet(draft: Draft, onDismiss: () -> Unit, onSave: (note: String
         sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
         containerColor = Palette.Paper,
     ) {
-        Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 32.dp).imePadding()) {
+        Column(Modifier.imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 32.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconBadge(c.key)
                 Spacer(Modifier.width(16.dp))
@@ -240,19 +240,17 @@ private fun NoteSheet(draft: Draft, onDismiss: () -> Unit, onSave: (note: String
             OutlinedTextField(
                 value = note,
                 onValueChange = { note = limitInput(it, Limits.NOTE, multiline = true) },
-                placeholder = { Text("What happened? (optional)") },
+                label = { Text("What happened? (optional)") },
                 minLines = 3,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 shape = MaterialTheme.shapes.medium,
-                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Palette.Sage, unfocusedBorderColor = Palette.Line),
                 modifier = Modifier.fillMaxWidth(),
             )
             VSpace(16.dp)
             OutlinedButton(
                 onClick = { pickingDate = true },
                 shape = MaterialTheme.shapes.medium,
-                border = BorderStroke(1.dp, Palette.Line),
-                modifier = Modifier.fillMaxWidth().height(48.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) {
                 Icon(Icons.Outlined.Schedule, contentDescription = null, tint = Palette.InkSoft)
                 Spacer(Modifier.width(8.dp))
@@ -263,12 +261,11 @@ private fun NoteSheet(draft: Draft, onDismiss: () -> Unit, onSave: (note: String
             Button(
                 onClick = { onSave(note, at) },
                 shape = MaterialTheme.shapes.medium,
-                colors = ButtonDefaults.buttonColors(containerColor = Palette.Sage),
-                modifier = Modifier.fillMaxWidth().height(48.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) { Text(if (draft.existing == null) "Save note" else "Save changes") }
             if (draft.existing != null) {
                 VSpace(8.dp)
-                TextButton(onClick = onDelete, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                TextButton(onClick = onDelete, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                     Text("Delete note", color = Palette.Clay)
                 }
             }

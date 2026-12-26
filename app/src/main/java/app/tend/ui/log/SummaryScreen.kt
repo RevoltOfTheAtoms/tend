@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -20,12 +21,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -43,6 +41,7 @@ import app.tend.data.Profile
 import app.tend.model.DIAGNOSIS
 import app.tend.model.DementiaType
 import app.tend.model.category
+import app.tend.ui.BackBar
 import app.tend.ui.IconBadge
 import app.tend.ui.iconFor
 import app.tend.ui.SectionLabel
@@ -57,10 +56,10 @@ internal const val DAYS = 30
 
 data class CategoryCount(val key: String, val count: Int)
 
-/** Notes from the last [DAYS] calendar days: today and the 29 before it. Keeps the order given (newest first). */
+/** Notes from the last [DAYS] calendar days: today and the 29 before it, never one still to come. Keeps the order given (newest first). */
 fun summarise(all: List<Observation>, today: LocalDate = LocalDate.now()): Pair<List<Observation>, List<CategoryCount>> {
     val since = today.minusDays(DAYS - 1L)
-    val recent = all.filter { it.date() >= since }
+    val recent = all.filter { it.date() in since..today }
     val counts = recent.groupingBy { it.category }.eachCount().map { CategoryCount(it.key, it.value) }.sortedByDescending { it.count }
     return recent to counts
 }
@@ -95,10 +94,7 @@ fun SummaryScreen(profile: Profile, onBack: () -> Unit) {
 
     Surface(color = Palette.Cream, modifier = Modifier.fillMaxSize()) {
         Column(Modifier.statusBarsPadding().navigationBarsPadding()) {
-            Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back") }
-                Text("For the doctor", style = MaterialTheme.typography.titleLarge)
-            }
+            BackBar("For the doctor", onBack)
 
             LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(16.dp)) {
                 item {
@@ -184,8 +180,7 @@ fun SummaryScreen(profile: Profile, onBack: () -> Unit) {
                 },
                 enabled = recent.isNotEmpty(),
                 shape = MaterialTheme.shapes.medium,
-                colors = ButtonDefaults.buttonColors(containerColor = Palette.Sage),
-                modifier = Modifier.fillMaxWidth().padding(16.dp).height(48.dp),
+                modifier = Modifier.fillMaxWidth().padding(16.dp).heightIn(min = 48.dp),
             ) {
                 Icon(Icons.Outlined.Share, contentDescription = null)
                 Spacer(Modifier.width(8.dp))

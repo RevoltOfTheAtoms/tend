@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Retakes the README screenshots from the agreed demo profile (app/src/debug/.../DemoDataActivity.kt),
+# Retakes the README and website screenshots from the agreed demo profile (app/src/debug/.../DemoDataActivity.kt),
 # so nothing typed in while testing ever reaches GitHub. Your own Tend data is backed up first and put back after.
 # Needs: a 720x1600 emulator with the debug build installed. Usage: scripts/screenshots.sh [serial]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 S="${1:-emulator-5554}"; A() { adb -s "$S" "$@"; }
-out=docs/screenshots
+out=site/img
 backup="${TMPDIR:-/tmp}/tend-data-$(date +%s).tar"
 
 A shell run-as app.tend true || { echo "Install the debug build first."; exit 1; }
@@ -41,8 +41,16 @@ shot() {
   echo "Saved $out/$1.png"
 }
 tap() { A shell input tap "$1" "$2"; sleep 2; }
+# Finds the words on the screen, so a card that moves doesn't break it.
+tap_text() {
+  local b
+  b=$(A exec-out uiautomator dump //dev/tty | grep -o "text=\"$1\"[^>]*" | head -1 | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p') || true
+  [ -n "$b" ] || { echo "Can't find \"$1\" on the screen."; exit 1; }
+  read -r x1 y1 x2 y2 <<< "$b"
+  tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))
+}
 shot today
 tap 213 1472; shot log
 tap 360 1472; shot guide
-tap 360 722; shot support
+tap_text "Support near you"; shot support
 A shell input keyevent KEYCODE_BACK; sleep 1; tap 507 1472; shot people

@@ -2,6 +2,7 @@
 # The one routine every change goes through, locally (pre-push hook) and in CI.
 #   scripts/check.sh          quick: source scan, secrets, lint, unit tests, debug build
 #   scripts/check.sh full     everything in quick, plus the release build
+#   scripts/check.sh notes    only the scans; the pre-push hook uses it when nothing but notes changed
 # Fuzzing runs in CI with ClusterFuzzLite (.clusterfuzzlite, .github/workflows/cflite.yml).
 set -euo pipefail
 export LC_ALL=C.UTF-8 # grep -P only understands \x{...} code points in a UTF-8 locale
@@ -81,12 +82,22 @@ else
   echo "actionlint not installed here; CI runs it on every push"
 fi
 
-step "Lint, unit tests, debug build"
-./gradlew --no-daemon lintDebug assembleDebug
+step "Website"
+# Windows has a python3 that only opens the Store, so try running it rather than looking for it.
+python=""
+for name in python3 python; do "$name" -c "" 2>/dev/null && { python="$name"; break; }; done
+if [ -n "$python" ]; then
+  "$python" scripts/site.py
+else
+  echo "Python not installed here; CI builds the site on every push"
+fi
 
 if [ "$mode" = "full" ]; then
-  step "Release build (R8, release lint)"
-  ./gradlew --no-daemon assembleRelease
+  step "Lint, unit tests, debug build, release build (R8, release lint)"
+  ./gradlew --no-daemon lintDebug assembleDebug assembleRelease # one run, so Gradle starts only once
+elif [ "$mode" != "notes" ]; then
+  step "Lint, unit tests, debug build"
+  ./gradlew --no-daemon lintDebug assembleDebug
 fi
 
 printf '\nAll checks passed (%s).\n' "$mode"

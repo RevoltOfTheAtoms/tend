@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -17,8 +16,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -43,9 +40,12 @@ import app.tend.model.Service
 import app.tend.model.region
 import app.tend.model.URGENT
 import app.tend.model.typeCards
+import app.tend.ui.ChoiceChip
 import app.tend.ui.IconBadge
+import app.tend.ui.LinkCard
 import app.tend.ui.ScreenHeader
 import app.tend.ui.SectionLabel
+import app.tend.ui.Steps
 import app.tend.ui.TendCard
 import app.tend.ui.support.ChooseRegionLine
 import app.tend.ui.support.ServiceActions
@@ -56,7 +56,7 @@ import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.HorizontalDivider
 
 @Composable
-fun GuideScreen(profile: Profile, onTypeChange: (DementiaType) -> Unit, onOpenSupport: () -> Unit) {
+fun GuideScreen(profile: Profile, onTypeChange: (DementiaType) -> Unit, onOpenSupport: () -> Unit, onOpenMissing: () -> Unit) {
     // null = no region chosen yet, so cards offer the choice instead of links.
     val services = if (profile.region.isEmpty()) null else region(profile.region)?.services.orEmpty()
     // The dementia helpline shows once, under Support near you; cards only add lines with another purpose.
@@ -67,26 +67,14 @@ fun GuideScreen(profile: Profile, onTypeChange: (DementiaType) -> Unit, onOpenSu
         item {
             LazyRow(contentPadding = PaddingValues(horizontal = 24.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(DementiaType.entries) { t ->
-                    FilterChip(
-                        selected = t == profile.type,
-                        onClick = { onTypeChange(t) },
-                        label = { Text(t.label) },
-                        shape = MaterialTheme.shapes.medium,
-                        colors = FilterChipDefaults.filterChipColors(
-                            containerColor = Palette.Paper,
-                            selectedContainerColor = Palette.Sage,
-                            selectedLabelColor = Palette.Paper,
-                        ),
-                        border = FilterChipDefaults.filterChipBorder(
-                            enabled = true, selected = t == profile.type,
-                            borderColor = Palette.Line, selectedBorderColor = Palette.Sage,
-                        ),
-                        modifier = Modifier.height(40.dp),
-                    )
+                    ChoiceChip(t.label, t == profile.type, { onTypeChange(t) })
                 }
             }
         }
         item { GuideItem(URGENT, lines(URGENT.need), onOpenSupport, background = Palette.ClaySoft, modifier = Modifier.padding(top = 16.dp)) }
+        item {
+            LinkCard("lost", "If they go missing", "What to do now, and how to plan ahead", onOpenMissing, Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+        }
         item {
             TendCard(onClick = onOpenSupport, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -150,12 +138,7 @@ private fun GuideItem(
         }
         AnimatedVisibility(open) {
             Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                card.steps.forEachIndexed { i, step ->
-                    Row {
-                        Text("${i + 1}", style = MaterialTheme.typography.titleMedium, color = Palette.Sage, modifier = Modifier.width(24.dp))
-                        Text(step, style = MaterialTheme.typography.bodyLarge)
-                    }
-                }
+                Steps(card.steps)
                 if (support == null || support.isNotEmpty()) {
                     HorizontalDivider(color = Palette.Line)
                     if (support == null) ChooseRegionLine(onOpenSupport) else support.forEach { SupportLine(it) }

@@ -1,5 +1,8 @@
 package app.tend.ui.settings
 
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
+import app.tend.ui.ChoiceChip
 import app.tend.ui.DeleteButton
 import android.os.Build
 import androidx.compose.foundation.clickable
@@ -9,19 +12,13 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.outlined.Bedtime
@@ -33,13 +30,9 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.PersonOutline
 import androidx.compose.material.icons.outlined.Replay
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -117,21 +110,7 @@ fun SettingsScreen(
                 // Wraps instead of pushing "Light" and "Dark" off the card at large text sizes.
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     ThemeMode.entries.forEach { mode ->
-                        FilterChip(
-                            selected = mode == profile.theme,
-                            onClick = { onThemeChange(mode) },
-                            label = { Text(mode.label) },
-                            shape = MaterialTheme.shapes.small,
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = Palette.Sage,
-                                selectedLabelColor = Palette.Paper,
-                            ),
-                            border = FilterChipDefaults.filterChipBorder(
-                                enabled = true, selected = mode == profile.theme,
-                                borderColor = Palette.Line, selectedBorderColor = Palette.Sage,
-                            ),
-                            modifier = Modifier.height(40.dp),
-                        )
+                        ChoiceChip(mode.label, mode == profile.theme, { onThemeChange(mode) }, shape = MaterialTheme.shapes.small)
                     }
                 }
             }
@@ -150,9 +129,9 @@ fun SettingsScreen(
                 SettingsRow(
                     icon = Icons.Outlined.Bedtime,
                     title = "Evening check-in",
-                    subtitle = "${formatMinute(CHECK_IN_MINUTE)} \u00B7 items left, nothing logged",
+                    subtitle = "${formatMinute(CHECK_IN_MINUTE)}, if anything is left to do or log",
                     onClick = { onEveningCheckInChange(!profile.eveningCheckIn) },
-                    trailing = { Switch(checked = profile.eveningCheckIn, onCheckedChange = null) },
+                    checked = profile.eveningCheckIn,
                 )
                 HorizontalDivider(color = Palette.Line, modifier = Modifier.padding(start = 56.dp))
                 SettingsRow(
@@ -160,7 +139,7 @@ fun SettingsScreen(
                     title = "Hide on lock screen",
                     subtitle = if (profile.hideOnLockScreen) "Reminders still sound. Unlock to see them" else "Reminders show on the lock screen",
                     onClick = { onHideOnLockScreenChange(!profile.hideOnLockScreen) },
-                    trailing = { Switch(checked = profile.hideOnLockScreen, onCheckedChange = null) },
+                    checked = profile.hideOnLockScreen,
                 )
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     HorizontalDivider(color = Palette.Line, modifier = Modifier.padding(start = 56.dp))
@@ -188,6 +167,8 @@ fun SettingsScreen(
         item { SectionLabel("Your data", inset = 8.dp) }
         item {
             TendCard(padding = 0.dp, modifier = Modifier.fillMaxWidth()) {
+                CopyRows(profile.lastCopyAt)
+                HorizontalDivider(color = Palette.Line, modifier = Modifier.padding(start = 56.dp))
                 SettingsRow(
                     icon = Icons.Outlined.DeleteForever,
                     title = "Delete everything",
@@ -230,17 +211,19 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun SettingsRow(
+internal fun SettingsRow(
     icon: ImageVector,
     title: String,
     subtitle: String,
     onClick: () -> Unit,
     tint: Color = Palette.InkSoft,
     chevron: Boolean = true,
-    trailing: (@Composable () -> Unit)? = null,
+    checked: Boolean? = null,
 ) {
+    val tap = if (checked == null) Modifier.clickable(role = Role.Button, onClick = onClick)
+        else Modifier.toggleable(checked, role = Role.Switch) { onClick() }
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
+        Modifier.fillMaxWidth().heightIn(min = 64.dp).then(tap).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
@@ -249,6 +232,6 @@ private fun SettingsRow(
             Text(title, style = MaterialTheme.typography.titleMedium, color = if (tint == Palette.Clay) Palette.Clay else Palette.Ink)
             Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Palette.InkSoft)
         }
-        if (trailing != null) trailing() else if (chevron) Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = Palette.Muted)
+        if (checked != null) Switch(checked = checked, onCheckedChange = null) else if (chevron) Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = Palette.Muted)
     }
 }
