@@ -163,9 +163,10 @@ val HERBERT_GATHER = listOf(
     "What calms them, and how best to talk to them",
 )
 val HERBERT_AFTER = listOf(
-    "Keep it where family and carers can find it quickly.",
+    "If it's on paper, keep it where family and carers can find it quickly.",
+    "If you filled it in online, keep the reference number you're sent. The police use it to look up the form.",
     "Update it when something changes, like a new medication or photo.",
-    "If they go missing, tell the police you have it. They'll say how to send it.",
+    "If they go missing, tell the police you've filled one in. They'll say what they need from you.",
 )
 
 // Going into hospital, shown for every type. All of it comes from these two pages, read on 2026-12-26:
