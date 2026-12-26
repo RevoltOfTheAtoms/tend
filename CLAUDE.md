@@ -44,14 +44,11 @@ Not yet checked in 0.4.0, which the maintainer chose to release first (remove ea
   browser, and check they match Tend's words. Then drop the note about them in `model/support/UnitedKingdom.kt`.
 - On a phone: save a locked copy, restore it on a fresh install, turn the phone while it asks, and check that a
   restored reminder arrives.
+- On a phone (0.4.1): tap a `.tendlocked` file in Files, in Downloads and in an email, and see which ones offer Tend.
 - With TalkBack on, add a routine item, change it with press and hold, and switch *Evening check-in* off and on.
 
 README screenshots don't hold up a release: retake them once the screens settle, on a machine with an emulator.
 `scripts/screenshots.sh` now finds *Support near you* by its words, which hasn't been tried.
-
-Parked for 0.4.1, nothing written yet:
-
-- Opening Tend by tapping a `.tendlocked` file.
 
 Parked for a later minor version, nothing written yet:
 

@@ -41,6 +41,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import app.tend.data.Backup
 import app.tend.data.BackupException
 import app.tend.data.MIN_PASSWORD
@@ -54,6 +56,7 @@ import app.tend.ui.log.notes
 import app.tend.ui.theme.Palette
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -148,12 +151,12 @@ class RestoreViewModel(private val app: TendApp) : ViewModel() {
 
     private suspend fun read(uri: Uri, password: String?, failed: (String) -> Unit) {
         try {
-            if (password == null && app.contentResolver.openInputStream(uri)!!.use(::isLocked)) {
+            if (password == null && withContext(Dispatchers.IO) { app.contentResolver.openInputStream(uri)!!.use(::isLocked) }) {
                 problem = null
                 locked = uri
                 return
             }
-            val copy = app.contentResolver.openInputStream(uri)!!.use { app.readCopy(it, password) }
+            val copy = withContext(Dispatchers.IO) { app.contentResolver.openInputStream(uri)!!.use { app.readCopy(it, password) } }
             ready?.let(app::discard)
             ready = copy
             locked = null
@@ -185,16 +188,28 @@ class RestoreViewModel(private val app: TendApp) : ViewModel() {
     private fun say(text: String) = Toast.makeText(app, text, Toast.LENGTH_LONG).show()
 }
 
+/** Makes the one [RestoreViewModel] that MainActivity and the screens share. */
+fun restoreFactory(app: TendApp) = viewModelFactory { initializer { RestoreViewModel(app) } }
+
+@Composable
+private fun restoreViewModel(): RestoreViewModel = viewModel(factory = restoreFactory(LocalContext.current.tend))
+
+/** "Restore from a copy": returns what starts picking the file. [RestoreDialogs] asks the rest. */
+@Composable
+fun rememberRestore(): () -> Unit {
+    val vm = restoreViewModel()
+    val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) vm.open(uri) }
+    // Any type: phones and cloud drives disagree about what a copy is, and Tend checks the file itself.
+    return { open.launch(arrayOf("*/*")) }
+}
+
 /**
- * "Restore from a copy": pick the file, unlock it if it's locked, then agree to what it holds. Returns what
- * starts it. [firstRun] is setup on a new phone, where there is nothing to lose yet.
+ * Unlocks the opened copy if it's locked, then asks before using it. Drawn over whatever screen is showing, because
+ * a copy can also be opened from a file app. [firstRun] is a new phone, where there is nothing to lose yet.
  */
 @Composable
-fun rememberRestore(firstRun: Boolean = false): () -> Unit {
-    val app = LocalContext.current.tend
-    val vm = viewModel { RestoreViewModel(app) }
-    val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) vm.open(uri) }
-
+fun RestoreDialogs(firstRun: Boolean) {
+    val vm = restoreViewModel()
     if (vm.locked != null) UnlockDialog(vm)
 
     vm.ready?.let { backup ->
@@ -213,9 +228,6 @@ fun rememberRestore(firstRun: Boolean = false): () -> Unit {
             containerColor = Palette.Paper,
         )
     }
-
-    // Any type: phones and cloud drives disagree about what a copy is, and Tend checks the file itself.
-    return { open.launch(arrayOf("*/*")) }
 }
 
 /** Asks whether to lock the copy. [onSave] gets the password, or null for a copy without one. */

@@ -25,6 +25,13 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Tapping a locked copy (.tendlocked) in a file app. Android knows no type for it, and file apps often
+                 hide the name, so Tend is offered for any file of unknown type and checks what is inside. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" android:mimeType="application/octet-stream" />
+            </intent-filter>
         </activity>
 
         <receiver android:name=".reminders.ReminderReceiver" android:exported="false" />

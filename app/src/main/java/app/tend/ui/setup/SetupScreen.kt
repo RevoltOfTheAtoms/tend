@@ -114,7 +114,7 @@ fun SetupScreen(initial: Profile, isEditing: Boolean, onDone: (String, DementiaT
             ) { Text(if (isEditing) "Save" else "Begin", style = MaterialTheme.typography.labelLarge) }
             if (!isEditing) {
                 VSpace(8.dp)
-                TextButton(onClick = rememberRestore(firstRun = true), modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                TextButton(onClick = rememberRestore(), modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                     Text("Restore from a copy", style = MaterialTheme.typography.labelLarge, color = Palette.Sage)
                 }
             }
