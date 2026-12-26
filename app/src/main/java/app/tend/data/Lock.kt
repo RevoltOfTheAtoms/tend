@@ -45,7 +45,7 @@ fun lockedOutput(out: OutputStream, password: String, workFactor: Int = LOCK_WOR
  */
 fun unlock(input: InputStream, password: String, into: File) {
     try {
-        into.outputStream().use { Age.decryptStream(listOf(ScryptIdentity(password.toByteArray(), LOCK_WORK_FACTOR)), input, it) }
+        roomyOutput(into).use { Age.decryptStream(listOf(ScryptIdentity(password.toByteArray(), LOCK_WORK_FACTOR)), input, it) }
     } catch (e: ScryptIdentityException) {
         // kage wraps the failed unlock of the file key (a wrong password) as the cause; a bad header has none.
         throw BackupException(if (e.cause != null) "That password doesn't open this copy." else "This locked copy is damaged.")

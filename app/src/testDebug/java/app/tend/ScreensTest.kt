@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assert
@@ -13,8 +14,10 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
@@ -23,8 +26,11 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.text.TextLayoutResult
 import app.tend.data.ThemeMode
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -123,6 +129,15 @@ class ScreensTest {
         tap("Save a copy")
         waitFor("Lock this copy?")
         shotOnTop("13-lock-copy")
+        compose.onAllNodes(hasSetTextAction())[0].performTextInput("marmalade-tea")
+        assertFalse("a password starts hidden", shows(onScreen("marmalade-tea")))
+        compose.onAllNodes(hasContentDescription("Show password")).onFirst().performScrollTo().performClick()
+        compose.waitForIdle()
+        assertTrue("the eye shows it", shows(onScreen("marmalade-tea")))
+        shotOnTop("13b-password-shown")
+        compose.onAllNodes(hasContentDescription("Hide password")).onFirst().performClick()
+        compose.waitForIdle()
+        assertFalse("and hides again", shows(onScreen("marmalade-tea")))
         back()
 
         tap("Today")
@@ -151,6 +166,12 @@ class ScreensTest {
         shot("18-about-how-to")
         scrollTo("In an emergency")
         shot("19-about-end")
+    }
+
+    /** What a text box draws. `hasText` also finds what was typed behind a password's dots. */
+    private fun onScreen(text: String) = SemanticsMatcher("draws $text") {
+        val drawn = mutableListOf<TextLayoutResult>()
+        it.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(drawn) == true && drawn.any { layout -> layout.layoutInput.text.text == text }
     }
 
     private fun hasRole(role: Role) = SemanticsMatcher.expectValue(SemanticsProperties.Role, role)

@@ -10,14 +10,19 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.input.maxLengthTrim
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.SaveAlt
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.Text
@@ -218,6 +223,7 @@ fun rememberRestore(firstRun: Boolean = false): () -> Unit {
 private fun LockDialog(onDismiss: () -> Unit, onSave: (String?) -> Unit) {
     val first = rememberTextFieldState()
     val again = rememberTextFieldState()
+    var shown by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(first.text, again.text) { error = null }
     AlertDialog(
@@ -230,9 +236,9 @@ private fun LockDialog(onDismiss: () -> Unit, onSave: (String?) -> Unit) {
                     style = MaterialTheme.typography.bodyLarge,
                 )
                 VSpace(16.dp)
-                PasswordField(first, "Password")
+                PasswordField(first, "Password", shown) { shown = !shown }
                 VSpace(8.dp)
-                PasswordField(again, "Password again")
+                PasswordField(again, "Password again", shown) { shown = !shown }
                 error?.let { VSpace(8.dp); ErrorText(it) }
             }
         },
@@ -251,6 +257,7 @@ private fun LockDialog(onDismiss: () -> Unit, onSave: (String?) -> Unit) {
 @Composable
 private fun UnlockDialog(vm: RestoreViewModel) {
     val typed = rememberTextFieldState()
+    var shown by remember { mutableStateOf(false) }
     LaunchedEffect(typed.text) { vm.problem = null }
     AlertDialog(
         onDismissRequest = { if (!vm.opening) vm.cancel() },
@@ -259,7 +266,7 @@ private fun UnlockDialog(vm: RestoreViewModel) {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text("Enter the password it was saved with.", style = MaterialTheme.typography.bodyLarge)
                 VSpace(16.dp)
-                PasswordField(typed, "Password")
+                PasswordField(typed, "Password", shown) { shown = !shown }
                 vm.problem?.let { VSpace(8.dp); ErrorText(it) }
             }
         },
@@ -273,10 +280,21 @@ private fun UnlockDialog(vm: RestoreViewModel) {
     )
 }
 
+/** A password box with an eye that shows what was typed, so a typo is easy to spot. It starts hidden. */
 @Composable
-private fun PasswordField(state: TextFieldState, label: String) = OutlinedSecureTextField(
+private fun PasswordField(state: TextFieldState, label: String, shown: Boolean, onShow: () -> Unit) = OutlinedSecureTextField(
     state = state,
     label = { Text(label) },
+    trailingIcon = {
+        IconButton(onClick = onShow) {
+            Icon(
+                if (shown) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                contentDescription = if (shown) "Hide password" else "Show password",
+                tint = Palette.Muted,
+            )
+        }
+    },
+    textObfuscationMode = if (shown) TextObfuscationMode.Visible else TextObfuscationMode.RevealLastTyped,
     inputTransformation = InputTransformation.maxLengthTrim(128),
     shape = MaterialTheme.shapes.medium,
     modifier = Modifier.fillMaxWidth(),

@@ -1,5 +1,6 @@
 package app.tend.data
 
+import android.annotation.SuppressLint
 import app.tend.model.DementiaType
 import app.tend.model.Limits
 import app.tend.model.cleanLine
@@ -8,6 +9,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.FilterOutputStream
 import java.io.InputStream
 import java.io.OutputStream
 import java.time.LocalDate
@@ -27,6 +29,7 @@ private const val PHOTO_PREFIX = "photos/"
 private const val MAX_DATA_BYTES = 50L * 1024 * 1024
 private const val MAX_PHOTO_BYTES = 20L * 1024 * 1024 // as People allows when picking one
 private const val MAX_ENTRIES = 10_000
+private const val KEEP_FREE_BYTES = 200L * 1024 * 1024
 
 data class Backup(
     val profile: Profile,
@@ -89,7 +92,7 @@ fun readBackup(input: InputStream, newPhotoFile: () -> File): Backup {
                     entry.name.startsWith(PHOTO_PREFIX) && entry.name !in photos -> {
                         val file = newPhotoFile()
                         photos[entry.name] = file // before writing, so a half-written photo is cleared up too
-                        file.outputStream().use { zip.copyCapped(it, MAX_PHOTO_BYTES) }
+                        roomyOutput(file).use { zip.copyCapped(it, MAX_PHOTO_BYTES) }
                     }
                 }
             }
@@ -117,6 +120,18 @@ fun readBackup(input: InputStream, newPhotoFile: () -> File): Backup {
             is Exception, is VirtualMachineError -> BackupException("This file couldn't be read as a Tend copy.")
             else -> e
         }
+    }
+}
+
+/**
+ * Writes to [file] while the phone keeps [keepFree] bytes spare, so opening a huge file, or one made to do harm,
+ * can't fill it. There is no fixed limit, which a real copy with many photos might reach.
+ */
+@SuppressLint("UsableSpace") // the calls lint prefers need the size first, and a copy's isn't known until it is read
+fun roomyOutput(file: File, keepFree: Long = KEEP_FREE_BYTES): OutputStream = object : FilterOutputStream(file.outputStream()) {
+    override fun write(b: ByteArray, off: Int, len: Int) {
+        if (file.usableSpace - len < keepFree) throw BackupException("There isn't enough space on this phone to open this copy.")
+        out.write(b, off, len)
     }
 }
 

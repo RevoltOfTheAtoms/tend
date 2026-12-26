@@ -37,6 +37,20 @@ class BackupTest {
     }
 
     @Test
+    fun openingACopyNeverFillsThePhone() {
+        val file = temp.newFile("opened.zip")
+        roomyOutput(file, keepFree = 0).use { it.write(ByteArray(1000)) }
+        assertEquals(1000, file.length())
+        try {
+            roomyOutput(file, keepFree = file.usableSpace + 1_000_000_000).use { it.write(ByteArray(1000)) }
+            fail("should stop before the space runs out")
+        } catch (e: BackupException) {
+            assertEquals("There isn't enough space on this phone to open this copy.", e.message)
+        }
+        assertEquals(0, file.length())
+    }
+
+    @Test
     fun everythingComesBackAsItWas() {
         val photoBytes = ByteArray(300_000) { it.toByte() }
         val photo = temp.newFile("mine.img").apply { writeBytes(photoBytes) }

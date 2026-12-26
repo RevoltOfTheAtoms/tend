@@ -118,10 +118,13 @@ class TodayViewModel(private val dao: TendDao) : ViewModel() {
         if (task.id in current.done) dao.unmark(row) else dao.markDone(row)
     }
 
-    /** Adds a task, or replaces [existing]. A time, when given, decides the slot. */
+    /**
+     * Adds a task, or replaces [existing]. A time, when given, decides the slot. An item from a newer Tend may have
+     * an icon this one doesn't know, and keeps it.
+     */
     fun save(existing: RoutineTask?, title: String, icon: String, slot: Int, minute: Int?) = viewModelScope.launch {
         val clean = cleanLine(title, Limits.TASK_TITLE)
-        if (clean.isEmpty() || icon !in ROUTINE_ICONS || slot !in SLOTS.indices) return@launch
+        if (clean.isEmpty() || (icon !in ROUTINE_ICONS && icon != existing?.icon) || slot !in SLOTS.indices) return@launch
         val time = minute?.takeIf { it in 0 until MINUTES_PER_DAY }
         val task = RoutineTask(id = existing?.id ?: 0, title = clean, icon = icon, slot = time?.let(::slotFor) ?: slot, minute = time)
         if (existing == null) dao.insert(task) else dao.update(task)

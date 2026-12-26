@@ -11,6 +11,16 @@ Smaller fixes share one "Bug fixes" line, only if the version has some. Changes 
 are left out. The sections under them have the full
 detail, for the release notes.
 
+## [0.4.1-alpha] - unreleased
+
+- See a password as you type it
+
+### Save a copy
+
+- The password boxes have an eye to show or hide what you typed. Passwords start hidden.
+- Opening a copy stops with a clear message before it could fill the phone.
+- A routine item restored from a newer Tend, with an icon this version doesn't know, can be changed.
+
 ## [0.4.0-alpha] - 2026-12-26
 
 - Save a copy of everything, and restore it on any phone
