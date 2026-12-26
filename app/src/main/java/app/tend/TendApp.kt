@@ -18,6 +18,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import android.graphics.BitmapFactory
+import android.net.Uri
+import android.provider.DocumentsContract
 import androidx.room.withTransaction
 import app.tend.data.Backup
 import app.tend.data.isInside
@@ -78,6 +80,38 @@ class TendApp : Application() {
         )
         writeBackup(backup, BuildConfig.TEND_VERSION, if (password != null) lockedOutput(out, password) else out)
     }
+
+    /**
+     * Saves a copy to [uri], the file the family picked, which may hold an older copy. The new one is made on this
+     * phone first, so the older one stays as it was unless there is a whole copy to put in its place.
+     */
+    suspend fun saveCopyTo(uri: Uri, password: String?) = withContext(Dispatchers.IO) {
+        var writing = false
+        openedCopies.mkdirs()
+        val made = File(openedCopies, "${UUID.randomUUID()}.tmp")
+        try {
+            made.outputStream().use { saveCopy(it, password) }
+            contentResolver.openOutputStream(uri, "wt")!!.use { out ->
+                writing = true
+                made.inputStream().use { it.copyTo(out) }
+            }
+        } catch (e: Throwable) {
+            // A half-written file could be mistaken for a good copy.
+            if (writing) remove(uri) else removeIfEmpty(uri)
+            throw e
+        } finally {
+            made.delete()
+        }
+    }
+
+    /** Clears up the file Android made for a copy that wasn't saved, but never one that already held something. */
+    suspend fun removeIfEmpty(uri: Uri) = withContext(Dispatchers.IO) {
+        val empty = runCatching { contentResolver.openInputStream(uri)!!.use { it.read() < 0 } }.getOrDefault(false)
+        if (empty) remove(uri)
+    }
+
+    /** Some places can't delete, and then the file stays. */
+    private fun remove(uri: Uri) = runCatching { DocumentsContract.deleteDocument(contentResolver, uri) }
 
     /**
      * Reads a copy, checking all of it before anything here changes. Its photos wait

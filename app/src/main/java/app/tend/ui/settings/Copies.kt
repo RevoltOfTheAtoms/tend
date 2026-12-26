@@ -1,7 +1,6 @@
 package app.tend.ui.settings
 
 import android.net.Uri
-import android.provider.DocumentsContract
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -72,9 +71,6 @@ fun CopyRows(lastCopyAt: Long) {
     var wantsLock by rememberSaveable { mutableStateOf(false) } // survives the screen being rebuilt while picking
     fun say(text: String) = Toast.makeText(context, text, Toast.LENGTH_LONG).show()
 
-    /** Leaves no half-written file that could be mistaken for a good copy. Some places can't delete. */
-    fun remove(uri: Uri) = runCatching { DocumentsContract.deleteDocument(context.contentResolver, uri) }
-
     val restore = rememberRestore()
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         val locked = password
@@ -83,14 +79,14 @@ fun CopyRows(lastCopyAt: Long) {
         wantsLock = false
         if (uri == null) return@rememberLauncherForActivityResult
         if (lost) {
-            remove(uri)
+            scope.finish { app.removeIfEmpty(uri) }
             say("Saving stopped, so the copy isn't left unlocked. Try again.")
             return@rememberLauncherForActivityResult
         }
         scope.finish {
-            runCatching { context.contentResolver.openOutputStream(uri, "wt")!!.use { app.saveCopy(it, locked) } }
+            runCatching { app.saveCopyTo(uri, locked) }
                 .onSuccess { app.profile.setLastCopyAt(System.currentTimeMillis()); say(if (locked != null) "Copy saved and locked with your password." else "Copy saved. Keep it somewhere private: it isn't locked.") }
-                .onFailure { remove(uri); say("The copy couldn't be saved. Try another place.") }
+                .onFailure { say("The copy couldn't be saved. Try another place.") }
         }
     }
 

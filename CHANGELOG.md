@@ -63,6 +63,7 @@ detail, for the release notes.
 - Reading a copy is fuzzed like Tend's other input, with broken files and with real-looking copies full of odd values.
 - Setting up a new phone offers *Restore from a copy* straight away, on the *Who are you looking after?* screen.
 - Saving and restoring finish even if you leave the screen, and a save that fails removes its unfinished file.
+- Saving over an older copy leaves the older one alone until the new one is ready to take its place.
 
 ## [0.3.3-alpha] - 2026-12-25
 
