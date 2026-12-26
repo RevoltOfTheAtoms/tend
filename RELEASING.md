@@ -13,7 +13,7 @@ Every change goes through the same gates, on your machine and in CI. Nothing is 
 | Unit tests | Logic bugs; known hostile input to every sanitizer | every APK build |
 | Screen tests (Robolectric) | Screens that crash or can't be reached, in light, dark and the largest text; a save, delete and restore from start to finish (`app/src/testDebug`) | every APK build |
 | ClusterFuzzLite (Jazzer) | Coverage-guided fuzzing of input cleaning, reading a saved copy and the What's new parser (`.clusterfuzzlite`) | pull requests (5 min), weekly (30 min) |
-| lychee | Dead links in *Support near you* (`model/support`); opens a *Broken support links* issue | pull requests touching it, weekly |
+| lychee | Dead links in *Support near you* (`model/support`) and the pages the Guide's advice comes from (`model/Content.kt`); opens a *Broken support links* issue | pull requests touching it, weekly |
 | Dependency verification | Tampered or swapped libraries (`gradle/verification-metadata.xml`) | every Gradle run |
 | Gradle wrapper validation | A tampered `gradle-wrapper.jar` | CI |
 | Dependency review | New dependencies with known vulnerabilities | pull requests |
@@ -64,15 +64,15 @@ for `scripts/release.sh`, and Docker with [act](https://github.com/nektos/act) t
 ### Cloud machines
 
 `scripts/setup.sh cloud` also sets up a cloud machine, such as a Claude Code cloud session. It adds act,
-the adb-mcp server, the humanizer skill, the paths in `~/.bashrc`, and Google's mirror of Maven Central for Gradle.
+the adb-mcp server, the humanizer skill and the paths in `~/.bashrc`.
 
 - Allow the host `dl.google.com`. The Android SDK and Google's libraries come only from there.
 - To prepare every new Claude Code session, use this as the environment's setup script:
   `if [ -f tend/scripts/setup.sh ]; then bash tend/scripts/setup.sh cloud; fi`
-- Maven Central limits shared cloud addresses, answering 429 or a false 404. Without the mirror, Gradle
-  then says it could not find a library that exists, or that a checksum is missing. Don't
-  regenerate `gradle/verification-metadata.xml` to get past that. With the mirror, every download is
-  still checked against Tend's checksums.
+- Maven Central limits shared addresses, cloud machines and GitHub's included, answering 429 or a false 404. So
+  `settings.gradle.kts` tries Google's mirror of it first. If Gradle still says it could not find a library that
+  exists, or that a checksum is missing, run it again later. Don't regenerate `gradle/verification-metadata.xml`
+  to get past that.
 - `scripts/release.sh` doesn't work in a Claude Code cloud session: `gh pr` is refused there, and so is
   pushing a tag. Run it on your own computer.
 - The emulator needs hardware virtualisation (`/dev/kvm`), which these machines usually lack. Its software

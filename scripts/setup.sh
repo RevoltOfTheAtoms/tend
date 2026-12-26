@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installs what Tend needs to build on Ubuntu or Debian (WSL and cloud machines included). Safe to run again.
 #   scripts/setup.sh          JDK 25, Android SDK, gitleaks, actionlint, and the pre-push checks
-#   scripts/setup.sh cloud    adds act, the adb-mcp server, the humanizer skill, a Maven Central mirror, and the paths in ~/.bashrc
+#   scripts/setup.sh cloud    adds act, the adb-mcp server, the humanizer skill, and the paths in ~/.bashrc
 # Windows and macOS: see "Setting up a machine" in RELEASING.md.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -79,19 +79,6 @@ if [ "$mode" = cloud ]; then
     c9eeeb780531b412312b4649be974920306daa8676568e1be7ba7fddf33cb5d5 humanizer.md
   mkdir -p "$HOME/.claude/skills/humanizer"
   cp "$tmp/humanizer.md" "$HOME/.claude/skills/humanizer/SKILL.md"
-  # Maven Central limits shared cloud addresses, so Gradle uses Google's mirror of it on this machine.
-  # Every download is still checked against gradle/verification-metadata.xml.
-  mkdir -p "$HOME/.gradle/init.d"
-  cat > "$HOME/.gradle/init.d/central-mirror.gradle" <<'EOF'
-def mirror = { repo ->
-    if (repo instanceof MavenArtifactRepository && repo.url.host in ['repo.maven.apache.org', 'repo1.maven.org'])
-        repo.url = uri('https://maven-central.storage-download.googleapis.com/maven2/')
-}
-settingsEvaluated { settings ->
-    settings.pluginManagement.repositories.all(mirror)
-    settings.dependencyResolutionManagement.repositories.all(mirror)
-}
-EOF
 fi
 
 paths="export JAVA_HOME=$JAVA_HOME ANDROID_HOME=$ANDROID_HOME PATH=$JAVA_HOME/bin:$bin:$ANDROID_HOME/platform-tools:\$PATH"
