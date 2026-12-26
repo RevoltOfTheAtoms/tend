@@ -60,6 +60,10 @@ Parked for a later minor version, nothing written yet:
 - An optional app lock, off by default, that asks Android for the phone's own fingerprint, face or PIN, so Tend never
   keeps a PIN of its own and nobody can be locked out by forgetting one. Emergency numbers and *If they go missing*
   stay open without it.
+  Defaults: locks when Tend is closed or after a minute away, with no setting for the time; turning it on or off asks
+  first; left out of saved copies; opens normally if the phone has no screen lock; reminders still arrive. Use Android's
+  own `BiometricPrompt` (Android 11+) and `KeyguardManager` (8 to 10), not a new library. It must not lose half-typed
+  notes, and Settings says that anyone who knows the phone's PIN can still open Tend.
 
 Keep this list current: add a line when work is parked, and remove it when the work lands or is dropped.
 
