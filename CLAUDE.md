@@ -55,6 +55,12 @@ Parked for 0.4.1, nothing written yet:
   links to the form, *This is me* (Alzheimer's Society) or *Getting to know me* (Alzheimer Scotland). Read those
   pages and Dementia UK's hospital advice before writing any of it.
 
+Parked for a later minor version, nothing written yet:
+
+- An optional app lock, off by default, that asks Android for the phone's own fingerprint, face or PIN, so Tend never
+  keeps a PIN of its own and nobody can be locked out by forgetting one. Emergency numbers and *If they go missing*
+  stay open without it.
+
 Keep this list current: add a line when work is parked, and remove it when the work lands or is dropped.
 
 ## Skills and plugins
