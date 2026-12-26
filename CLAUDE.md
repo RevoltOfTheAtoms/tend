@@ -64,6 +64,10 @@ Parked for a later minor version, nothing written yet:
   first; left out of saved copies; opens normally if the phone has no screen lock; reminders still arrive. Use Android's
   own `BiometricPrompt` (Android 11+) and `KeyguardManager` (8 to 10), not a new library. It must not lose half-typed
   notes, and Settings says that anyone who knows the phone's PIN can still open Tend.
+  Agreed look: a *Lock Tend* switch first under *Your data*. The locked screen has the leaf icon, "Tend is locked", an
+  *Unlock* button and, under "Open without unlocking", *Emergency numbers* (for the chosen region) and *If they go
+  missing*; it never shows the person's name. Android's prompt opens by itself. With no phone lock, the switch explains
+  that and offers the phone's settings. Rename *Hide on lock screen* to *Hide reminders on lock screen* alongside it.
 
 Keep this list current: add a line when work is parked, and remove it when the work lands or is dropped.
 
