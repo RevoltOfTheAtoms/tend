@@ -40,8 +40,8 @@ Start here in a new session, or when taking over from someone:
 
 Not yet checked in 0.4.0, which the maintainer chose to release first (remove each line once done):
 
-- Open the Herbert Protocol link for England, Scotland and Northern Ireland and check it matches Tend's words;
-  those sites were blocked when it was written. Then drop the note about it in `model/support/UnitedKingdom.kt`.
+- Read Police Scotland's and PSNI's Herbert Protocol pages and Alzheimer Scotland's *Getting to know me* page (0.4.1) in a
+  browser, and check they match Tend's words. Then drop the note about them in `model/support/UnitedKingdom.kt`.
 - On a phone: save a locked copy, restore it on a fresh install, turn the phone while it asks, and check that a
   restored reminder arrives.
 - With TalkBack on, add a routine item, change it with press and hold, and switch *Evening check-in* off and on.
@@ -52,9 +52,6 @@ README screenshots don't hold up a release: retake them once the screens settle,
 Parked for 0.4.1, nothing written yet:
 
 - Opening Tend by tapping a `.tendlocked` file.
-- A Guide page for going into hospital. Like the Herbert Protocol page, it says what to pack and tell staff and
-  links to the form, *This is me* (Alzheimer's Society) or *Getting to know me* (Alzheimer Scotland). Read those
-  pages and Dementia UK's hospital advice before writing any of it.
 
 Parked for a later minor version, nothing written yet:
 

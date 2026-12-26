@@ -13,7 +13,16 @@ detail, for the release notes.
 
 ## [0.4.1-alpha] - unreleased
 
+- New in the Guide: going into hospital
 - See a password as you type it
+
+### Going into hospital
+
+- A card in the Guide for every type of dementia: what to pack, what to tell staff, and what to ask while they're there.
+  The advice comes from Dementia UK and the Alzheimer's Society.
+- It links the form that helps staff get to know them: *This is me*, or *Getting to know me* in Scotland. Both are also in
+  *Support near you*. Tend never keeps or sends the form.
+- *The Herbert Protocol* now says that families in England and Wales can fill the form in online.
 
 ### Save a copy
 

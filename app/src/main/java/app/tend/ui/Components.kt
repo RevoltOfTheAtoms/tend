@@ -14,12 +14,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -28,6 +35,7 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.DisposableEffect
@@ -181,6 +189,41 @@ fun Steps(steps: List<String>) {
                 Text("${i + 1}", style = MaterialTheme.typography.titleMedium, color = Palette.Sage, modifier = Modifier.width(24.dp))
                 Text(step, style = MaterialTheme.typography.bodyLarge)
             }
+        }
+    }
+}
+
+/** A plain list, for things in no particular order. */
+@Composable
+fun Bullets(lines: List<String>) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        lines.forEach {
+            Row {
+                Text("\u2022", style = MaterialTheme.typography.bodyLarge, color = Palette.Sage, modifier = Modifier.width(16.dp))
+                Text(it, style = MaterialTheme.typography.bodyLarge)
+            }
+        }
+    }
+}
+
+/** A screen of information opened from another one: a title with a back arrow, then cards. */
+@Composable
+fun InfoPage(title: String, onBack: () -> Unit, content: LazyListScope.() -> Unit) {
+    Surface(color = Palette.Cream, modifier = Modifier.fillMaxSize()) {
+        Column(Modifier.statusBarsPadding().navigationBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
+            BackBar(title, onBack)
+            LazyColumn(Modifier.widthIn(max = 640.dp), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp), content = content)
+        }
+    }
+}
+
+/** A titled card on an [InfoPage]. */
+@Composable
+fun InfoCard(title: String, color: Color = Palette.Paper, content: @Composable () -> Unit) {
+    TendCard(color = color, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+            content()
         }
     }
 }

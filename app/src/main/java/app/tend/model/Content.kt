@@ -139,7 +139,7 @@ val DIAGNOSIS = GuideCard(
     ),
 )
 
-// If they go missing, shown for every type. Checked on 2026-12-25 (search results, see UnitedKingdom.kt):
+// If they go missing, shown for every type. Checked on 2026-12-25 (search results; Dementia UK's page itself on 2026-12-26):
 // Search home and grounds, then 999 at once, no waiting: https://www.met.police.uk/herbertprotocol
 // Saying you have the form, and police asking for it only then: https://www.northwales.police.uk/notices/af/herbert-protocol/
 // What the form asks for: https://www.dementiauk.org/information-and-support/living-with-dementia/herbert-protocol/
@@ -166,6 +166,30 @@ val HERBERT_AFTER = listOf(
     "Keep it where family and carers can find it quickly.",
     "Update it when something changes, like a new medication or photo.",
     "If they go missing, tell the police you have it. They'll say how to send it.",
+)
+
+// Going into hospital, shown for every type. All of it comes from these two pages, read on 2026-12-26:
+// https://www.dementiauk.org/information-and-support/looking-after-yourself-as-a-carer/changes-in-care-a-stay-in-hospital/
+// Medication and clothes: https://www.alzheimers.org.uk/get-support/help-dementia-care/going-into-hospital
+val HOSPITAL_PACK = listOf(
+    "Medication, glasses, hearing aids and dentures",
+    "Nightwear and clothes, chosen together if you can",
+    "Something familiar: a favourite blanket, a book, family photos",
+    "Their phone, or a music player with headphones, and the chargers",
+)
+val HOSPITAL_TELL = listOf(
+    "That they have dementia, as soon as you arrive",
+    "What they like to eat and drink, and any help they need with it",
+    "If they fall easily, or like to walk around",
+    "How they show they need the toilet or are in pain",
+    "Any sudden change, like new confusion or drowsiness. It can be delirium, which needs treatment",
+    "Plans they've made, like a power of attorney or an advance care plan",
+)
+val HOSPITAL_STAY = listOf(
+    "Ask if you can stay while they settle in.",
+    "Ask if there's a dementia nurse or team.",
+    "Ask if you can visit at mealtimes to help them eat.",
+    "Talk to staff early about going home. The plan should include you.",
 )
 
 val TYPE_CARDS: Map<DementiaType, List<GuideCard>> = mapOf(

@@ -10,6 +10,8 @@ enum class Need(val label: String) {
     FOR_TYPE("For this type of dementia"),
     /** The police form to fill in ahead of time; the Guide's If they go missing screen links it too. */
     MISSING("In case they go missing"),
+    /** The form that tells hospital staff about them; the Guide's Going into hospital screen links it too. */
+    HOSPITAL("If they go into hospital"),
     YOU("Support for you"),
     BREAKS("Getting a break"),
     READ("Trusted information"),

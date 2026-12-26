@@ -56,7 +56,9 @@ import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.HorizontalDivider
 
 @Composable
-fun GuideScreen(profile: Profile, onTypeChange: (DementiaType) -> Unit, onOpenSupport: () -> Unit, onOpenMissing: () -> Unit) {
+fun GuideScreen(
+    profile: Profile, onTypeChange: (DementiaType) -> Unit, onOpenSupport: () -> Unit, onOpenMissing: () -> Unit, onOpenHospital: () -> Unit,
+) {
     // null = no region chosen yet, so cards offer the choice instead of links.
     val services = if (profile.region.isEmpty()) null else region(profile.region)?.services.orEmpty()
     // The dementia helpline shows once, under Support near you; cards only add lines with another purpose.
@@ -74,6 +76,9 @@ fun GuideScreen(profile: Profile, onTypeChange: (DementiaType) -> Unit, onOpenSu
         item { GuideItem(URGENT, lines(URGENT.need), onOpenSupport, background = Palette.ClaySoft, modifier = Modifier.padding(top = 16.dp)) }
         item {
             LinkCard("lost", "If they go missing", "What to do now, and how to plan ahead", onOpenMissing, Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+        }
+        item {
+            LinkCard("hospital", "Going into hospital", "What to pack, and what to tell the staff", onOpenHospital, Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
         }
         item {
             TendCard(onClick = onOpenSupport, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {

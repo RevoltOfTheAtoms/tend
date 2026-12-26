@@ -40,6 +40,7 @@ import app.tend.ui.about.AboutScreen
 import app.tend.ui.guide.GuideScreen
 import app.tend.ui.log.LogScreen
 import app.tend.ui.log.SummaryScreen
+import app.tend.ui.hospital.HospitalScreen
 import app.tend.ui.missing.HerbertScreen
 import app.tend.ui.missing.MissingScreen
 import app.tend.ui.people.PeopleScreen
@@ -72,6 +73,7 @@ fun TendRoot() {
     var showSupport by rememberSaveable { mutableStateOf(false) }
     var showMissing by rememberSaveable { mutableStateOf(false) }
     var showHerbert by rememberSaveable { mutableStateOf(false) }
+    var showHospital by rememberSaveable { mutableStateOf(false) }
     var replayTutorial by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
@@ -87,7 +89,7 @@ fun TendRoot() {
         return
     }
 
-    // After Support, which both can open and come back from.
+    // After Support, which all three can open and come back from.
     if (showHerbert) {
         BackHandler { showHerbert = false }
         HerbertScreen(regionCode = profile.region, onOpenSupport = { showSupport = true }, onBack = { showHerbert = false })
@@ -102,6 +104,12 @@ fun TendRoot() {
             onOpenHerbert = { showHerbert = true },
             onBack = { showMissing = false },
         )
+        return
+    }
+
+    if (showHospital) {
+        BackHandler { showHospital = false }
+        HospitalScreen(regionCode = profile.region, onOpenSupport = { showSupport = true }, onBack = { showHospital = false })
         return
     }
 
@@ -163,7 +171,13 @@ fun TendRoot() {
             when (current) {
                 Tab.Today -> TodayScreen(profile = profile, onEditProfile = { editingProfile = true })
                 Tab.Log -> LogScreen(profile = profile, onOpenSummary = { showSummary = true })
-                Tab.Guide -> GuideScreen(profile = profile, onTypeChange = app.profile::setType, onOpenSupport = { showSupport = true }, onOpenMissing = { showMissing = true })
+                Tab.Guide -> GuideScreen(
+                    profile = profile,
+                    onTypeChange = app.profile::setType,
+                    onOpenSupport = { showSupport = true },
+                    onOpenMissing = { showMissing = true },
+                    onOpenHospital = { showHospital = true },
+                )
                 Tab.People -> PeopleScreen(profile = profile)
                 Tab.Settings -> SettingsScreen(
                     profile = profile,

@@ -47,8 +47,8 @@ and find advice when things get hard, all on your Android phone.
 - **Log**: tap what happened, such as a repeated question, a confused moment or a good afternoon, and add a few words if you like.
   Tap a note later to fix it or change when it happened.
 - **For the doctor**: counts the last 30 days of notes by type and lists every written note with its date, ready to share before an appointment.
-- **Guide**: short steps for agitation, not being recognised, late-afternoon confusion and getting a break, matched to the type of dementia. It also covers what to do if they go missing.
-  Not sure of the type yet? There's a choice for that. Each type links to your nation's NHS page about it, and a dementia helpline is one tap away at the top. *If they go missing* covers what to do first and explains the Herbert Protocol, the form the police use, with a link to get it.
+- **Guide**: short steps for agitation, not being recognised, late-afternoon confusion and getting a break, matched to the type of dementia. It also covers what to do if they go missing, and going into hospital.
+  Not sure of the type yet? There's a choice for that. Each type links to your nation's NHS page about it, and a dementia helpline is one tap away at the top. *If they go missing* covers what to do first and explains the Herbert Protocol, the form the police use, with a link to get it. *Going into hospital* says what to pack and tell staff, and links the form that helps them get to know the person.
 - **Support near you**: pick where you live to see who to call: emergency numbers, dementia helplines and support for carers. It covers England, Scotland, Wales and Northern Ireland so far.
   It also lists ways to get a break, trusted health information and, for Lewy body or frontotemporal dementia, the charity that specialises in it. Tap to call or open the website. Anyone can add another country.
 - **People**: photos of family and friends, with things to talk about, to look through together.

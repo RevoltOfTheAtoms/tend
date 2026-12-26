@@ -20,6 +20,7 @@ import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.HourglassEmpty
 import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.LocalFlorist
+import androidx.compose.material.icons.outlined.LocalHospital
 import androidx.compose.material.icons.outlined.LunchDining
 import androidx.compose.material.icons.outlined.MedicalServices
 import androidx.compose.material.icons.outlined.Medication
@@ -87,6 +88,7 @@ private val ICONS: Map<String, ImageVector> = mapOf(
     "afternoon" to Icons.Outlined.WbCloudy,
     "alarm" to Icons.Outlined.Alarm,
     "form" to Icons.Outlined.Description,
+    "hospital" to Icons.Outlined.LocalHospital,
 )
 
 fun iconFor(key: String): ImageVector = ICONS[key] ?: Icons.Outlined.LocalFlorist

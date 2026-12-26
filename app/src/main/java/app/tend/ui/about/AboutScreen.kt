@@ -143,7 +143,7 @@ private val HOW_TO = listOf(
     HowTo(
         "words", "Guide",
         "Short advice for hard moments, like repeated questions, agitation, not being recognised or late-afternoon confusion. " +
-            "It also has what to do if they go missing, and who to call where you live. Pick the type of dementia at the top " +
+            "It also has what to do if they go missing or into hospital, and who to call where you live. Pick the type of dementia at the top " +
             "to see advice for it. If you're not sure yet, start with Getting a diagnosis.",
     ),
     HowTo(
