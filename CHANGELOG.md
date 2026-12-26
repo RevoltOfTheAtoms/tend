@@ -36,6 +36,12 @@ detail, for the release notes.
 - Screen readers now say which settings are on, which icon is chosen, what press and hold does, and what went wrong
   with a password. Text boxes keep their name once something is typed, and a person's name is read once, not twice.
 
+### Clearer words
+
+- *Sudden change* in the Guide said "a sudden drop in confusion" where it meant sudden confusion. It now says so.
+- *About Tend* is rewritten, and now mentions *If they go missing* and saving a copy before changing phones.
+- Its card in the Guide now says to get help today. A few other lines in the Guide, setup and Settings are plainer.
+
 ### Save a copy
 
 - Settings, Your data: *Save a copy* writes every note, routine item, tick, person, photo and setting

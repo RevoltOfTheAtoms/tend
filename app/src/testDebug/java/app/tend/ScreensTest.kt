@@ -142,6 +142,15 @@ class ScreensTest {
         waitFor("Add a photo")
         shotOnTop("16-add-person")
         compose.onNodeWithText("Save").performScrollTo().assertIsDisplayed()
+        back()
+        tap("Settings")
+        tap("About Tend")
+        waitFor("A private notebook for looking after someone with dementia")
+        shot("17-about")
+        scrollTo("For the doctor")
+        shot("18-about-how-to")
+        scrollTo("In an emergency")
+        shot("19-about-end")
     }
 
     private fun hasRole(role: Role) = SemanticsMatcher.expectValue(SemanticsProperties.Role, role)

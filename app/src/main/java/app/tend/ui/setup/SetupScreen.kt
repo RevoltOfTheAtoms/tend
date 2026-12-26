@@ -64,7 +64,7 @@ fun SetupScreen(initial: Profile, isEditing: Boolean, onDone: (String, DementiaT
             )
             VSpace(8.dp)
             Text(
-                "A calm place for the family to keep routines, notes and support in one spot.",
+                "A place for the family to keep the daily routine, notes and who to call.",
                 style = MaterialTheme.typography.bodyLarge,
                 color = Palette.InkSoft,
             )

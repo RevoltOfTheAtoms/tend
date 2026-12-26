@@ -121,33 +121,35 @@ private data class HowTo(val icon: String, val title: String, val body: String)
 private val HOW_TO = listOf(
     HowTo(
         "morning", "Today",
-        "A gentle daily routine for medication, meals, drinks and fresh air. Tap an item when it's done and the ring fills. " +
-            "Add your own with Add to routine, or press and hold an item to change or remove it. It starts fresh each morning.",
+        "The day's routine, like medication, meals, drinks and fresh air. Tap an item when it's done and the ring fills. " +
+            "Use Add to routine for your own, or press and hold an item to change or remove it. The ticks clear each morning.",
     ),
     HowTo(
         "alarm", "Reminders",
-        "Give a routine item a time and Tend reminds you then, even with the app closed. Tick it, snooze it for 10 minutes, " +
-            "or let it remind you once more 15 minutes later. An evening check-in at 20:00 says what's left; turn it off in Settings.",
+        "Give a routine item a time and Tend reminds you then, even when it's closed. You can snooze it for 10 minutes. " +
+            "If it isn't ticked 15 minutes later, you get one more. At 20:00, an evening check-in tells you if anything is left " +
+            "or nothing was logged. You can turn that off in Settings.",
     ),
     HowTo(
         "memory", "Log",
         "When something happens, like a repeated question, a confused moment or a good afternoon, tap what fits and add a few words if you like. " +
-            "Small notes with dates become a clear picture over time. Tap a note to change it or when it happened, or press and hold to delete it.",
+            "Each note keeps its date, so you can look back later. Tap a note to change it or when it happened, or press and hold to delete it.",
     ),
     HowTo(
         "doctor", "For the doctor",
-        "At the top of Log, this gathers the last 30 days into how often things happened and real examples. " +
-            "Share it by message or email before an appointment. Doctors find dated examples far more useful than general worries.",
+        "At the top of Log, this counts how often things happened in the last 30 days and lists what you wrote, with dates. " +
+            "Share it by message or email before an appointment, so you don't have to remember it all in the room.",
     ),
     HowTo(
         "words", "Guide",
-        "Short, calm advice for hard moments: repeated questions, agitation, not being recognised, late-afternoon confusion. " +
-            "Pick the type of dementia at the top to see guidance for it. If you're not sure yet, start with Getting a diagnosis.",
+        "Short advice for hard moments, like repeated questions, agitation, not being recognised or late-afternoon confusion. " +
+            "It also has what to do if they go missing, and who to call where you live. Pick the type of dementia at the top " +
+            "to see advice for it. If you're not sure yet, start with Getting a diagnosis.",
     ),
     HowTo(
         "recognise", "People",
-        "Add family and friends with a photo and a few things to talk about. Look through them together. " +
-            "Faces with stories often bring back more than names do.",
+        "Add family and friends with a photo and a few things to talk about, then look through them together. " +
+            "A face and a story can help more than a name.",
     ),
 )
 
@@ -172,8 +174,8 @@ fun AboutScreen(onBack: () -> Unit) {
                             modifier = Modifier.semantics { heading() },
                         )
                         Text(
-                            "Tend is for the family, not the person with dementia. It keeps the day's routine, what you notice, " +
-                                "advice for hard moments and the people in their life in one calm place.",
+                            "Tend is for you and your family, not the person with dementia. Use it to keep up with the day's routine, " +
+                                "write down what you notice and find advice when things get hard.",
                             style = MaterialTheme.typography.bodyLarge,
                             color = Palette.InkSoft,
                         )
@@ -206,9 +208,9 @@ fun AboutScreen(onBack: () -> Unit) {
                 item {
                     TendCard(modifier = Modifier.fillMaxWidth()) {
                         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                            Fact("Stays on this phone", "Everything you add is stored only on this device. There is no account and nothing is uploaded.")
-                            Fact("Type of dementia", "Change it any time from the Guide tab or in Settings. It changes which guidance and log options you see.")
-                            Fact("Not medical advice", "The guidance is general caregiving support. For anything about their health or medication, speak to their doctor.")
+                            Fact("Stays on this phone", "There's no account and nothing is uploaded. If you change phones, save a copy in Settings first and restore it on the new one.")
+                            Fact("Type of dementia", "Change it any time in the Guide or in Settings. Tend shows advice and log choices to match.")
+                            Fact("Not medical advice", "Tend has general advice on caring for someone. For anything about their health or medication, speak to their doctor.")
                         }
                     }
                 }
@@ -220,7 +222,7 @@ fun AboutScreen(onBack: () -> Unit) {
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text("In an emergency", style = MaterialTheme.typography.titleMedium)
                                 Text(
-                                    "Call emergency services if they have face drooping, arm weakness, slurred speech, a serious fall, or you think they're in danger.",
+                                    "Call emergency services if their face droops, an arm is weak, their speech is slurred, they've had a serious fall, or you think they're in danger.",
                                     style = MaterialTheme.typography.bodyLarge,
                                 )
                             }
