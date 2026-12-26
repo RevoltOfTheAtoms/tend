@@ -1,12 +1,12 @@
 name: Website
 
-# Publishes site/ to GitHub Pages. It runs from main, which only holds released versions, so the
+# Publishes the website to GitHub Pages, with its words filled in from README.md by scripts/site.py. It runs from main, which only holds released versions, so the
 # site always describes a Tend that people can download. Settings > Pages > Source must be
 # "GitHub Actions", and the github-pages environment should allow main only.
 on:
   push:
     branches: [main]
-    paths: ["site/**", ".github/workflows/pages.yml"]
+    paths: ["site/**", "README.md", "gradle.properties", "scripts/site.py", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -24,12 +24,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - run: python3 scripts/site.py
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
         if: ${{ !env.ACT }} # needs a real Pages site; act only checks the packaging
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: ${{ !env.ACT }} # act has no GitHub artifact storage
         with:
-          path: site
+          path: build/site
 
   deploy:
     name: Publish to GitHub Pages

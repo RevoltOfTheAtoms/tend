@@ -39,16 +39,22 @@ and find advice when things get hard, all on your Android phone.
 
 ## What it does
 
-- **Today**: a daily routine of medication, meals, drinks and fresh air. Tick items off as they're done, and the list starts fresh each morning. Press and hold an item to change it or give it a time.
-- **Reminders**: each item sends a notification at its time, even when Tend is closed, with *Done* and *Snooze 10 min* buttons. If it still isn't ticked 15 minutes later, you get one more. You can keep them off the lock screen in Settings.
+- **Today**: a daily routine of medication, meals, drinks and fresh air. Tick items off as they're done, and the list starts fresh each morning.
+  Press and hold an item to change it or give it a time.
+- **Reminders**: each item sends a notification at its time, even when Tend is closed, with *Done* and *Snooze 10 min* buttons. If it still isn't ticked 15 minutes later, you get one more.
+  You can keep them off the lock screen in Settings.
 - **Evening check-in**: at 20:00, Tend lets you know if routine items are still left or nothing was logged today.
-- **Log**: tap what happened, such as a repeated question, a confused moment or a good afternoon, and add a few words if you like. Tap a note later to fix it or change when it happened.
+- **Log**: tap what happened, such as a repeated question, a confused moment or a good afternoon, and add a few words if you like.
+  Tap a note later to fix it or change when it happened.
 - **For the doctor**: counts the last 30 days of notes by type and lists every written note with its date, ready to share before an appointment.
-- **Guide**: short steps for agitation, not being recognised, late-afternoon confusion, getting a break and more, matched to the type of dementia, or to *Not sure yet*. Each type links to your nation's NHS page about it, and a dementia helpline is one tap away at the top. *If they go missing* covers what to do first and explains the Herbert Protocol, the form the police use, with a link to get it.
-- **Support near you**: pick where you live and Tend lists who to call: emergency and urgent numbers, dementia helplines, support for carers, ways to get a break, trusted health information and, for Lewy body or frontotemporal dementia, the charity that specialises in it. Tap to call or open the website. England, Scotland, Wales and Northern Ireland so far; other countries can be added by anyone.
+- **Guide**: short steps for agitation, not being recognised, late-afternoon confusion and getting a break, matched to the type of dementia. It also covers what to do if they go missing.
+  Not sure of the type yet? There's a choice for that. Each type links to your nation's NHS page about it, and a dementia helpline is one tap away at the top. *If they go missing* covers what to do first and explains the Herbert Protocol, the form the police use, with a link to get it.
+- **Support near you**: pick where you live to see who to call: emergency numbers, dementia helplines and support for carers. It covers England, Scotland, Wales and Northern Ireland so far.
+  It also lists ways to get a break, trusted health information and, for Lewy body or frontotemporal dementia, the charity that specialises in it. Tap to call or open the website. Anyone can add another country.
 - **People**: photos of family and friends, with things to talk about, to look through together.
-- **Settings**: theme, reminders and the evening check-in, plus *What's new* and the exact version in *About*.
 - **Save a copy**: everything in Tend in one file you keep, locked with a password if you like, to restore on this phone or a new one.
+
+*Settings* has the theme, reminders and the evening check-in, plus *What's new* and the exact version in *About*.
 
 Everything stays on the phone. You don't need an account, nothing is uploaded and Google backup is off.
 A copy only exists if you save one, and it goes where you choose.

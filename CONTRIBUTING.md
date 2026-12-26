@@ -67,7 +67,8 @@ loads the demo profile that `scripts/screenshots.sh` uses for README screenshots
 
 ## What's new
 
-Anything people can see also updates `README.md` and `CHANGELOG.md`. The next version's section
+Anything people can see also updates `README.md` and `CHANGELOG.md`. The website takes its words from `README.md`
+(see `site/README.md`), so it needs no edit of its own. The next version's section
 opens with a few short lines for families, only what they would notice (for example "Phone numbers
 now say if they're free to call"). A bug people ran into gets its own line saying what now works, and
 so does a noteworthy improvement, saying what got better. Smaller fixes share one "Bug fixes" line,

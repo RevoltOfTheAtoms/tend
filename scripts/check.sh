@@ -82,6 +82,16 @@ else
   echo "actionlint not installed here; CI runs it on every push"
 fi
 
+step "Website"
+# Windows has a python3 that only opens the Store, so try running it rather than looking for it.
+python=""
+for name in python3 python; do "$name" -c "" 2>/dev/null && { python="$name"; break; }; done
+if [ -n "$python" ]; then
+  "$python" scripts/site.py
+else
+  echo "Python not installed here; CI builds the site on every push"
+fi
+
 if [ "$mode" = "full" ]; then
   step "Lint, unit tests, debug build, release build (R8, release lint)"
   ./gradlew --no-daemon lintDebug assembleDebug assembleRelease # one run, so Gradle starts only once
