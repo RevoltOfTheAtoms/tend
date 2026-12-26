@@ -40,6 +40,8 @@ These keep Tend private, safe and readable. They apply to everyone, people and A
   few lines longer. Comments say *why*, not *what*.
 - **Advice needs a source.** Anything about health, safety or emergencies must match the NHS or a
   recognised charity, linked where it's shown.
+- **Write the way you'd talk to a worried relative.** Short, plain words in the app, no jargon or slogans.
+  Leave lines that already read well.
 - **Nothing is read from the phone.** No location, SIM, contacts or locale guessing: families choose.
 
 ## How the code is laid out
