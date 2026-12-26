@@ -38,7 +38,7 @@ Start here in a new session, or when taking over from someone:
 3. `git log origin/main..origin/dev` lists unreleased commits. Their messages say why each was made.
 4. Look at the open pull requests and issues, then at the parked work below.
 
-Before 0.4.0 is released (remove each line once done):
+Not yet checked in 0.4.0, which the maintainer chose to release first (remove each line once done):
 
 - Open the Herbert Protocol link for England, Scotland and Northern Ireland and check it matches Tend's words;
   those sites were blocked when it was written. Then drop the note about it in `model/support/UnitedKingdom.kt`.
@@ -51,6 +51,9 @@ README screenshots don't hold up a release: retake them once the screens settle,
 
 Parked for 0.4.1, nothing written yet:
 
+- Two rare problems the 0.4.0 review found. A restored routine item with an icon this version doesn't know can't be
+  edited: `TodayViewModel.save` drops the change. And reading a copy has no limit on its total unpacked size
+  (`data/Backup.kt`, `data/Lock.kt`), so a file made to do harm could fill the phone.
 - Opening Tend by tapping a `.tendlocked` file.
 - A show password icon on the password boxes (`PasswordField` in `ui/settings/Copies.kt`), with words for screen readers.
 - A Guide page for going into hospital. Like the Herbert Protocol page, it says what to pack and tell staff and

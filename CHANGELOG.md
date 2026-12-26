@@ -11,7 +11,7 @@ Smaller fixes share one "Bug fixes" line, only if the version has some. Changes 
 are left out. The sections under them have the full
 detail, for the release notes.
 
-## [0.4.0-alpha] - unreleased
+## [0.4.0-alpha] - 2026-12-26
 
 - Save a copy of everything, and restore it on any phone
 - Lock a saved copy with a password if you like
