@@ -64,7 +64,7 @@ for `scripts/release.sh`, and Docker with [act](https://github.com/nektos/act) t
 ### Cloud machines
 
 `scripts/setup.sh cloud` also sets up a cloud machine, such as a Claude Code cloud session. It adds act,
-the adb-mcp server, the paths in `~/.bashrc`, and Google's mirror of Maven Central for Gradle.
+the adb-mcp server, the humanizer skill, the paths in `~/.bashrc`, and Google's mirror of Maven Central for Gradle.
 
 - Allow the host `dl.google.com`. The Android SDK and Google's libraries come only from there.
 - To prepare every new Claude Code session, use this as the environment's setup script:

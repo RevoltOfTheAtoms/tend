@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installs what Tend needs to build on Ubuntu or Debian (WSL and cloud machines included). Safe to run again.
 #   scripts/setup.sh          JDK 25, Android SDK, gitleaks, actionlint, and the pre-push checks
-#   scripts/setup.sh cloud    adds act, the adb-mcp server, a Maven Central mirror, and the paths in ~/.bashrc
+#   scripts/setup.sh cloud    adds act, the adb-mcp server, the humanizer skill, a Maven Central mirror, and the paths in ~/.bashrc
 # Windows and macOS: see "Setting up a machine" in RELEASING.md.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -74,6 +74,11 @@ if [ "$mode" = cloud ]; then
   download https://github.com/iksnerd/adb-mcp/releases/download/v0.25.1/adb-mcp_v0.25.1_linux_amd64.tar.gz \
     2e3b70750a23194c91dfe1767b8798959760ccdd4323f0c66e6bdae6f6f51d7e adb-mcp.tgz
   tar -xzf "$tmp/adb-mcp.tgz" -C "$bin" adb-mcp
+  # The writing skill CLAUDE.md asks agents to use on Tend's words.
+  download https://raw.githubusercontent.com/blader/humanizer/772ddef05eaca885ea74a24eb3ff56c96a200a3b/SKILL.md \
+    c9eeeb780531b412312b4649be974920306daa8676568e1be7ba7fddf33cb5d5 humanizer.md
+  mkdir -p "$HOME/.claude/skills/humanizer"
+  cp "$tmp/humanizer.md" "$HOME/.claude/skills/humanizer/SKILL.md"
   # Maven Central limits shared cloud addresses, so Gradle uses Google's mirror of it on this machine.
   # Every download is still checked against gradle/verification-metadata.xml.
   mkdir -p "$HOME/.gradle/init.d"

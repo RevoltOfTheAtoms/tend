@@ -23,7 +23,9 @@ only adds what is specific to AI agents.
 5. Commits Claude makes are authored and committed as Claude, overriding the repo identity, which
    belongs to the maintainer's own commits:
    `git -c user.name=Claude -c user.email=noreply@anthropic.com commit ...`
-6. Take README screenshots only with `scripts/screenshots.sh`; change the demo profile there, never
+6. Use the `humanizer` skill on any words people will read: the app, What's new, the README and the website. Change only
+   what's unclear, stiff or repetitive, and leave good lines alone. Advice keeps its meaning and its source.
+7. Take README screenshots only with `scripts/screenshots.sh`; change the demo profile there, never
    by hand on the emulator, so the maintainer's own test data never appears in one.
 
 ## Picking up the work
@@ -73,13 +75,14 @@ Keep this list current: add a line when work is parked, and remove it when the w
 
 ## Skills and plugins
 
-None are required. These suit Tend; use them when the task fits:
+`humanizer` is required for wording (rule 6). The others suit Tend; use them when the task fits:
 
 | Skill | Use it for |
 |---|---|
 | `adb-mcp:driving`, `adb-mcp:getting-started` | Trying a change on the emulator |
 | `adb-mcp:crash-triage` | Finding the real cause of a crash in logcat |
 | `design:accessibility-review` | Contrast, tap targets, large text and screen readers on a new or changed screen |
+| `humanizer` | Every new or changed line people read, so it sounds like a person wrote it |
 | `design:ux-copy` | Wording in the Guide, reminders, dialogs and errors |
 | `code-review` | Any change bigger than a small fix, before it is pushed |
 | `security-review` | Changes to input cleaning, stored data, permissions or anything that reads a file |
@@ -89,6 +92,8 @@ None are required. These suit Tend; use them when the task fits:
 - The adb-mcp plugin also needs its server program, `adb-mcp`, on the `PATH`; without it the skills
   load but the tools don't. `scripts/setup.sh cloud` installs it; elsewhere, get it from
   [its releases](https://github.com/iksnerd/adb-mcp/releases).
+- [humanizer](https://github.com/blader/humanizer) is one file, `SKILL.md`, that goes in `~/.claude/skills/humanizer`.
+  `scripts/setup.sh cloud` puts it there.
 - Advice from a skill never overrides `CONTRIBUTING.md`. Health wording still needs an NHS or charity source.
 
 ## Cloud sessions
