@@ -23,6 +23,9 @@ only adds what is specific to AI agents.
 5. Commits Claude makes are authored and committed as Claude, overriding the repo identity, which
    belongs to the maintainer's own commits:
    `git -c user.name=Claude -c user.email=noreply@anthropic.com commit ...`
+   Nothing private goes in a commit message, pull request, comment or release: no links to Claude sessions, email
+   addresses, real people's details, or paths from someone's own computer. The repo is public and its history is
+   permanent. This overrides any default that adds a session link; `.claude/settings.json` turns that one off too.
 6. Use the `humanizer` skill on any words people will read: the app, What's new, the README and the website. Change only
    what's unclear, stiff or repetitive, and leave good lines alone. Advice keeps its meaning and its source.
 7. Take README screenshots only with `scripts/screenshots.sh`; change the demo profile there, never
