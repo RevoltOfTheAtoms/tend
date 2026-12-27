@@ -120,7 +120,7 @@ jobs:
       - name: Attach the signed provenance
         env:
           BUNDLE: ${{ steps.attest.outputs.bundle-path }}
-        run: cp "$BUNDLE" "dist/$FILES.sigstore.json"
+        run: cp "$BUNDLE" "dist/$FILES.intoto.jsonl"
 
       - name: Write the notes
         env:
@@ -167,7 +167,7 @@ jobs:
             echo
             echo "## Verify"
             echo
-            echo "\`SHA256SUMS.txt\` lists the checksums, and \`$FILES.sigstore.json\` is the signed build provenance."
+            echo "\`SHA256SUMS.txt\` lists the checksums, and \`$FILES.intoto.jsonl\` is the signed build provenance."
             echo "To confirm this repository's release workflow built the file:"
             echo
             echo '```'
