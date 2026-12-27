@@ -1,6 +1,5 @@
 package app.tend.data
 
-import android.annotation.SuppressLint
 import app.tend.model.DementiaType
 import app.tend.model.Limits
 import app.tend.model.cleanLine
@@ -127,7 +126,7 @@ fun readBackup(input: InputStream, newPhotoFile: () -> File): Backup {
  * Writes to [file] while the phone keeps [keepFree] bytes spare, so opening a huge file, or one made to do harm,
  * can't fill it. There is no fixed limit, which a real copy with many photos might reach.
  */
-@SuppressLint("UsableSpace") // the calls lint prefers need the size first, and a copy's isn't known until it is read
+@Suppress("UsableSpace") // the calls lint prefers need the size first, and a copy's isn't known until it is read
 fun roomyOutput(file: File, keepFree: Long = KEEP_FREE_BYTES): OutputStream = object : FilterOutputStream(file.outputStream()) {
     override fun write(b: ByteArray, off: Int, len: Int) {
         if (file.usableSpace - len < keepFree) throw BackupException("There isn't enough space on this phone to open this copy.")
