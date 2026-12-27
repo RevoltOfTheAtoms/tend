@@ -7,8 +7,8 @@ RUN curl -fsSL -o /tmp/kotlinc.zip "https://github.com/JetBrains/kotlin/releases
     && unzip -q /tmp/kotlinc.zip -d /opt && rm /tmp/kotlinc.zip
 # For reading a saved copy: JSON, and Room's annotations on the rows. Same versions as gradle/libs.versions.toml, same
 # checksums as gradle/verification-metadata.xml.
-ARG JSON=20250517
-ARG JSON_SHA256=3ea61b2a06e31edf1c91134fe9106b0ebb16628be169f3db75bc7a2b06b45796
+ARG JSON=20260719
+ARG JSON_SHA256=c243f45f9590c12694a4142ed3f07fc70dfb71e4daebd05ae234bf92a2da92a6
 ARG ROOM=2.8.5
 ARG ROOM_SHA256=dc7b4e1a75a790f29c97afd5516b8bf8002d9b6e83e295bc569b33566f3b1ec0
 RUN mkdir /opt/libs \
