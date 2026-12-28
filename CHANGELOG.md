@@ -16,6 +16,7 @@ detail, for the release notes.
 - New in the Guide: going into hospital
 - See a password as you type it
 - Open a saved copy by tapping it
+- See older notes in the Log
 - Bug fixes
 
 ### Going into hospital
@@ -35,6 +36,11 @@ detail, for the release notes.
   plain zip: rename it to `.zip` to look inside. Older `.zip` copies restore as before.
 - Opening a copy stops with a clear message before it could fill the phone.
 - A routine item restored from a newer Tend, with an icon this version doesn't know, can be changed.
+
+### Log
+
+- The Log showed only the 14 most recent days with notes, so older ones couldn't be opened. *Show older notes* at
+  the bottom now adds 14 more days at a time, and a day from another year shows the year.
 
 ### TalkBack
 

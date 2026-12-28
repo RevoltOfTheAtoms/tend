@@ -41,6 +41,8 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
@@ -115,6 +117,9 @@ private fun dateOf(at: Long): LocalDate = Instant.ofEpochMilli(at).atZone(ZoneId
 /** The note sheet: a new note in [category], or [existing] being edited. */
 private data class Draft(val category: Category, val existing: Observation? = null)
 
+/** Days with notes the Log shows at first, and how many more each "Show older notes" adds. */
+private const val DAYS_SHOWN = 14
+
 fun notes(count: Int) = if (count == 1) "1 note" else "$count notes"
 
 fun dayLabel(d: LocalDate): String {
@@ -122,7 +127,7 @@ fun dayLabel(d: LocalDate): String {
     return when (d) {
         today -> "Today"
         today.minusDays(1) -> "Yesterday"
-        else -> d.format(DateTimeFormatter.ofPattern("EEEE d MMMM"))
+        else -> d.format(DateTimeFormatter.ofPattern(if (d.year == today.year) "EEEE d MMMM" else "EEEE d MMMM yyyy"))
     }
 }
 
@@ -133,6 +138,7 @@ fun LogScreen(profile: Profile, onOpenSummary: () -> Unit) {
     val observations by vm.observations.collectAsStateWithLifecycle()
     var draft by remember { mutableStateOf<Draft?>(null) }
     var deleting by remember { mutableStateOf<Observation?>(null) }
+    var shownDays by rememberSaveable { mutableIntStateOf(DAYS_SHOWN) }
     // At the largest text size two tiles a row break words ("somethin-g"), so use one.
     val oneColumn = LocalDensity.current.fontScale >= 1.9f
     // Counted by For the doctor's own rule, so this card and the screen it opens always agree.
@@ -173,9 +179,19 @@ fun LogScreen(profile: Profile, onOpenSummary: () -> Unit) {
             }
         }
 
-        observations.groupBy { it.date() }.entries.take(14).forEach { (day, list) ->
+        val days = observations.groupBy { it.date() }.entries
+        days.take(shownDays).forEach { (day, list) ->
             item(span = { GridItemSpan(maxLineSpan) }, key = "d$day") { SectionLabel(dayLabel(day), inset = 8.dp) }
             items(list, key = { it.id }, span = { GridItemSpan(maxLineSpan) }) { o -> ObservationRow(o, onClick = { draft = Draft(category(o.category), o) }, onLongPress = { deleting = o }) }
+        }
+        if (days.size > shownDays) {
+            item(span = { GridItemSpan(maxLineSpan) }, key = "older") {
+                OutlinedButton(
+                    onClick = { shownDays += DAYS_SHOWN },
+                    shape = MaterialTheme.shapes.medium,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(top = 8.dp),
+                ) { Text("Show older notes", color = Palette.Ink) }
+            }
         }
     }
 
