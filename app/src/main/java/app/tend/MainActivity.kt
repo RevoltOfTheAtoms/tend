@@ -48,7 +48,7 @@ class MainActivity : ComponentActivity() {
         openTappedCopy(intent)
     }
 
-    /** A locked copy tapped in a file app. Any app can send this, so nothing is unpacked before the password. */
+    /** A copy tapped in a file app. Any app can send this, so nothing is unpacked before the password or a yes. */
     private fun openTappedCopy(intent: Intent) {
         // Android repeats the first intent when Tend is reopened from recent apps.
         val reopened = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0

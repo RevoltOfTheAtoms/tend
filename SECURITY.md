@@ -26,7 +26,8 @@ Only the latest release receives fixes.
   and none at all with Hide on lock screen turned on in Settings.
 - Delete, remove and restore confirmations ignore taps while another app draws over the screen (tapjacking).
 - Other apps can reach two things. The restart receiver acts only on system broadcasts that other apps can't send.
-  The main screen accepts a file to open, so that tapping a locked copy works: Tend reads its first bytes, refuses
-  anything that isn't a locked copy, and unpacks nothing before the password or replaces anything before a yes.
+  The main screen accepts a file to open, so that tapping a copy works: Tend reads its first bytes and refuses
+  anything that isn't a copy. It unpacks nothing before the password, or for an unlocked copy before the family
+  says to open it, and replaces nothing before a yes.
 - Every text input is sanitised on entry, on save and when read back; this code is fuzzed with ClusterFuzzLite and Jazzer.
 - Releases are built in GitHub Actions from a tagged commit, signed, checksummed and carry a build provenance attestation.

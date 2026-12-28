@@ -95,7 +95,8 @@ Every text field is sanitised as you type, when it's saved and when it's read ba
 handling is fuzzed by ClusterFuzzLite. A saved copy can be locked with a password: it is then a standard
 [age](https://age-encryption.org) file, written by the open-source kage library, and a forgotten
 password can't be recovered. Its name ends in `.tendlocked`; rename it to `.age` to open it with other age
-tools. Without a password it is a plain zip file, so keep it somewhere private. Restoring checks every value
+tools. Without a password its name ends in `.tend` and it is a plain zip file (rename it to `.zip` to look inside),
+so keep it somewhere private. Restoring checks every value
 in a copy like any other input. See [SECURITY.md](SECURITY.md) to report a vulnerability.
 
 ## Feedback and contributing

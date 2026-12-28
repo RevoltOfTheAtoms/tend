@@ -128,7 +128,7 @@ fun CopyRows(lastCopyAt: Long) {
                 wantsLock = chosen != null
                 val day = LocalDate.now()
                 // Only a name, so families can tell them apart: restoring goes by what is inside.
-                save.launch(if (chosen != null) "Tend copy $day.tendlocked" else "Tend copy $day.zip")
+                save.launch(if (chosen != null) "Tend copy $day.tendlocked" else "Tend copy $day.tend")
             },
         )
     }
@@ -144,6 +144,8 @@ private fun CoroutineScope.finish(block: suspend () -> Unit) = launch { withCont
 class RestoreViewModel(private val app: TendApp, private val saved: SavedStateHandle) : ViewModel() {
     /** A locked copy waiting for its password. */
     var locked by mutableStateOf(saved.get<Uri>(LOCKED)); private set
+    /** An unlocked copy tapped in another app, waiting for the family to say open it. Nothing in it is read before. */
+    var tapped by mutableStateOf(saved.get<Uri>(TAPPED)); private set
     var opening by mutableStateOf(false); private set
     var problem by mutableStateOf<String?>(null)
     /** Read and checked, waiting for a yes. */
@@ -161,13 +163,30 @@ class RestoreViewModel(private val app: TendApp, private val saved: SavedStateHa
         }
     }
 
-    /** Opens a file tapped in another app. Only a locked copy: that takes a password before any of it is unpacked. */
+    /**
+     * Opens a file tapped in another app. Any app can send one, so nothing is unpacked before the family says so: a
+     * locked copy waits for its password, an unlocked one for a yes to [openTappedCopy], and anything else is refused.
+     */
     fun openTapped(uri: Uri) = start {
         try {
-            if (startsLocked(uri)) askPassword(uri)
-            else say("Tend can only open locked copies this way. For any other copy, use Restore from a copy in Tend.")
+            when {
+                startsLocked(uri) -> askPassword(uri)
+                startsZip(uri) -> askToOpen(uri)
+                else -> say("That file isn't a Tend copy.")
+            }
         } catch (e: Throwable) {
             say(whyNot(e))
+        }
+    }
+
+    fun openTappedCopy() {
+        val uri = tapped ?: return
+        start {
+            try {
+                read(uri, null)
+            } catch (e: Throwable) {
+                say(whyNot(e))
+            }
         }
     }
 
@@ -191,6 +210,16 @@ class RestoreViewModel(private val app: TendApp, private val saved: SavedStateHa
     }
 
     private suspend fun startsLocked(uri: Uri) = withContext(Dispatchers.IO) { app.contentResolver.openInputStream(uri)!!.use(::isLocked) }
+
+    /** An unlocked copy is a zip, which starts "PK", 3, 4. Only these bytes are read. */
+    private suspend fun startsZip(uri: Uri) = withContext(Dispatchers.IO) {
+        app.contentResolver.openInputStream(uri)!!.use { s -> List(4) { s.read() } == listOf(0x50, 0x4B, 3, 4) }
+    }
+
+    private fun askToOpen(uri: Uri?) {
+        tapped = uri
+        saved[TAPPED] = uri
+    }
 
     private fun askPassword(uri: Uri?) {
         problem = null
@@ -218,6 +247,7 @@ class RestoreViewModel(private val app: TendApp, private val saved: SavedStateHa
         reading?.cancel()
         opening = false
         askPassword(null)
+        askToOpen(null)
         ready?.let(app::discard)
         ready = null
     }
@@ -236,7 +266,7 @@ class RestoreViewModel(private val app: TendApp, private val saved: SavedStateHa
 
     private fun say(text: String) = Toast.makeText(app, text, Toast.LENGTH_LONG).show()
 
-    private companion object { const val LOCKED = "locked" }
+    private companion object { const val LOCKED = "locked"; const val TAPPED = "tapped" }
 }
 
 /** Makes the one [RestoreViewModel] that MainActivity and the screens share. */
@@ -255,13 +285,29 @@ fun rememberRestore(): () -> Unit {
 }
 
 /**
- * Unlocks the opened copy if it's locked, then asks before using it. Drawn over whatever screen is showing, because
+ * Unlocks the opened copy if it's locked, or asks before opening a tapped one that isn't, then asks before using it.
+ * Drawn over whatever screen is showing, because
  * a copy can also be opened from a file app. [firstRun] is a new phone, where there is nothing to lose yet.
  */
 @Composable
 fun RestoreDialogs(firstRun: Boolean) {
     val vm = restoreViewModel()
     if (vm.locked != null) UnlockDialog(vm)
+    if (vm.tapped != null) {
+        AlertDialog(
+            onDismissRequest = vm::cancel,
+            title = { Text("Open this copy?", style = MaterialTheme.typography.titleLarge) },
+            text = {
+                Text(
+                    "It isn't locked with a password. Only open a copy you saved yourself or got from someone you trust. Tend asks again before it changes anything.",
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            },
+            confirmButton = { DeleteButton("Open", color = Palette.Sage, onClick = vm::openTappedCopy) },
+            dismissButton = { TextButton(onClick = vm::cancel) { Text("Cancel", color = Palette.Ink) } },
+            containerColor = Palette.Paper,
+        )
+    }
 
     vm.ready?.let { backup ->
         AlertDialog(

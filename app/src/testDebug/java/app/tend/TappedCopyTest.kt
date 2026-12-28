@@ -36,10 +36,12 @@ class TappedCopyTest {
     private val app get() = ApplicationProvider.getApplicationContext<TendApp>()
     private val uri = Uri.parse("content://downloads/12") // file apps often leave the name out
     private lateinit var copy: ByteArray
+    private lateinit var unlocked: ByteArray
 
     @Before fun saveACopy() = runBlocking {
         loadDemoProfile(app)
         copy = ByteArrayOutputStream().also { app.saveCopy(it, PASSWORD) }.toByteArray()
+        unlocked = ByteArrayOutputStream().also { app.saveCopy(it, null) }.toByteArray()
         app.db.dao().clearPeople()
     }
 
@@ -67,16 +69,25 @@ class TappedCopyTest {
         }
     }
 
-    /** Any app can hand Tend a file, so an unlocked one, which would be unpacked straight away, is refused too. */
-    @Test fun onlyALockedCopyOpensThisWay() {
-        val unlocked = ByteArrayOutputStream().also { runBlocking { app.saveCopy(it, null) } }.toByteArray()
-        listOf("not a copy".toByteArray(), unlocked).forEach { file ->
-            ShadowToast.reset()
-            tapped(file).use {
-                compose.waitUntil(20_000) { ShadowToast.getTextOfLatestToast() != null }
-                assertTrue("use Restore from a copy" in ShadowToast.getTextOfLatestToast())
-                assertTrue(!shows("Restore this copy?"))
-            }
+    /** Any app can hand Tend a file, so an unlocked copy is unpacked only once the family says to open it. */
+    @Test fun anUnlockedCopyAsksBeforeItIsOpened() {
+        tapped(unlocked).use { tend ->
+            waitFor("Open this copy?")
+            tend.onActivity { assertEquals("nothing is read yet", null, ViewModelProvider(it)[RestoreViewModel::class.java].ready) }
+            compose.onNodeWithText("Open").performClick()
+            waitFor("Restore this copy?")
+            assertTrue("nothing changes before a yes", runBlocking { app.db.dao().allPeople() }.isEmpty())
+            compose.onNodeWithText("Restore").performClick()
+            compose.waitUntil(20_000) { runBlocking { app.db.dao().allPeople() }.size == 3 }
+        }
+    }
+
+    @Test fun anythingElseIsRefused() {
+        ShadowToast.reset()
+        tapped("not a copy".toByteArray()).use {
+            compose.waitUntil(20_000) { ShadowToast.getTextOfLatestToast() != null }
+            assertEquals("That file isn't a Tend copy.", ShadowToast.getTextOfLatestToast())
+            assertTrue(!shows("Open this copy?") && !shows("Restore this copy?"))
         }
     }
 

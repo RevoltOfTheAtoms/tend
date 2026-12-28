@@ -15,7 +15,7 @@ detail, for the release notes.
 
 - New in the Guide: going into hospital
 - See a password as you type it
-- Open a locked copy by tapping it
+- Open a saved copy by tapping it
 - Bug fixes
 
 ### Going into hospital
@@ -29,8 +29,10 @@ detail, for the release notes.
 ### Save a copy
 
 - The password boxes have an eye to show or hide what you typed. Passwords start hidden.
-- Tapping a `.tendlocked` file in a file app opens Tend, which asks for the password and then whether to restore, the same
-  as *Restore from a copy*. File apps differ, so if yours doesn't offer Tend, use *Restore from a copy*. Copies saved without a password open only that way.
+- Tapping a copy in a file app opens Tend, which asks for the password and then whether to restore, the same as *Restore
+  from a copy*. File apps differ, so if yours doesn't offer Tend, use *Restore from a copy*.
+- A copy without a password is now saved as `.tend`, so it can be tapped too. Tend asks before opening one. It is still a
+  plain zip: rename it to `.zip` to look inside. Older `.zip` copies restore as before.
 - Opening a copy stops with a clear message before it could fill the phone.
 - A routine item restored from a newer Tend, with an icon this version doesn't know, can be changed.
 
