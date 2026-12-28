@@ -150,7 +150,7 @@ class PeopleViewModel(private val dao: TendDao, private val photoDir: File, priv
             } == true
         }.getOrDefault(false)
         val decodable = ok && BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            .also { BitmapFactory.decodeFile(out.path, it) }.outWidth > 0
+            .also { o -> out.inputStream().use { BitmapFactory.decodeStream(it, null, o) } }.outWidth > 0
         if (!decodable) out.delete()
         return out.absolutePath.takeIf { decodable }
     }

@@ -131,7 +131,7 @@ class TendApp : Application() {
         }
         val people = backup.people.map { p ->
             val decodable = p.photoPath != null &&
-                BitmapFactory.Options().apply { inJustDecodeBounds = true }.also { BitmapFactory.decodeFile(p.photoPath, it) }.outWidth > 0
+                BitmapFactory.Options().apply { inJustDecodeBounds = true }.also { o -> File(p.photoPath).inputStream().use { BitmapFactory.decodeStream(it, null, o) } }.outWidth > 0
             if (decodable) p else p.also { it.photoPath?.let(::File)?.delete() }.copy(photoPath = null)
         }
         val unreadable = backup.people.count { it.photoPath != null } - people.count { it.photoPath != null }
