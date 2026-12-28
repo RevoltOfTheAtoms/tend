@@ -40,6 +40,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
@@ -123,7 +125,7 @@ fun TaskSheet(
                         label = { Text(label) },
                         shape = MaterialTheme.shapes.small,
                         colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Palette.SageSoft, selectedLabelColor = Palette.Ink),
-                        modifier = Modifier.heightIn(min = 40.dp),
+                        modifier = Modifier.heightIn(min = 40.dp).semantics { role = Role.RadioButton }, // one time of day, not a tick box
                     )
                 }
             }

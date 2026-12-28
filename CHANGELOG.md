@@ -16,6 +16,7 @@ detail, for the release notes.
 - New in the Guide: going into hospital
 - See a password as you type it
 - Open a locked copy by tapping it
+- Bug fixes
 
 ### Going into hospital
 
@@ -32,6 +33,12 @@ detail, for the release notes.
   as *Restore from a copy*. File apps differ, so if yours doesn't offer Tend, use *Restore from a copy*. Copies saved without a password open only that way.
 - Opening a copy stops with a clear message before it could fill the phone.
 - A routine item restored from a newer Tend, with an icon this version doesn't know, can be changed.
+
+### TalkBack
+
+- Choices where you pick one, like *Morning*, *Afternoon* or *Evening* and the theme, are read as radio buttons, not
+  check boxes.
+- Switching *Evening check-in* or another setting off or on now says "Off" or "On".
 
 ## [0.4.0-alpha] - 2026-12-26
 

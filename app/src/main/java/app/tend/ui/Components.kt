@@ -51,6 +51,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
@@ -150,7 +151,7 @@ fun ChoiceChip(
         selectedLabelColor = Palette.Paper,
     ),
     border = FilterChipDefaults.filterChipBorder(enabled = true, selected = selected, selectedBorderColor = Palette.Sage),
-    modifier = modifier.heightIn(min = 40.dp),
+    modifier = modifier.heightIn(min = 40.dp).semantics { role = Role.RadioButton }, // one of several, not a tick box
 )
 
 @Composable

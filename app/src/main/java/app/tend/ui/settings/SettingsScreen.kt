@@ -2,6 +2,8 @@ package app.tend.ui.settings
 
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import app.tend.ui.ChoiceChip
 import app.tend.ui.DeleteButton
 import android.os.Build
@@ -222,6 +224,7 @@ internal fun SettingsRow(
 ) {
     val tap = if (checked == null) Modifier.clickable(role = Role.Button, onClick = onClick)
         else Modifier.toggleable(checked, role = Role.Switch) { onClick() }
+            .semantics { stateDescription = if (checked) "On" else "Off" } // so TalkBack says the new state after a change, as Today does
     Row(
         Modifier.fillMaxWidth().heightIn(min = 64.dp).then(tap).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
