@@ -17,8 +17,8 @@ import app.tend.model.Region
 import app.tend.model.Service
 
 // Checked against each organisation's own site on 2026-12-14. Added since: Dementia UK's Herbert Protocol page and This is me,
-// read on 2026-12-26, and from search results only: Police Scotland's, PSNI's and Alzheimer Scotland's form pages. Open those
-// three in a browser before the next release.
+// read on 2026-12-26, and Police Scotland's and PSNI's Herbert Protocol pages and Alzheimer Scotland's Getting to know me form,
+// read on 2026-12-28. The Alzheimer Scotland link opens the form itself, a PDF.
 
 // 999, 111, 116 and 0800/0808 numbers are free from UK landlines and mobiles; 03 numbers cost the same as a normal call.
 private const val FREE = "Free to call"

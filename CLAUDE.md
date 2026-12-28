@@ -43,8 +43,6 @@ Start here in a new session, or when taking over from someone:
 
 Not yet checked in 0.4.0, which the maintainer chose to release first (remove each line once done):
 
-- Read Police Scotland's and PSNI's Herbert Protocol pages and Alzheimer Scotland's *Getting to know me* page (0.4.1) in a
-  browser, and check they match Tend's words. Then drop the note about them in `model/support/UnitedKingdom.kt`.
 - On a phone: save a locked copy, restore it on a fresh install, turn the phone while it asks, and check that a
   restored reminder arrives.
 - On a phone (0.4.1): tap a `.tendlocked` file in Files, in Downloads and in an email, and see which ones offer Tend.
