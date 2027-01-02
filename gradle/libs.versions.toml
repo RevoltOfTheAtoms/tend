@@ -29,7 +29,7 @@ org-json = { module = "org.json:json", version = "20260719" }
 compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
 robolectric = { module = "org.robolectric:robolectric", version = "4.18.1" }
 # The Android that Robolectric runs on. Listed here so Gradle fetches it and checks its checksum like any other library.
-robolectric-android = "org.robolectric:android-all-instrumented:16-robolectric-13921718-2-i7"
+robolectric-android = "org.robolectric:android-all-instrumented:17-robolectric-16653203-i7"
 coil-compose ={ module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 # age encryption (age-encryption.org) for copies locked with a password; brings Bouncy Castle.
 kage = { module = "com.github.android-password-store:kage", version = "0.8.0" }
